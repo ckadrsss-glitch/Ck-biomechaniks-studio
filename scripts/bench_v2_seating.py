@@ -51,6 +51,7 @@ TEETH = [13, 12, 11, 21, 22, 23]
 STAGE_MM = 0.25                     # stage mismatch (illustrative)
 EXAG = float(sys.argv[sys.argv.index("--exag") + 1]) if "--exag" in sys.argv else 3.0   # single display factor (P1.1)
 CONTACT_R_MM = 2.2                  # conditional contact zone radius (display choice)
+TARGET_MM = 3.0                     # treatment-plan target of 11 (illustrative: 12 stages × 0.25 mm), true scale
 ANCHOR = [13, 12, 21]               # reaction arrows: anchorage teeth whose labial direction reads from the 3/4 camera
 ANCHOR_UNIT = [13, 12, 21, 22, 23]  # anchorage unit tinted as a whole (22/23 arrows would run along the view axis)
 SECONDS = 9.0
@@ -90,6 +91,11 @@ def build():
     tooth11 = next(p["mesh"] for p in parts if p["label"] == "tooth 11")
     g = A.load_ds_dentition([11], CTX)[11]; g.translate(buccal=-STAGE_MM * EXAG)
     ghost = tooth11.copy(); ghost.apply_transform(g.pose)          # planned position at the display factor
+    # Phase 1.1 (Ep01 keyframe review): the treatment-plan TARGET of 11, true scale (TARGET_MM, no exaggeration).
+    # A one-stage ghost (0.25 mm ×3) is invisible from 3/4 — it hides behind the crown; the hook and the "gradual"
+    # scene compare the tooth with the plan of the whole series, the one-stage mismatch is shown in macro.
+    gt = A.load_ds_dentition([11], CTX)[11]; gt.translate(buccal=-TARGET_MM)
+    ghost_target = tooth11.copy(); ghost_target.apply_transform(gt.pose)
 
     # contact = crown vertices of the actual 11 that the planned shell's inner surface cannot clear (overlap)
     pf = AL.teeth_field({11: planned[11]}, params.pitch_mm)
@@ -111,7 +117,7 @@ def build():
     mask = crown & (ovs > 0.5 * ovs[i0]) & (np.linalg.norm(v - v[i0], axis=1) < CONTACT_R_MM)
     patch = FS.contact_patch(tooth11, mask, lift=0.12)     # > field error; below the deformed shell (gap >= 0.5 mm there)
     return dict(overlap_max_mm=float(ov[crown].max()), params=params, shell=shell, fit=fit, info=info, deform=st, parts=parts, actual=actual, f=f,
-                tooth11=tooth11, ghost=ghost, patch=patch, contact_vertices=int(mask.sum()))
+                tooth11=tooth11, ghost=ghost, ghost_target=ghost_target, patch=patch, contact_vertices=int(mask.sum()))
 
 
 def camera(G):
@@ -157,8 +163,10 @@ def anchorage_tint(G):
 
 def scene(G, cam, animated=True, mode="end"):
     sc = SC.Scene(f"v2_I_{Q}" if animated else f"v2_I_layout_{mode}")
-    xray = (not animated) and mode == "plan"
-    parts = [dict(p, opts=dict(p["opts"], opacity=0.3)) if (xray and p["label"] == "tooth 11") else p for p in G["parts"]]
+    # x-ray of the actual 11 where the (lingual) planned position must read through it: plan 0.3; hook 0.55 (Ep01 S01:
+    # the ghost lies 0.75 mm lingual at ×3 and is hidden by an opaque crown in 3/4 — Phase 1.1 keyframe review)
+    xray = {"plan": 0.3, "hook": 0.55}.get(mode) if not animated else None
+    parts = [dict(p, opts=dict(p["opts"], opacity=xray)) if (xray and p["label"] == "tooth 11") else p for p in G["parts"]]
     V.add_to_scene(sc, parts)
     live = [p for p in G["parts"] if p["mesh"] is not None and len(p["mesh"].faces)]
     idx = {"tooth11": next(i for i, p in enumerate(live) if p["label"] == "tooth 11")}
@@ -166,7 +174,8 @@ def scene(G, cam, animated=True, mode="end"):
         idx[name] = len(sc.objects); sc.add(mesh, *a, **k)
     ap = G["f"]["apical"]
     e_act = G["tooth11"].vertices[np.argsort(G["tooth11"].vertices @ ap)[:80]].mean(0)     # incisal edge
-    e_gh = G["ghost"].vertices[np.argsort(G["ghost"].vertices @ ap)[:80]].mean(0)
+    gh = G["ghost_target"] if mode == "hook" else G["ghost"]          # hook: treatment-plan target (true scale)
+    e_gh = gh.vertices[np.argsort(gh.vertices @ ap)[:80]].mean(0)
     path = np.array([e_act + (e_gh - e_act) * u for u in np.linspace(0, 0.72, 8)]) - ap * 0.9
     force, reac, c = arrows(G, cam)
     pivots = {}
@@ -186,7 +195,7 @@ def scene(G, cam, animated=True, mode="end"):
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.6, "emit": 0.7})
         add("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28), "semantic", color=FS.color("target"))
     elif mode == "hook":   # Episode 01 S01: aligner fully seated (deformed fit), planned 11 shown beside it
-        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.5, "emit": 0.7})
+        add("ghost", G["ghost_target"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.7, "emit": 0.9})
         add("aligner", G["fit"], MAT)
     elif mode == "seat":   # Episode 01 S03: shell made for the plan, half-way down, mismatch path shown
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.45, "emit": 0.7})

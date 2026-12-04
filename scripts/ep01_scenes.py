@@ -68,6 +68,7 @@ def lab(cam, text, xy, anchor3d=None, color="white", align="left", size=32, at=0
 G = S.build()
 CAM0 = S.camera(G)
 F11 = G["f"]; T11 = G["actual"][11]
+T11m = next(p["mesh"] for p in G["parts"] if p["label"] == "tooth 11")
 
 
 def incisal(m, ap):
@@ -83,7 +84,7 @@ def tipped_11(frac):
     load = FS.Load(G["patch"].centroid, -F11["buccal"]); F, M = FS.resultant([load], about=T11.axis_point(cej + 0.4 * (L - cej)))
     FS.assert_depiction("tipping", F, M)
     tooth = next(p["mesh"] for p in G["parts"] if p["label"] == "tooth 11")
-    e0, eg = incisal(tooth, ap), incisal(G["ghost"], ap)
+    e0, eg = incisal(tooth, ap), incisal(G["ghost_target"], ap)   # toward the treatment-plan target
     target = (eg - e0) @ -F11["buccal"] * frac                     # lingual travel of the incisal edge (mm)
     r = np.linalg.norm(e0 - crot); deg = np.degrees(target / max(r, 1e-6))
     for sgn in (1, -1):
@@ -102,20 +103,36 @@ def s_seating(mode):
 def S01():
     sc, cam, a = s_seating("hook")
     k = [kw("СИДИТ ИДЕАЛЬНО.", row=-0.5, size=64), kw("ПОЧЕМУ|НЕ ПО ПЛАНУ", 0.2, 30, "white", 0.8, "question", 80)]
-    L = [lab(cam, "план · 11", (930, 300), a["ghost_edge"], "ghost", "right", 34)]
+    L = [lab(cam, "план лечения · 11", (930, 1210), a["ghost_edge"], "ghost", "right", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
+def macro_11(lift=0.0):
+    """Macro of 11 from incisal-labial-mesial: the one-stage mismatch (0.25 mm ×3) reads only this close (~70 px)."""
+    ap = F11["apical"]; v = 0.45 * F11["buccal"] - 0.35 * F11["distal"] - 0.8 * ap; v /= np.linalg.norm(v)
+    pts = [T11m.vertices, G["ghost"].vertices]
+    if lift:
+        pts.append(T11m.vertices - ap * lift)
+    pts = np.vstack(pts); tgt = pts.mean(0)
+    return CAM.fit(CAM.Camera(tgt + v * 150, tgt, 85, S.FR.up, "macro_11"), pts, box=(150, 380, 930, 1240), fill=0.9)
+
+
+def s_macro(mode, lift=0.0):
+    cam = macro_11(lift)
+    sc, idx, piv, anchors = S.scene(G, cam, animated=False, mode=mode)
+    return sc, cam, anchors
+
+
 def S02():
-    sc, cam, a = s_seating("plan")
+    sc, cam, a = s_macro("plan")
     k = [kw("ИСХОДНОЕ → ПЛАН", row=-0.5, size=62), kw("каждый элайнер — следующий шаг плана", row=0.4, size=30)]
-    L = [lab(cam, "исходное · 11", (110, 300), a["edge"], "white", "left", 34),
+    L = [lab(cam, "исходное · 11", (110, 300), a["edge"] + F11["apical"] * 4.5 + F11["buccal"] * 0.8, "white", "left", 34),
          lab(cam, "план · 11", (930, 300), a["ghost_edge"], "ghost", "right", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
 def S03():
-    sc, cam, a = s_seating("seat")
+    sc, cam, a = s_macro("seat", lift=6.0)
     k = [kw("НЕСООТВЕТСТВИЕ = АКТИВАЦИЯ", row=-0.5, size=56, color="target"),
          kw(f"шаг {S.STAGE_MM} мм · показан ×{S.EXAG:g} · иллюстрация", row=0.4, size=28)]
     L = [lab(cam, f"несоответствие ×{S.EXAG:g}", (110, 300), a["path_mid"], "target", "left", 32)]
@@ -144,7 +161,7 @@ def S06():
     """Re-hook: occlusal view (the lingual force and the lingual plan are both perpendicular to the view)."""
     parts = V.clinical(S.CTX, arches=("upper",))
     sc = SC.Scene("ep01_S06"); V.add_to_scene(sc, parts)
-    sc.add(G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.5, "emit": 0.7})
+    sc.add(G["ghost_target"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.6, "emit": 0.8})
     sc.add(G["fit"], S.MAT)
     force, _, c = S.arrows(G)
     sc.add(force, "semantic", color=FS.color("target"))
@@ -152,11 +169,12 @@ def S06():
                     + [force.vertices])
     c0 = CAM.preset("occlusal_upper", S.FR, toward=pts.mean(0))
     v = S.FR.vec(0.35, -1.0, 0.0); v /= np.linalg.norm(v); c0.location = c0.target + v * 150   # slightly labial
-    cam = CAM.fit(c0, pts, box=(90, 360, 990, 1330), fill=0.92)
+    c0.up = -c0.up      # incisors at the bottom of the box: posterior teeth leave the frame upward, not under the type
+    cam = CAM.fit(c0, pts, box=(90, 520, 990, 1240), fill=0.92)
     FS.assert_readable(-F11["buccal"], cam.location, cam.target, name="force (occlusal)")
     k = [kw("СИЛА ≠ ПЛАН", row=-0.5, size=72), kw("гарантии движения по плану нет", row=0.4, size=30)]
-    L = [lab(cam, "план · 11", (930, 300), incisal(G["ghost"], F11["apical"]), "ghost", "right", 34),
-         lab(cam, "сила", (110, 300), force.vertices.mean(0), "target", "left", 34)]
+    L = [lab(cam, "план лечения · 11", (930, 1255), incisal(G["ghost_target"], F11["apical"]), "ghost", "right", 34),
+         lab(cam, "сила", (110, 1255), force.vertices.mean(0), "target", "left", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
@@ -221,7 +239,7 @@ def S08():
     sc.add(force, "semantic", color=FS.color("target"))
     pts = np.vstack([p["mesh"].vertices for p in parts] + [force.vertices])
     c0 = CAM.preset("anatomical_cutaway", S.FR, lens_mm=85); c0.up = ax
-    cam = CAM.fit(c0, pts, box=(260, 330, 820, 1340))
+    cam = CAM.fit(c0, pts, box=(260, 300, 820, 1200))     # crown clear of the title (keyframe review)
     hz = lambda z, q: z.vertices[np.argsort(-(z.vertices @ q))[:60]].mean(0)   # noqa: E731
     k = [kw("СЖАТИЕ · НАТЯЖЕНИЕ", row=-0.5, size=60), kw("неконтролируемый наклон · схема", row=0.4, size=28)]
     L = [lab(cam, "сжатие", (80, 330), hz(zones["compression"], -f["apical"] - f["buccal"]), ZONE["compression"], "left", 34),
@@ -254,13 +272,13 @@ def S10():
     parts = [p for p in G["parts"] if p["label"] != "tooth 11"]
     sc = SC.Scene("ep01_S10"); V.add_to_scene(sc, parts)
     tooth = next(p["mesh"] for p in G["parts"] if p["label"] == "tooth 11")
-    sc.add(G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.4, "emit": 0.7})
+    sc.add(G["ghost_target"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.45, "emit": 0.8})
     for frac, a in ((0.0, 0.35), (0.33, 0.55)):
         sc.add(tipped_11(frac) if frac else tooth, "enamel", opacity=a)
     sc.add(tipped_11(0.66), "enamel")
     k = [kw("ПОСТЕПЕННО", row=-0.5, size=72), kw("шаги — схема · перемещение не мгновенное", row=0.4, size=28)]
     L = [lab(CAM0, "шаг за шагом", (110, 300), incisal(tipped_11(0.33), F11["apical"]), "white", "left", 34),
-         lab(CAM0, "план", (930, 300), incisal(G["ghost"], F11["apical"]), "ghost", "right", 34)]
+         lab(CAM0, "план лечения", (930, 300), incisal(G["ghost_target"], F11["apical"]) + F11["apical"] * 3, "ghost", "right", 34)]
     return sc, CAM0, k, L, "graphite", "graphite_master"
 
 
@@ -270,7 +288,7 @@ def S11():
     ap = F11["apical"]; side = -F11["distal"]
     shells = []
     for i in range(4):
-        sh = G["shell"].copy(); sh.apply_translation(-ap * (4.0 + 7.5 * i) + side * 3.0 * i)
+        sh = G["shell"].copy(); sh.apply_translation(-ap * (4.0 + 12.5 * i) + side * 5.0 * i)   # no overlap: a readable series (review)
         sc.add(sh, S.MAT); shells.append(sh)
     pts = np.vstack([s_.vertices for s_ in shells])
     v = 0.6 * F11["buccal"] - 0.5 * F11["distal"] - 0.35 * ap; v /= np.linalg.norm(v)
@@ -304,9 +322,15 @@ SCENES = {f"S{i:02d}": globals()[f"S{i:02d}"] for i in range(1, 13)}
 
 
 # ---- render + composite -------------------------------------------------------------------------------------
+# per-scene plate options (compositor): S09 close-up runs off the frame — fade the crown out under the type and the
+# bone out under the top line instead of letting anatomy sit behind text (Phase 1.1 keyframe review)
+PLATE_OPTS = {"S09": {"feather": [380, 760]}}
+
+
 def composite(name, plate, keywords, labels, background, out_dir, t=2.5):
     spec = {"duration": 4, "fps": 30, "background": background, "top": True,
-            "plates": [{"src": "/" + str(Path(plate).relative_to(ROOT))}], "keywords": keywords, "labels": labels}
+            "plates": [dict({"src": "/" + str(Path(plate).relative_to(ROOT))}, **PLATE_OPTS.get(name, {}))],
+            "keywords": keywords, "labels": labels}
     sp = SPECS / f"{name}.json"; sp.write_text(json.dumps(spec, ensure_ascii=False, indent=1))
     r = subprocess.run(["node", str(ROOT / "engines/video-production/render_shot.cjs"), str(sp.relative_to(ROOT)),
                         "--stills", str(t), "--out", str(out_dir.relative_to(ROOT))], capture_output=True, text=True)
@@ -315,6 +339,12 @@ def composite(name, plate, keywords, labels, background, out_dir, t=2.5):
         raise RuntimeError(r.stderr[-1500:])
     final = out_dir / f"{name}.png"; src.replace(final)
     return final
+
+
+def recomposite(which):
+    for name in which:
+        sc, cam, k, L, bg, light = SCENES[name]()
+        composite(name, KF / f"plate_{name}.png", k, L, bg, KF); print("recomposited", name)
 
 
 def keyframes(which):
@@ -372,9 +402,9 @@ def hook():
     occl_b = (SC.TO_BLENDER[:3, :3] @ -F11["apical"]).tolist(); lift = [c * 35.0 for c in occl_b]
     t_q = word_at("плану", "S01")            # «...по плану?» -> the plan appears beside the tooth
     keys = [
-        {"object": idx["ghost"], "alpha": [[0, 0.0], [f(t_q - 0.7), 0.0], [f(t_q - 0.1), 0.5]]},
+        {"object": idx["ghost"], "alpha": [[0, 0.0], [f(t_q - 0.7), 0.0], [f(t_q - 0.1), 0.7]]},
         {"object": idx["aligner"], "location": [[0, [0, 0, 0]], [f(3.9), [0, 0, 0]], [f(4.9), lift]]},
-        {"object": idx["tooth11"], "alpha": [[0, 1.0], [f(4.2), 1.0], [f(4.8), 0.3]]},
+        {"object": idx["tooth11"], "alpha": [[0, 1.0], [f(t_q - 0.7), 1.0], [f(t_q - 0.1), 0.55], [f(4.2), 0.55], [f(4.8), 0.3]]},
     ]
     c = CAM0; tb = SC.to_b
     far = c.target + (c.location - c.target) * 1.14
@@ -407,7 +437,7 @@ def hook_keywords():
 
 def hook_labels(anchors):
     t_q = word_at("плану", "S01")
-    return [lab(CAM0, "план · 11", (930, 300), anchors["ghost_edge"], "ghost", "right", 34, t_q - 0.1, 2.2),
+    return [lab(CAM0, "план лечения · 11", (930, 1210), anchors["ghost_edge"], "ghost", "right", 34, t_q - 0.1, 2.2),
             lab(CAM0, "исходное · 11", (110, 300), anchors["edge"], "white", "left", 34, 4.3, 0.7)]
 
 
@@ -416,18 +446,6 @@ SCENE_T = {"S06": (19.4, 22.8), "S07": (22.8, 25.5), "S08": (25.5, 29.6), "S09":
            "S11": (36.8, 41.2), "S12a": (41.2, 45.0), "S12": (45.0, 50.0)}
 SYNC = {"S06": ("сила", "S06"), "S07": ("периодонтальную", "S07"), "S08": ("сжатия", "S08"), "S09": ("превращают", "S09"),
         "S10": ("постепенно", "S10"), "S11": ("серию", "S11"), "S12": ("аттачменты", "S12b")}
-
-
-def pearl_background():
-    p = OUT / "animatic" / "pearl_bg.png"
-    if not p.exists():
-        d = OUT / "animatic" / "_bg"; d.mkdir(parents=True, exist_ok=True)
-        spec = {"duration": 1, "fps": 30, "background": "pearl", "top": False, "plates": [], "keywords": [], "labels": []}
-        sp = SPECS / "pearl_bg.json"; sp.write_text(json.dumps(spec))
-        subprocess.run(["node", str(ROOT / "engines/video-production/render_shot.cjs"), str(sp.relative_to(ROOT)),
-                        "--stills", "0.5", "--out", str(d.relative_to(ROOT))], check=True, capture_output=True)
-        (d / "still_0.50s.png").replace(p)
-    return p
 
 
 def animatic():
@@ -455,9 +473,8 @@ def animatic():
              lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
     for name, (a, b) in SCENE_T.items():
         src = "S04" if name == "S12a" else name
-        if name == "S09":
-            plates.append({"src": rel(pearl_background()), "from": a, "to": b})
-        plates.append({"src": rel(KF / f"plate_{src}.png"), "from": a, "to": b, "zoom": [1.0, 1.06], "focus": [540, 860]})
+        plates.append(dict({"src": rel(KF / f"plate_{src}.png"), "from": a, "to": b, "zoom": [1.0, 1.06], "focus": [540, 860]},
+                           **PLATE_OPTS.get(src, {})))
         if name == "S12a":
             kws.append(kw("СИСТЕМА СИЛ", w("систему", "S12a") - 0.4, b - w("систему", "S12a") + 0.2, "white", -0.5, size=66))
             kws.append(kw("гладкая коронка — не всегда достаточно", a + 0.4, b - a - 0.5, "white", 0.4, size=28))
@@ -470,7 +487,7 @@ def animatic():
         for LL in L:
             labs.append(dict(LL, at=round(a + 0.5, 3), hold=round(b - a - 0.7, 3)))
     spec = {"duration": DUR, "fps": 30, "background": "graphite", "top": True, "plates": plates, "keywords": kws,
-            "labels": labs, "outro": {"start": OUTRO}}
+            "labels": labs, "outro": {"start": OUTRO}, "pearl_spans": [list(SCENE_T["S09"])]}
     mp4, rep, comp_s = run_compositor("ep01_animatic", spec, d / "comp",
                                       "1.0,6.0,10.0,13.5,17.5,21.0,24.0,27.5,31.5,35.0,39.0,43.0,48.5,51.5",
                                       audio=VOICE / "voice_placed.wav")
@@ -483,6 +500,8 @@ if __name__ == "__main__":
     names = [a for a in sys.argv[2:] if a in SCENES] or list(SCENES)
     if cmd == "keyframes":
         keyframes(names)
+    elif cmd == "recomposite":
+        recomposite(names)
     elif cmd == "hook":
         hook()
     elif cmd == "animatic":

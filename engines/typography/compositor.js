@@ -25,13 +25,15 @@ const spec = await (await fetch(params.get('spec'))).json();
 const BRANDCFG = await (await fetch('/config/brand.json')).json();
 const PAL0 = BRANDCFG.semantic_palette[BRANDCFG.semantic_palette.active];
 // Phase 1.1: higher-contrast blue on graphite (config/brand.json on_graphite); pearl keeps the base palette
-const PAL = spec.background === 'pearl' ? PAL0 : { ...PAL0, ...(PAL0.on_graphite ?? {}) };
-const COLOR = {
+// Phase 1.1 animatic: spec.pearl_spans [[t0, t1], ...] switch background, ink and palette inside a graphite film
+const mkColor = (PAL) => ({
   target: PAL.target_force_movement, undesired: PAL.undesired_effect, anchorage: PAL.anchorage_segment,
   moment: PAL.moment, reaction: PAL.reaction_force, white: '#ffffff', neutral: '#ffffff',
   cr: PAL.centre_of_resistance, crot: PAL.centre_of_rotation ?? '#ffffff', ghost: PAL.planned_ghost,
   contact: PAL.contact_area ?? PAL.target_force_movement,
-};
+});
+const COLOR_G = mkColor({ ...PAL0, ...(PAL0.on_graphite ?? {}) }), COLOR_P = mkColor(PAL0);
+
 
 // ---- pearl background (studio_v1 proposal; graphite = legacy brand.js, unchanged) ----------------------
 let pearlCanvas = null;
@@ -44,8 +46,9 @@ function pearlBackground() {
   x.fillStyle = r; x.fillRect(0, 0, W, H);
   pearlCanvas = c; return c;
 }
-const isPearl = spec.background === 'pearl';
-const textColor = isPearl ? '#1d2633' : '#ffffff';
+const isPearlSpec = spec.background === 'pearl';
+let isPearl = isPearlSpec, COLOR = isPearl ? COLOR_P : COLOR_G;
+let textColor = isPearl ? '#1d2633' : '#ffffff';
 
 // ---- plates ------------------------------------------------------------------------------------------
 const imgCache = new Map();
@@ -194,6 +197,8 @@ function state(t) {
 }
 
 function renderTime(t) {
+  isPearl = isPearlSpec || (spec.pearl_spans || []).some(([a, b]) => t >= a && t < b);
+  COLOR = isPearl ? COLOR_P : COLOR_G; textColor = isPearl ? '#1d2633' : '#ffffff';
   ctx.drawImage(isPearl ? pearlBackground() : backgroundCanvas(), 0, 0, W, H);
   for (const p of spec.plates || []) drawPlate(p, t);
   if (spec.top !== false) {
