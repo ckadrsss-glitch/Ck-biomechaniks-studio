@@ -79,7 +79,9 @@ def clinical(ctx: dict, arches=("upper", "lower"), clean=True, margin_mm=1.5) ->
                 gv = ging.vertices; gh = gv @ up
                 rim = gv[(np.linalg.norm((gv - tip)[:, [0, 2]], axis=1) < 3.5) & (gh > h)]
                 if len(rim) > 10:
-                    h2 = float(np.percentile(rim @ up, 70)) - 0.4   # top surface around the opening (walls excluded)
+                    # outer tissue surface around the opening. Phase 1 benchmark V2-A: the 70th percentile left the
+                    # openings at the gingival border empty (dark holes / light specks); 96th reaches the surface.
+                    h2 = float(np.percentile(rim @ up, 96)) - 0.15
                     if h2 > h + 0.2:
                         plug = A.halfspace_cut(plug, up * h2, -up)
                 parts.append(_part(plug, "gingiva", f"root plug {t}", "display fill (tooth root, gingiva material)",
@@ -94,7 +96,7 @@ def biomechanical(ctx: dict, teeth=None, pdl_for=(), bone=True, gingiva_glass=Fa
     the shown roots only (the dental-scope alveolar process covers the whole arch with ragged borders, which ran off
     the 9:16 frame in the Phase 1 test). Crest: a plane 2 mm apical of the lowest gingival margin over the shown
     teeth (textbook ~1-2 mm below CEJ; schematic)."""
-    teeth = list(teeth or UPPER)
+    teeth = [str(t) for t in (teeth or UPPER)]
     arch = "upper" if teeth[0][0] in "12" else "lower"
     up = np.array([0, 1.0, 0]) if arch == "upper" else np.array([0, -1.0, 0])
     info = {"teeth": teeth, "level": "bone SCHEMATIC, PDL modeled"}
@@ -195,7 +197,8 @@ def cutaway(fdi: int, plane_normal=(1.0, 0, 0), clean=True, bone=True) -> tuple[
     mat["dentin"] = "dentin"
     for name, m in L.items():
         cut = A.halfspace_cut(m, o, n) if m.is_volume else A.open_slice(m, o, n)
-        parts.append(_part(cut, mat.get(name, "dentin"), name, "modeled (dental-scope, approximate)", clean=clean))
+        parts.append(_part(cut, mat.get(name, "dentin"), name, "modeled (dental-scope, approximate)", clean=clean,
+                           sharp_deg=40))
         info["layers"].append(name)
     if bone:
         up = np.array([0, 1.0, 0]) if fdi // 10 in (1, 2) else np.array([0, -1.0, 0])
@@ -211,9 +214,10 @@ def cutaway(fdi: int, plane_normal=(1.0, 0, 0), clean=True, bone=True) -> tuple[
         bone_all = trimesh.boolean.difference([bone_all, solid], engine="manifold")
         trab = trimesh.boolean.difference([trab, solid], engine="manifold")
         bone_cut = A.halfspace_cut(bone_all, o, n); trab_cut = A.halfspace_cut(trab, o, n)
-        parts.append(_part(bone_cut, "cortical_bone", "alveolar bone (cortical)", "SCHEMATIC (generated envelope)"))
+        parts.append(_part(bone_cut, "cortical_bone", "alveolar bone (cortical)", "SCHEMATIC (generated envelope)",
+                           sharp_deg=40))
         parts.append(_part(trab_cut, "trabecular_bone", "alveolar bone (trabecular)", "SCHEMATIC (generated core)",
-                           mat={"base": "#CDB289"}))
+                           mat={"base": "#CDB289"}, sharp_deg=40))
         info["bone"] = {"crest_offset_mm": 1.5, "envelope_mm": 2.6, "cortical_mm": 0.7, "level": "SCHEMATIC"}
     info["plane_origin"] = o.tolist(); info["plane_normal"] = n.tolist()
     ax = np.linalg.svd(whole.vertices - whole.vertices.mean(0))[2][0]

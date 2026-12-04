@@ -130,6 +130,8 @@ def place(tooth, kind: str, crown_fraction=0.5, mesial_offset_mm=0.0, surface="b
     m = make_shape(kind, embed=embed, **dims)
     m.apply_transform(site.matrix())
     m.metadata.update({"ck_kind": kind, "ck_tooth": tooth.fdi, "ck_level": "ILLUSTRATIVE",
+                       "ck_site": {"point": site.point.tolist(), "n": site.n.tolist(), "u": site.u.tolist(),
+                                   "v": site.v.tolist()},
                        "ck_dims": {**ILLUSTRATIVE_DEFAULTS[kind], **dims}})
     return m
 
@@ -147,3 +149,22 @@ def check_bond(tooth_mesh: trimesh.Trimesh, att: trimesh.Trimesh) -> dict:
     return {"embedded_volume_mm3": round(float(inter.volume), 3) if len(inter.faces) else 0.0,
             "protruding_volume_mm3": round(float(outside.volume), 3) if len(outside.faces) else 0.0,
             "watertight": bool(att.is_watertight)}
+
+
+def active_surface(att: trimesh.Trimesh, load_on_tooth, max_angle_deg=55.0, lift=0.02) -> tuple[trimesh.Trimesh, dict]:
+    """Faces of a placed attachment that the aligner can push on to produce `load_on_tooth` (a direction).
+    The aligner wall presses INTO a face (contact force = -p·n), so a face is active when its outward normal
+    opposes the desired load: n · F̂ < -cos(max_angle). Faces at/under the enamel (local z <= 0.05 mm) are excluded.
+    The same shape gets different active faces for different loads: a shape is NOT tied to one movement.
+    GEOMETRIC teaching logic (no contact mechanics, no friction, no pressure values)."""
+    F = np.asarray(load_on_tooth, float); F /= np.linalg.norm(F)
+    st = att.metadata["ck_site"]; P, n = np.array(st["point"]), np.array(st["n"])
+    c = att.triangles_center
+    above = (c - P) @ n > 0.05
+    act = (att.face_normals @ F < -np.cos(np.radians(max_angle_deg))) & above
+    if not act.any():
+        return trimesh.Trimesh(), {"faces": 0, "area_mm2": 0.0}
+    sub = att.submesh([np.where(act)[0]], append=True)
+    sub.vertices = sub.vertices + sub.vertex_normals * lift
+    return sub, {"faces": int(act.sum()), "area_mm2": round(float(att.area_faces[act].sum()), 2),
+                 "load_dir": F.round(3).tolist(), "level": "ILLUSTRATIVE (geometric)"}

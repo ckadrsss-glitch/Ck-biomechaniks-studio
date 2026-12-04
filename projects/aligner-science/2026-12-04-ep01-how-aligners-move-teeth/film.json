@@ -1,0 +1,24 @@
+{
+ "title": "Как элайнеры на самом деле двигают зубы",
+ "topics": [
+  "aligners"
+ ],
+ "appliances": [
+  "aligner"
+ ],
+ "anatomy": true,
+ "scene_manifests": [
+  "scene.manifest.json"
+ ],
+ "geometry_reports": [],
+ "topic": "Как элайнер на самом деле двигает зуб: несоответствие каппы, деформация, сила",
+ "teeth": [],
+ "studio": {
+  "series": "aligner-science",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py"
+ },
+ "duration_s": 52,
+ "outro_t0": 49.6,
+ "status": "storyboard на утверждение; без озвучки и рендера"
+}

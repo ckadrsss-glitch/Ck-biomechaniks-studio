@@ -233,13 +233,15 @@ def seat_offset(shell: trimesh.Trimesh, apical: np.ndarray, distance_mm: float) 
     return m
 
 
-def teeth_field(teeth: dict, pitch_mm: float = 0.15, pad_mm: float = 2.0) -> Field:
-    """Signed distance field of the crowns of `teeth` (mm)."""
-    return make_field([t.crown(extra_mm=2.0) for t in teeth.values()], pitch_mm, pad_mm)[0]
+def teeth_field(teeth: dict, pitch_mm: float = 0.15, pad_mm: float = 2.0, exact_band_mm: float | None = 1.5) -> Field:
+    """Signed distance field of the crowns of `teeth` (mm). Phase 1: exact distances within `exact_band_mm` of the
+    surface (the plain voxel EDT has ~±0.03 mm terraces that deform_to_fit's exaggeration turned into bumps)."""
+    return make_field([t.crown(extra_mm=2.0) for t in teeth.values()], pitch_mm, pad_mm,
+                      exact_band_mm=exact_band_mm)[0]
 
 
 def deform_to_fit(shell: trimesh.Trimesh, actual: Field, params: AlignerParams = AlignerParams(),
-                  exaggeration: float = 1.0, smooth_iter: int = 25):
+                  exaggeration: float = 1.0, smooth_iter: int = 25, tol_mm: float = 0.02, direction=None):
     """ILLUSTRATIVE local deformation: where the ACTUAL teeth intrude into the inner surface of a shell made
     for the PLANNED positions, push the shell outward by the overlap (geometric fit, no material model,
     no viscoelasticity). Same vertex order as `shell` (usable as a Blender shape key).
@@ -248,7 +250,8 @@ def deform_to_fit(shell: trimesh.Trimesh, actual: Field, params: AlignerParams =
     d = actual.sample(v)
     inner = d < params.clearance_mm + params.thickness_mm / 2          # inner-surface side of the wall
     delta = np.zeros(len(v))
-    delta[inner] = np.clip(params.clearance_mm - d[inner], 0, None)
+    # tol_mm: overlaps below the field residual are not real contact (they read as bumps once exaggerated)
+    delta[inner] = np.clip(params.clearance_mm - tol_mm - d[inner], 0, None)
     # carry the inner displacement to the outer wall and smooth over the mesh (keeps thickness, no creases)
     tree = cKDTree(v[inner]) if inner.any() else None
     if tree is not None:
@@ -260,7 +263,12 @@ def deform_to_fit(shell: trimesh.Trimesh, actual: Field, params: AlignerParams =
     deg = np.asarray(Adj.sum(1)).ravel(); deg[deg == 0] = 1
     for _ in range(smooth_iter):
         delta = 0.5 * delta + 0.5 * (Adj @ delta) / deg
-    direction = np.where(inner[:, None], -n, n)
+    if direction is None:
+        direction = np.where(inner[:, None], -n, n)
+    else:
+        # uniform display direction (e.g. the mismatch direction of a translated tooth): an exaggerated push along
+        # the vertex normals folds the shell wherever the curvature radius < displacement (incisal edge, corners)
+        direction = np.broadcast_to(np.asarray(direction, float) / np.linalg.norm(direction), v.shape)
     out = shell.copy(); out.vertices = v + direction * (delta * exaggeration)[:, None]
     return out, {"max_overlap_mm": round(float(delta.max()), 3), "exaggeration": exaggeration,
                  "level": "ILLUSTRATIVE geometric fit (not FEA, not stress)"}

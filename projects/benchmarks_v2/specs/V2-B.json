@@ -1,0 +1,32 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "pearl",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-B/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ЗУБНОЙ РЯД · CLINICAL VIEW",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 58
+  },
+  {
+   "text": "атлас BodyParts3D · не пациент",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 34
+  }
+ ],
+ "labels": []
+}

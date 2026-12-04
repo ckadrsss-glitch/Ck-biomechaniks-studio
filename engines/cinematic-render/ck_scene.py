@@ -69,8 +69,10 @@ class Scene:
         sp = self.dir / "scene.json"
         sp.write_text(json.dumps(spec, indent=1))
         t0 = time.time()
-        r = subprocess.run([BLENDER_PY, str(C.ENGINES / "cinematic-render" / "ck_blender_render.py"), str(sp)],
-                           capture_output=True, text=True)
+        cmd = [BLENDER_PY, str(C.ENGINES / "cinematic-render" / "ck_blender_render.py"), str(sp)]
+        if os.environ.get("CK_GPU") == "1":          # local machine with a GPU (scripts/render_local_gpu.sh)
+            cmd.append("--gpu")
+        r = subprocess.run(cmd, capture_output=True, text=True)
         ok = r.returncode == 0 and (C.ROOT / out).exists()
         return {"ok": ok, "seconds": round(time.time() - t0, 1), "out": out,
                 "log": (r.stdout[-600:] + r.stderr[-1200:]) if not ok else ""}

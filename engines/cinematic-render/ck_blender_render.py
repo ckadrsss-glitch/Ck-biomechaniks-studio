@@ -153,6 +153,26 @@ def make_material(name, override_hex=None, opacity=1.0, overrides=None):
         nt.links.new(p.outputs["BSDF"], mix.inputs[1])
         nt.links.new(dif.outputs["BSDF"], mix.inputs[2])
         nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    if spec.get("transmission") and spec.get("deep_transparent", 4):
+        # Phase 1 V2-I diagnosis: in the 0.05 mm air gap between enamel and the shell, rays bounce (TIR, glossy)
+        # until the bounce cap and die as BLACK specks. Beyond `deep_transparent` glossy/transmission bounces the
+        # polymer is a plain transparent pass-through (transparent bounces are cheap, cap 24): first-order
+        # reflection and refraction, which carry the look, are unchanged.
+        out = nt.nodes["Material Output"]
+        surf = out.inputs["Surface"].links[0].from_socket
+        lp = nt.nodes.new("ShaderNodeLightPath")
+        mx = nt.nodes.new("ShaderNodeMath"); mx.operation = "MAXIMUM"
+        gt = nt.nodes.new("ShaderNodeMath"); gt.operation = "GREATER_THAN"
+        gt.inputs[1].default_value = float(spec.get("deep_transparent", 4)) - 0.5
+        tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+        m2 = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lp.outputs["Transmission Depth"], mx.inputs[0])
+        nt.links.new(lp.outputs["Glossy Depth"], mx.inputs[1])
+        nt.links.new(mx.outputs["Value"], gt.inputs[0])
+        nt.links.new(gt.outputs["Value"], m2.inputs["Fac"])
+        nt.links.new(surf, m2.inputs[1])
+        nt.links.new(tr.outputs["BSDF"], m2.inputs[2])
+        nt.links.new(m2.outputs["Shader"], out.inputs["Surface"])
     if spec.get("haze"):
         vs = nt.nodes.new("ShaderNodeVolumeScatter")
         vs.inputs["Color"].default_value = (0.97, 0.97, 0.96, 1)   # neutral: a cool tint read as steel
@@ -239,6 +259,11 @@ def setup_render(sc, spec):
                     break
             except TypeError:
                 continue
+        else:                                   # no GPU backend found: say so and render on the CPU
+            sc.cycles.device = "CPU"
+    print(f"[ck] cycles device: {sc.cycles.device}"
+          + (f" ({bpy.context.preferences.addons['cycles'].preferences.compute_device_type})" if sc.cycles.device == "GPU" else ""),
+          flush=True)
     sc.cycles.samples = int(spec.get("samples", q["samples"]))
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.adaptive_threshold = q["adaptive"]
@@ -309,6 +334,9 @@ def build(spec: dict) -> Path:
             if o.get("smooth", True):
                 for poly in ob.data.polygons:
                     poly.use_smooth = True
+                if o.get("sharp_deg"):                # keep section caps flat: split normals at sharp edges
+                    import math
+                    ob.data.set_sharp_from_angle(angle=math.radians(float(o["sharp_deg"])))
             if o.get("holdout"):
                 ob.is_holdout = True
             if o.get("shadow") is False:

@@ -5,8 +5,10 @@
 //
 //  Spec (JSON, fetched from ?spec=<url>):
 //  { duration, fps, background: "graphite"|"pearl", top: true,
-//    plates: [ { src | frames:"dir/%04d.png", from, to, x, y, w, h, fadeIn, fadeOut, feather: px | [top, bottom] } ],
+//    plates: [ { src | frames:"dir/%04d.png", count, start (first frame index, default 0), from, to, x, y, w, h, fadeIn, fadeOut, feather: px | [top, bottom] } ],
 //    keywords: [ { text, at, hold, color, row, size, style: "kinetic"|"underline"|"question", dir:[dx,dy] } ],
+//    labels:   [ { text, x, y, at, hold, color, size, align: "left"|"right"|"center", leader:[px,py] } ]  (Phase 1:
+//               short scientific labels next to the anatomy, e.g. "≈ ЦС"; leader = projected 3D point, see ck_cameras),
 //    outro: { start } }
 //  Contract (same as legacy films): window.CK = { duration, fps, renderTime(t), renderFrame(i), grab(), state(t) }.
 // ============================================================================
@@ -25,6 +27,8 @@ const PAL = BRANDCFG.semantic_palette[BRANDCFG.semantic_palette.active];
 const COLOR = {
   target: PAL.target_force_movement, undesired: PAL.undesired_effect, anchorage: PAL.anchorage_segment,
   moment: PAL.moment, reaction: PAL.reaction_force, white: '#ffffff', neutral: '#ffffff',
+  cr: PAL.centre_of_resistance, crot: PAL.centre_of_rotation ?? '#ffffff', ghost: PAL.planned_ghost,
+  contact: PAL.contact_area ?? PAL.target_force_movement,
 };
 
 // ---- pearl background (studio_v1 proposal; graphite = legacy brand.js, unchanged) ----------------------
@@ -51,13 +55,13 @@ function loadImage(src) {
 function plateSrc(p, t) {
   if (!p.frames) return p.src;
   const n = p.count; const u = clamp01((t - (p.from ?? 0)) / ((p.to ?? spec.duration) - (p.from ?? 0)));
-  const i = Math.min(n - 1, Math.floor(u * (n - 1) + 0.5));
+  const i = (p.start ?? 0) + Math.min(n - 1, Math.floor(u * (n - 1) + 0.5));
   return p.frames.replace('%04d', String(i).padStart(4, '0'));
 }
 async function preload() {
   const all = [];
   for (const p of spec.plates || []) {
-    if (p.frames) for (let i = 0; i < p.count; i++) all.push(loadImage(p.frames.replace('%04d', String(i).padStart(4, '0'))));
+    if (p.frames) for (let i = p.start ?? 0; i < (p.start ?? 0) + p.count; i++) all.push(loadImage(p.frames.replace('%04d', String(i).padStart(4, '0'))));
     else all.push(loadImage(p.src));
   }
   await Promise.all(all);
@@ -154,6 +158,30 @@ function featheredPlate(im, w, h, feather) {
   featherCache.set(key, c); return c;
 }
 
+// ---- anchored scientific labels (Phase 1) --------------------------------------------------------------
+function drawLabel(L, t) {
+  const s = keywordState(L, t); if (!s) return;
+  const px = L.size ?? 36, font = FONT(700)(px);
+  ctx.save(); ctx.globalAlpha = s.alpha; ctx.font = font; ctx.textBaseline = 'middle';
+  ctx.textAlign = L.align ?? 'left';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+  const col = L.color && L.color !== 'white' ? (COLOR[L.color] ?? L.color) : textColor;
+  if (L.leader) {
+    // leader starts at the end of the text nearest the anchor, never through the text
+    const m = ctx.measureText(L.text).width, al = L.align ?? 'left';
+    const xl = al === 'left' ? L.x : (al === 'right' ? L.x - m : L.x - m / 2), xr = xl + m;
+    const x0 = L.leader[0] < xl ? xl - 12 : (L.leader[0] > xr ? xr + 12 : (xl + xr) / 2);
+    const y0 = L.leader[0] >= xl && L.leader[0] <= xr ? L.y + (L.leader[1] > L.y ? px * 0.7 : -px * 0.7) : L.y;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.shadowColor = isPearl ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 6;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(L.leader[0], L.leader[1]); ctx.stroke();
+    ctx.beginPath(); ctx.arc(L.leader[0], L.leader[1], 6, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+  }
+  ctx.shadowColor = isPearl ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 10;
+  ctx.fillStyle = col; ctx.fillText(L.text, L.x, L.y);
+  ctx.restore();
+}
+
 function state(t) {
   return (spec.keywords || []).map((k) => ({ text: k.text, alpha: keywordState(k, t)?.alpha ?? 0 }));
 }
@@ -174,6 +202,7 @@ function renderTime(t) {
     else if (k.style === 'question') drawQuestion(k, s, t);
     else drawKinetic(k, s);
   }
+  for (const L of spec.labels || []) drawLabel(L, t);
   if (spec.outro && t >= spec.outro.start) drawOutro(ctx, t - spec.outro.start);
 }
 

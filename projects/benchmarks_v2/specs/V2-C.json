@@ -1,0 +1,32 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-C/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ЕСТЕСТВЕННАЯ ЭМАЛЬ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 64
+  },
+  {
+   "text": "11 · макро · атлас BodyParts3D",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 34
+  }
+ ],
+ "labels": []
+}

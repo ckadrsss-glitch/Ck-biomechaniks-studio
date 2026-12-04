@@ -1,0 +1,103 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-E/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "РАБОЧАЯ ПОВЕРХНОСТЬ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "target",
+   "row": 0,
+   "style": "kinetic",
+   "size": 60
+  },
+  {
+   "text": "пример нагрузки: экструзия · при другой нагрузке — другая грань",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 28
+  }
+ ],
+ "labels": [
+  {
+   "text": "вертикальный",
+   "x": 110,
+   "y": 470,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 32,
+   "leader": [
+    219,
+    1020
+   ]
+  },
+  {
+   "text": "скошенный",
+   "x": 400,
+   "y": 380,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 32,
+   "leader": [
+    490,
+    1003
+   ]
+  },
+  {
+   "text": "горизонтальный",
+   "x": 930,
+   "y": 470,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "right",
+   "size": 32,
+   "leader": [
+    777,
+    934
+   ]
+  },
+  {
+   "text": "карман элайнера",
+   "x": 110,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 30,
+   "leader": [
+    202,
+    1025
+   ]
+  },
+  {
+   "text": "рабочая грань",
+   "x": 930,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "contact",
+   "align": "right",
+   "size": 30,
+   "leader": [
+    777,
+    934
+   ]
+  }
+ ]
+}

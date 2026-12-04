@@ -25,6 +25,7 @@ import ck_common as C  # noqa: E402
 ROLE_COLOR = {  # semantic role -> palette key
     "target": "target_force_movement", "undesired": "undesired_effect", "anchorage": "anchorage_segment",
     "moment": "moment", "reaction": "reaction_force", "neutral": "neutral", "cr": "centre_of_resistance",
+    "crot": "centre_of_rotation", "ghost": "planned_ghost", "contact": "contact_area", "anchorage_tint": "anchorage_tint",
 }
 
 
@@ -98,6 +99,70 @@ def dashed_path(points, role="target", r=0.12, dash=0.8, gap=0.6) -> trimesh.Tri
         pieces.append(trimesh.creation.cylinder(radius=r, segment=[a, b], sections=12))
         t += dash + gap
     return _tag(trimesh.util.concatenate(pieces), "trajectory", role)
+
+
+# ---- Phase 1 (biomechanics V2) ----------------------------------------------------------------------
+def moment_arc_from(M, center, radius=3.0, sweep_deg=240.0, role="moment", start_dir=None, **kw):
+    """Moment arc whose sense is taken FROM the moment vector (right-hand rule), so the drawn rotation can never
+    contradict the computed moment. Raises on a zero moment."""
+    M = np.asarray(M, float)
+    if np.linalg.norm(M) < 1e-9:
+        raise ValueError("zero moment: nothing to draw")
+    m = moment_arc(center, M / np.linalg.norm(M), radius, sweep_deg, role, start_dir=start_dir, **kw)
+    m.metadata["ck_moment_axis"] = (M / np.linalg.norm(M)).tolist()
+    return m
+
+
+def couple(center, force_dir, arm_dir, separation=6.0, length=6.0, role="moment", **kw):
+    """Pure couple: two equal, opposite, parallel arrows `separation` apart (along arm_dir), centred on `center`.
+    Returns (mesh, moment vector per unit force) so the caller can check M = d × F."""
+    f = np.asarray(force_dir, float); f /= np.linalg.norm(f)
+    a = np.asarray(arm_dir, float); a = a - f * (a @ f); a /= np.linalg.norm(a)
+    p1 = np.asarray(center, float) + a * separation / 2; p2 = np.asarray(center, float) - a * separation / 2
+    m1 = arrow(p1 - f * length / 2, f * length, role, **kw)
+    m2 = arrow(p2 + f * length / 2, -f * length, role, **kw)
+    M = np.cross(p1 - p2, f)                                   # moment of the couple per unit force
+    m = trimesh.util.concatenate([m1, m2])
+    return _tag(m, "couple", role, moment_per_N=M.tolist()), M
+
+
+def crot_marker(point, view_normal, r=1.1, tube=0.16, role="crot") -> trimesh.Trimesh:
+    """Centre of ROTATION: ring + cross facing the camera (white), visually distinct from the CR sphere."""
+    n = np.asarray(view_normal, float); n /= np.linalg.norm(n)
+    ring = trimesh.creation.torus(major_radius=r, minor_radius=tube, major_sections=48, minor_sections=12)
+    ring.apply_transform(trimesh.geometry.align_vectors([0, 0, 1], n))
+    u = np.cross(n, [0, 0, 1.0]) if abs(n[2]) < 0.9 else np.cross(n, [1.0, 0, 0]); u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    bars = [trimesh.creation.cylinder(radius=tube * 0.8, segment=[-d * r * 0.7, d * r * 0.7], sections=10) for d in (u, v)]
+    m = trimesh.util.concatenate([ring] + bars)
+    m.apply_translation(point)
+    return _tag(m, "crot_marker", role)
+
+
+def contact_patch(mesh: trimesh.Trimesh, vertex_mask, lift=0.03, role="contact") -> trimesh.Trimesh:
+    """Faces of `mesh` whose three vertices are in `vertex_mask`, lifted `lift` mm along the normals so the patch
+    sits just above the surface (display of a GEOMETRIC contact/overlap area, not a pressure map)."""
+    keep = np.all(np.asarray(vertex_mask)[mesh.faces], axis=1)
+    if not keep.any():
+        return trimesh.Trimesh()
+    sub = mesh.submesh([np.where(keep)[0]], append=True)
+    sub.vertices = sub.vertices + sub.vertex_normals * lift
+    return _tag(sub, "contact_patch", role)
+
+
+def view_angle_deg(vec, cam_loc, target) -> float:
+    """Angle between a vector and the camera's optical axis (0 = along the axis, unreadable on screen)."""
+    v = np.asarray(vec, float); d = np.asarray(target, float) - np.asarray(cam_loc, float)
+    c = abs(v @ d) / (np.linalg.norm(v) * np.linalg.norm(d))
+    return float(np.degrees(np.arccos(np.clip(c, 0, 1))))
+
+
+def assert_readable(vec, cam_loc, target, min_deg=35.0, name="arrow"):
+    """Phase 1 §5: an arrow must not run along the optical axis; refuse a camera that hides its direction."""
+    a = view_angle_deg(vec, cam_loc, target)
+    if a < min_deg:
+        raise ValueError(f"{name}: {a:.0f}° to the optical axis (< {min_deg}°) — direction unreadable; move the camera")
+    return a
 
 
 # ---------------------------------------------------------------------------------------------------

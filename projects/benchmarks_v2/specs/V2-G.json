@@ -1,0 +1,103 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-G/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "СИЛА НЕ ЧЕРЕЗ ЦС → МОМЕНТ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 58
+  },
+  {
+   "text": "схема направлений · без чисел · ЦС ≠ ЦВ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 30
+  }
+ ],
+ "labels": [
+  {
+   "text": "СИЛА",
+   "x": 275,
+   "y": 990,
+   "at": 0.3,
+   "hold": 30,
+   "color": "target",
+   "align": "center",
+   "size": 40,
+   "leader": [
+    275,
+    870
+   ]
+  },
+  {
+   "text": "≈ ЦС (условно)",
+   "x": 110,
+   "y": 624,
+   "at": 0.3,
+   "hold": 30,
+   "color": "cr",
+   "align": "left",
+   "size": 34,
+   "leader": [
+    722,
+    714
+   ]
+  },
+  {
+   "text": "ЦВ · схема",
+   "x": 110,
+   "y": 703,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 32,
+   "leader": [
+    761,
+    663
+   ]
+  },
+  {
+   "text": "МОМЕНТ",
+   "x": 930,
+   "y": 475,
+   "at": 0.3,
+   "hold": 30,
+   "color": "moment",
+   "align": "right",
+   "size": 40,
+   "leader": [
+    568,
+    595
+   ]
+  },
+  {
+   "text": "плечо d",
+   "x": 930,
+   "y": 931,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "right",
+   "size": 30,
+   "leader": [
+    601,
+    871
+   ]
+  }
+ ]
+}

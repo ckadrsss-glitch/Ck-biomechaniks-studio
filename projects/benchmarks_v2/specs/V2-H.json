@@ -1,0 +1,61 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-H/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ИСХОДНОЕ → ЗАПЛАНИРОВАННОЕ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 56
+  },
+  {
+   "text": "11 · ротация и оральное смещение · иллюстрация",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 30
+  }
+ ],
+ "labels": [
+  {
+   "text": "ЗАПЛАНИРОВАНО",
+   "x": 930,
+   "y": 380,
+   "at": 0.3,
+   "hold": 30,
+   "color": "ghost",
+   "align": "right",
+   "size": 34,
+   "leader": [
+    485,
+    713
+   ]
+  },
+  {
+   "text": "ИСХОДНОЕ",
+   "x": 110,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 34,
+   "leader": [
+    403,
+    989
+   ]
+  }
+ ]
+}
