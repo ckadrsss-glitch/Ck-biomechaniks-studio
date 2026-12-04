@@ -26,7 +26,7 @@
 | ghost | полупрозрачный силуэт планового положения |
 
 ## Камеры (Phase 1: `engines/cinematic-render/ck_cameras.py`, автоподбор в безопасную рамку)
-Пресеты в системе дуги: full_arch, frontal, lateral, occlusal_upper, three_quarter, single_tooth_macro, attachment_macro,
+Пресеты в системе дуги: full_arch, frontal_clinical, lateral_clinical, occlusal_upper/lower, three_quarter, single_tooth_macro, attachment_macro,
 aligner_contact_macro, anatomical_cutaway. `CAM.fit` решает дистанцию и прицел так, чтобы проекция объекта заполнила
 рамку (по умолчанию 70…930 × 250…1380 px); отчёт `inside_box` пишется в report.json. Проверенные кадры:
 | Бенчмарк | Камера | Рамка, px |

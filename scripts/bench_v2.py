@@ -269,17 +269,19 @@ def bench_E2():
         for a in aa:
             sc.add(a, "composite_attachment")
     pts = crowns(parts, teeth)
-    c0 = CAM.preset("frontal", FR, toward=(CTX["tooth-11"].centroid + CTX["tooth-21"].centroid) / 2)
+    c0 = CAM.preset("frontal_clinical", FR, toward=(CTX["tooth-11"].centroid + CTX["tooth-21"].centroid) / 2)
     v = FR.vec(1.0, -0.12, 0.18); v /= np.linalg.norm(v)            # frontal, slightly from the right, slightly below
     c0.location = c0.target + v * 150
     cam = CAM.fit(c0, pts, box=(70, 360, 1010, 1300))
     plate, s = render(sc, "V2-E2", cam, "graphite_master")
     names = {13: "вертикальный", 12: "скошенный", 11: "горизонтальный", 21: "эллипсоидный", 22: "парный"}
+    slot = {13: (70, 1300, "left"), 12: (110, 330, "left"), 11: (560, 1300, "center"), 21: (930, 330, "right"),
+            22: (930, 1300, "right")}                                   # fixed text slots (px), no overlaps
     lab = []
-    for i, t in enumerate(teeth):
+    for t in teeth:
         p = px(cam, np.mean([a.centroid for a in atts[t]], axis=0))
-        y = 1300 if i % 2 == 0 else 330                              # alternate below / above the arch
-        lab.append(label(names[t], (p[0], y), p, "white", "center", 30))
+        x, y, al = slot[t]
+        lab.append(label(names[t], (x, y), p, "white", al, 30))
     final = composite("V2-E2", [plate], [kw("ФОРМЫ АТТАЧМЕНТОВ", "white", 0, size=60),
                                          kw("композит · форма не равна движению · размеры иллюстративны", "white", 1,
                                             size=28)], lab)
