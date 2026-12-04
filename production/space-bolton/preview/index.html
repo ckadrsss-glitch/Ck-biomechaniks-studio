@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>CK BIOMECHANICS — Space × Bolton · Preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 800; src: url(/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 500; unicode-range: U+0400-04FF; src: url(/node_modules/@fontsource/inter/files/inter-cyrillic-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 500; src: url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 600; src: url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url(/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2) format('woff2'); }
+  html, body { margin: 0; height: 100%; background: #111316; overflow: hidden; font-family: Inter, sans-serif; }
+  #wrap { position: absolute; inset: 0; }
+  #ui[hidden] { display: none; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center; overflow: hidden;
+    background: radial-gradient(120% 75% at 50% 42%, #343941 0%, #282c32 45%, #1c1f23 100%); }
+  #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(140% 90% at 50% 50%, transparent 60%, rgba(0,0,0,0.38) 100%); }
+  #gl, #ov { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #ui { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
+    background: rgba(20,22,26,.85); padding: 8px 14px; border-radius: 12px; color: #ccd; font: 13px Inter, sans-serif; z-index: 5; }
+  #ui button { background: #2a2f36; color: #e6e9ec; border: 0; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: 600 12px Inter, sans-serif; }
+  #ui input { width: 280px; } #tc { font-family: "JetBrains Mono", monospace; width: 60px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="wrap"><div id="stage"><canvas id="ov"></canvas></div></div>
+<div id="ui" hidden><button id="play">❚❚</button><input id="scrub" type="range" min="0" value="0"><span id="tc">0.00s</span><span id="scenes"></span></div>
+<script>
+  const fit = () => { const s = Math.min(innerWidth / 1080, innerHeight / 1920); document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+</script>
+<script type="module">
+  import './src/main.js';
+  // overlay canvas must sit above the WebGL canvas
+  const ov = document.getElementById('ov'); ov.parentNode.appendChild(ov);
+</script>
+</body>
+</html>

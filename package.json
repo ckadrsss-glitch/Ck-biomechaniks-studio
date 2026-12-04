@@ -1,0 +1,15 @@
+{
+  "name": "ck-biomechanics-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "node production/space-bolton/tools/serve.mjs",
+    "render:keyframes": "node production/space-bolton/tools/render.mjs keyframes",
+    "render:video": "node production/space-bolton/tools/render.mjs video"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0"
+  }
+}
