@@ -7,9 +7,13 @@
   {
    "src": "/outputs/benchmarks/F/plate_graphite.png",
    "x": 0,
-   "y": 0,
+   "y": 250,
    "w": 1080,
-   "h": 1920
+   "h": 1130,
+   "feather": [
+    110,
+    120
+   ]
   }
  ],
  "keywords": [

@@ -5,7 +5,7 @@
 //
 //  Spec (JSON, fetched from ?spec=<url>):
 //  { duration, fps, background: "graphite"|"pearl", top: true,
-//    plates: [ { src | frames:"dir/%04d.png", from, to, x, y, w, h, fadeIn, fadeOut } ],
+//    plates: [ { src | frames:"dir/%04d.png", from, to, x, y, w, h, fadeIn, fadeOut, feather: px | [top, bottom] } ],
 //    keywords: [ { text, at, hold, color, row, size, style: "kinetic"|"underline"|"question", dir:[dx,dy] } ],
 //    outro: { start } }
 //  Contract (same as legacy films): window.CK = { duration, fps, renderTime(t), renderFrame(i), grab(), state(t) }.
@@ -128,7 +128,30 @@ function drawPlate(p, t) {
   if (t < a0 || t > a1) return;
   const a = Math.min(smooth((t - a0) / (p.fadeIn ?? 0.001)), 1 - smooth((t - (a1 - (p.fadeOut ?? 0))) / Math.max(p.fadeOut ?? 0, 1e-3)));
   const im = plateImages.get(plateSrc(p, t)); if (!im) return;
-  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, p.x ?? 0, p.y ?? 0, p.w ?? W, p.h ?? H); ctx.restore();
+  const x = p.x ?? 0, y = p.y ?? 0, w = p.w ?? W, h = p.h ?? H;
+  ctx.save(); ctx.globalAlpha = a;
+  if (p.feather) ctx.drawImage(featheredPlate(im, w, h, p.feather), x, y, w, h);
+  else ctx.drawImage(im, x, y, w, h);
+  ctx.restore();
+}
+
+// Vertical soft mask: the plate fades to transparent over `feather` px at its top and bottom edges, so anatomy never
+// ends in a hard cut and never enters the top-line band (brand: top ~200 px is reserved for CK BIOMECHANICS).
+const featherCache = new Map();
+function featheredPlate(im, w, h, feather) {
+  const key = `${im.src}|${w}|${h}|${feather}`;
+  if (featherCache.has(key)) return featherCache.get(key);
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0, w, h);
+  const top = Array.isArray(feather) ? feather[0] : feather, bot = Array.isArray(feather) ? feather[1] : feather;
+  const grad = g.createLinearGradient(0, 0, 0, h);
+  // first half of each feather is fully clear, second half ramps to opaque (no ghost of anatomy under the top line)
+  const tf = Math.min(top / h, 0.5), bf = Math.min(bot / h, 0.5);
+  grad.addColorStop(0, 'rgba(0,0,0,0)'); grad.addColorStop(tf * 0.5, 'rgba(0,0,0,0)'); grad.addColorStop(tf, 'rgba(0,0,0,1)');
+  grad.addColorStop(1 - bf, 'rgba(0,0,0,1)'); grad.addColorStop(1 - bf * 0.5, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalCompositeOperation = 'destination-in'; g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  if (featherCache.size > 8) featherCache.clear();
+  featherCache.set(key, c); return c;
 }
 
 function state(t) {

@@ -1,0 +1,114 @@
+{
+ "A": {
+  "status": "DONE",
+  "seconds": 8.9,
+  "render_s": 7.7,
+  "final": "outputs/benchmarks/A/A_dentition.png",
+  "notes": "third molars derived in source; atlas specimen, not a patient"
+ },
+ "B": {
+  "status": "DONE",
+  "seconds": 60.3,
+  "render_s": 50.0,
+  "final": "outputs/benchmarks/B/B_macro_aligner.png",
+  "aligner_qc": {
+   "vertices": 148806,
+   "faces": 297628,
+   "watertight": true,
+   "winding_consistent": true,
+   "outward_normals": true,
+   "single_shell": true,
+   "manifold_no_self_intersection": true,
+   "volume_mm3": 1051.5,
+   "inner_surface_fraction": 0.479,
+   "outer_surface_fraction": 0.511,
+   "rim_fraction": 0.01,
+   "inner_offset_mean_mm": 0.051,
+   "outer_offset_mean_mm": 0.649,
+   "wall_thickness_est_mm": 0.597,
+   "params": {
+    "thickness_mm": 0.6,
+    "clearance_mm": 0.05,
+    "pitch_mm": 0.18
+   },
+   "attachments": 2,
+   "level": "ILLUSTRATIVE (educational geometry, not a device design)",
+   "trim": "scalloped",
+   "field_surface_residual_mm": 0.048
+  }
+ },
+ "C": {
+  "status": "DONE",
+  "seconds": 9.2,
+  "render_s": 7.8,
+  "final": "outputs/benchmarks/C/C_section.png",
+  "limits": "Layers are dental-scope 'modeled' approximations; bone is 'derived' (4 mm around roots); section caps on bone/gingiva not closed (open meshes)."
+ },
+ "D": {
+  "status": "DONE",
+  "seconds": 9.6,
+  "render_s": 8.9,
+  "final": "outputs/benchmarks/D/D_attachments.png",
+  "bond_check": {
+   "rect_horizontal": {
+    "embedded_volume_mm3": 1.453,
+    "protruding_volume_mm3": 6.347,
+    "watertight": true
+   },
+   "rect_vertical": {
+    "embedded_volume_mm3": 1.536,
+    "protruding_volume_mm3": 6.264,
+    "watertight": true
+   },
+   "beveled": {
+    "embedded_volume_mm3": 1.57,
+    "protruding_volume_mm3": 3.98,
+    "watertight": true
+   }
+  },
+  "dims": "ILLUSTRATIVE defaults"
+ },
+ "E": {
+  "status": "DONE",
+  "seconds": 6.4,
+  "render_s": 5.6,
+  "final": "outputs/benchmarks/E/E_force_moment.png",
+  "statics": {
+   "F_N": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "M_Nmm_at_CR": [
+    10.45,
+    0.0,
+    0.0
+   ],
+   "movement_class": "rotation_plus_translation",
+   "cr_level": "ILLUSTRATIVE (40 % root length from estimated CEJ)"
+  }
+ },
+ "F": {
+  "status": "DONE",
+  "seconds": 18.1,
+  "finals": {
+   "graphite": "outputs/benchmarks/F/F_graphite.png",
+   "pearl": "outputs/benchmarks/F/F_pearl.png"
+  },
+  "notes": "root tips trimmed 1.5 mm under the local labial gingiva top for the close-up (display crop)"
+ },
+ "H": {
+  "status": "DONE",
+  "seconds": 1.0,
+  "finals": [
+   "outputs/benchmarks/H/still_1.60s.png",
+   "outputs/benchmarks/H/still_4.40s.png",
+   "outputs/benchmarks/H/still_7.60s.png"
+  ],
+  "variants": [
+   "kinetic (legacy kinetic.js envelope)",
+   "underline accent",
+   "two-line clinical question"
+  ]
+ }
+}

@@ -35,6 +35,9 @@ OUT = C.out_dir("benchmarks", "G")
 
 
 def main():
+    if "--compose-only" in sys.argv:          # reuse rendered plates (e.g. after a compositor/layout change)
+        prev = json.loads((OUT / "G.json").read_text())
+        return compose(prev["render_plates_s"], prev["aligner_qc"], prev["deformation"])
     planned = A.load_legacy_dentition(TEETH)
     planned[11].translate(buccal=-0.25)
     params = AL.AlignerParams(pitch_mm=0.15 if DRAFT else 0.12)
@@ -71,9 +74,15 @@ def main():
                   samples=12 if DRAFT else 20, animation=anim, max_bounces=6)
     if not r["ok"]:
         raise SystemExit(r["log"])
+    compose(r["seconds"], info, st)
+
+
+def compose(render_s, info, st):
     frames = sorted((OUT / "plates").glob("*.png"))
     spec = {"duration": SECONDS, "fps": 30, "background": "graphite", "top": True,
-            "plates": [{"frames": "/outputs/benchmarks/G/plates/%04d.png", "count": len(frames), "from": 0, "to": SECONDS}],
+            "plates": [{"frames": "/outputs/benchmarks/G/plates/%04d.png", "count": len(frames), "from": 0, "to": SECONDS,
+                        # soft mask: roots fade out before the top-line band, the incoming shell before the text rows
+                        "feather": [480, 640]}],
             "keywords": [
                 {"text": "ПОСАДКА КАППЫ", "at": 0.4, "hold": 2.2, "color": "white", "row": 0, "style": "kinetic"},
                 {"text": "ДЕФОРМАЦИЯ ПЛАСТИКА", "at": 2.9, "hold": 1.6, "color": "target", "row": 0, "style": "underline"},
@@ -86,7 +95,7 @@ def main():
     if rr.returncode:
         raise SystemExit(rr.stderr)
     rep = EX.encode(OUT / "comp" / "frames", OUT / "G_aligner_seat_6s.mp4", preset="reels")
-    summary = {"render_plates_s": r["seconds"], "plates": len(frames), "aligner_qc": info, "deformation": st,
+    summary = {"render_plates_s": render_s, "plates": len(frames), "aligner_qc": info, "deformation": st,
                "export": rep}
     (OUT / "G.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))
     print(json.dumps({k: summary[k] for k in ("render_plates_s", "plates", "deformation")}, ensure_ascii=False))

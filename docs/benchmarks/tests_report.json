@@ -1,0 +1,390 @@
+{
+ "00": {
+  "title": "Legacy regression suite (CK-BIOMECHANICS-3D tests/run_all.sh, on a temporary copy)",
+  "tool": "bash + legacy skills/ck-core",
+  "status": "PASS",
+  "result": {
+   "summary": "run_all: 21/21 passed",
+   "checks": [
+    "PASS python compiles",
+    "PASS js syntax",
+    "PASS shell syntax",
+    "PASS skills lint (core compatibility)",
+    "PASS corrections registry",
+    "PASS ck-assets check",
+    "PASS evidence selftest",
+    "PASS evidence lint template",
+    "PASS statics selftest",
+    "PASS kinematics selftest",
+    "PASS wire selftest",
+    "PASS appliance_check selftest",
+    "PASS topic routing selftest",
+    "PASS wire refuses unsourced modulus",
+    "PASS preflight: filled fixture passes",
+    "PASS preflight: empty template refused",
+    "PASS retention: fixture passes",
+    "PASS final_render refuses the template",
+    "PASS corrections: log -> confirm -> rule -> preflight",
+    "PASS e2e: topic -> film -> checks (no render)",
+    "PASS template stills render",
+    "run_all: 21/21 passed"
+   ]
+  },
+  "errors": null,
+  "seconds": 72.7
+ },
+ "01": {
+  "title": "Load an anatomically correct tooth",
+  "tool": "ck_anatomy (legacy ck-assets, Z-Anatomy CC BY-SA 4.0) + trimesh",
+  "status": "PASS",
+  "result": {
+   "fdi": 11,
+   "length_mm": 23.5,
+   "watertight": true,
+   "validation": "PASS",
+   "reference": "Wheeler's Dental Anatomy, Physiology and Occlusion - mean values, permanent teeth",
+   "output": "outputs/tests/01_tooth11.png",
+   "limits": "One specimen (Z-Anatomy, right side; the atlas right side is a mirror copy of the left), textbook-calibrated. CEJ is estimated (no enamel/dentin boundary). Suitable for conceptual animation; not patient-specific; not for simulation without a PDL/bone model."
+  },
+  "errors": null,
+  "seconds": 2.5
+ },
+ "02": {
+  "title": "Load a full dentition",
+  "tool": "ck_anatomy: legacy dentition (28) + dental-scope core (32, BodyParts3D)",
+  "status": "PASS",
+  "result": {
+   "legacy_teeth": 28,
+   "dental_scope_teeth": 32,
+   "output": "outputs/tests/02_dentition.png",
+   "limits": "legacy source has no third molars; dental-scope third molars are derived copies (schematic)"
+  },
+  "errors": null,
+  "seconds": 5.2
+ },
+ "03": {
+  "title": "Individual control of one tooth",
+  "tool": "ck_anatomy.Tooth.translate/rotate (rigid pose about a chosen centre)",
+  "status": "PASS",
+  "result": {
+   "tooth_11_centroid_shift_mm": 2.027,
+   "max_shift_other_teeth_mm": 0.0,
+   "ops": "translate 1 mm lingual, tip 5°, torque −8°, rotation 10° about ILLUSTRATIVE CR",
+   "output": "outputs/tests/03_individual_control.png"
+  },
+  "errors": null,
+  "seconds": 4.2
+ },
+ "04": {
+  "title": "Root visualisation",
+  "tool": "dental-scope teeth + gingiva (opacity 0.35) in Blender Cycles",
+  "status": "PASS",
+  "result": {
+   "output": "outputs/tests/04_roots.png",
+   "tooth_height_mm": {
+    "tooth-11": 24.9,
+    "tooth-13": 30.4
+   },
+   "limits": "gingiva transparency is a render setting; root forms are atlas specimen"
+  },
+  "errors": null,
+  "seconds": 8.0
+ },
+ "05": {
+  "title": "Anatomical section",
+  "tool": "ck_anatomy.halfspace_cut (manifold3d) on dental-scope tooth layers",
+  "status": "PASS",
+  "result": {
+   "layers": [
+    "canal-single",
+    "pulp-chamber",
+    "pdl",
+    "cementum",
+    "dentin-radicular",
+    "dentin-coronal",
+    "enamel"
+   ],
+   "capped_watertight": true,
+   "outline_segments": 395,
+   "output": "outputs/tests/05_section.png",
+   "limits": "dental-scope internal layers are 'modeled' approximations (not measured)"
+  },
+  "errors": null,
+  "seconds": 3.4
+ },
+ "06": {
+  "title": "Clear aligner shell",
+  "tool": "ck_aligner.build_aligner (voxel SDF + VTK flying edges), upper arch 14 teeth",
+  "status": "PASS",
+  "result": {
+   "qc_scalloped_full_arch": {
+    "vertices": 497419,
+    "faces": 994886,
+    "watertight": true,
+    "winding_consistent": true,
+    "outward_normals": true,
+    "single_shell": true,
+    "manifold_no_self_intersection": true,
+    "volume_mm3": 2445.1,
+    "inner_surface_fraction": 0.484,
+    "outer_surface_fraction": 0.502,
+    "rim_fraction": 0.014,
+    "inner_offset_mean_mm": 0.051,
+    "outer_offset_mean_mm": 0.649,
+    "wall_thickness_est_mm": 0.598,
+    "params": {
+     "thickness_mm": 0.6,
+     "clearance_mm": 0.05,
+     "pitch_mm": 0.15
+    },
+    "attachments": 0,
+    "level": "ILLUSTRATIVE (educational geometry, not a device design)",
+    "trim": "scalloped",
+    "field_surface_residual_mm": 0.022
+   },
+   "qc_straight_trim_segment": {
+    "watertight": true,
+    "single_shell": true,
+    "wall_thickness_est_mm": 0.598
+   },
+   "mesh": "outputs/tests/06_aligner_upper.ply",
+   "output": "outputs/tests/06_aligner.png"
+  },
+  "errors": null,
+  "seconds": 73.5
+ },
+ "07": {
+  "title": "Horizontal rectangular attachment",
+  "tool": "ck_attachments.place('rect_horizontal') + aligner pocket",
+  "status": "PASS",
+  "result": {
+   "tooth": 13,
+   "bond": {
+    "embedded_volume_mm3": 1.453,
+    "protruding_volume_mm3": 6.347,
+    "watertight": true
+   },
+   "dims_mm": {
+    "w": 3.0,
+    "h": 2.0,
+    "d": 1.0
+   },
+   "aligner_with_pocket": {
+    "watertight": true,
+    "single_shell": true,
+    "wall_thickness_est_mm": 0.599
+   },
+   "mesh": "outputs/tests/att_rect_horizontal.ply",
+   "output": "outputs/tests/att_rect_horizontal.png",
+   "limits": "ILLUSTRATIVE generic dimensions, not a manufacturer design"
+  },
+  "errors": null,
+  "seconds": 7.1
+ },
+ "08": {
+  "title": "Vertical rectangular attachment",
+  "tool": "ck_attachments.place('rect_vertical') + aligner pocket",
+  "status": "PASS",
+  "result": {
+   "tooth": 12,
+   "bond": {
+    "embedded_volume_mm3": 1.536,
+    "protruding_volume_mm3": 6.264,
+    "watertight": true
+   },
+   "dims_mm": {
+    "w": 2.0,
+    "h": 3.0,
+    "d": 1.0
+   },
+   "aligner_with_pocket": {
+    "watertight": true,
+    "single_shell": true,
+    "wall_thickness_est_mm": 0.599
+   },
+   "mesh": "outputs/tests/att_rect_vertical.ply",
+   "output": "outputs/tests/att_rect_vertical.png",
+   "limits": "ILLUSTRATIVE generic dimensions, not a manufacturer design"
+  },
+  "errors": null,
+  "seconds": 6.9
+ },
+ "09": {
+  "title": "Beveled attachment",
+  "tool": "ck_attachments.place('beveled') + aligner pocket",
+  "status": "PASS",
+  "result": {
+   "tooth": 11,
+   "bond": {
+    "embedded_volume_mm3": 1.57,
+    "protruding_volume_mm3": 3.98,
+    "watertight": true
+   },
+   "dims_mm": {
+    "w": 2.0,
+    "h": 3.0,
+    "d": 1.0,
+    "d_min": 0.25,
+    "bevel_toward": "gingival"
+   },
+   "aligner_with_pocket": {
+    "watertight": true,
+    "single_shell": true,
+    "wall_thickness_est_mm": 0.599
+   },
+   "mesh": "outputs/tests/att_beveled.ply",
+   "output": "outputs/tests/att_beveled.png",
+   "limits": "ILLUSTRATIVE generic dimensions, not a manufacturer design"
+  },
+  "errors": null,
+  "seconds": 7.6
+ },
+ "10": {
+  "title": "Force vector visualisation",
+  "tool": "ck_forcesys.arrow (semantic colour from config/brand.json)",
+  "status": "PASS",
+  "result": {
+   "F_N": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "colour": "#2DD4C8",
+   "output": "outputs/tests/10_force.png",
+   "level": "ILLUSTRATIVE magnitude (1 N)"
+  },
+  "errors": null,
+  "seconds": 2.2
+ },
+ "11": {
+  "title": "Moment visualisation",
+  "tool": "ck_forcesys.moment_arc + resultant/classify (STATICS bookkeeping)",
+  "status": "PASS",
+  "result": {
+   "M_Nmm_at_CR": [
+    10.45,
+    0.0,
+    0.0
+   ],
+   "movement_class": "rotation_plus_translation",
+   "guard_blocks_false_bodily_depiction": true,
+   "colour": "#F2A93B",
+   "output": "outputs/tests/11_moment.png",
+   "level": "STATICS about an ILLUSTRATIVE CR (40 % root length)"
+  },
+  "errors": null,
+  "seconds": 2.2
+ },
+ "12": {
+  "title": "Kinetic typography",
+  "tool": "compositor.js + legacy ck-core/web/kinetic.js (keywordState) in Chromium",
+  "status": "PASS",
+  "result": {
+   "first_visible_s": [
+    0.467,
+    0.867
+   ],
+   "expected_s (at − pre 0.06)": [
+    0.44,
+    0.84
+   ],
+   "output": "outputs/tests/12_kinetic/still_0.90s.png",
+   "frames": 90
+  },
+  "errors": null,
+  "seconds": 14.2
+ },
+ "13": {
+  "title": "Brand headline (top line + outro)",
+  "tool": "legacy brand.js drawOutro / caption.js drawTopCaption via compositor",
+  "status": "PASS",
+  "result": {
+   "output": [
+    "outputs/tests/13_brand/still_0.20s.png",
+    "outputs/tests/13_brand/still_3.40s.png"
+   ],
+   "source": "legacy ck-core/web/brand.js (protected, imported not copied)"
+  },
+  "errors": null,
+  "seconds": 0.8
+ },
+ "14": {
+  "title": "Text ↔ audio synchronisation",
+  "tool": "compositor (word onsets) + ffmpeg (beep track, silencedetect) + pixel onset analysis",
+  "status": "PASS",
+  "result": {
+   "audio_onsets_s": [
+    0.600021,
+    1.50002,
+    2.40002,
+    3.60002
+   ],
+   "visual_onsets_s": [
+    0.733,
+    1.633,
+    2.533,
+    3.733
+   ],
+   "delta_s (visual50 − audio)": [
+    0.133,
+    0.133,
+    0.133,
+    0.133
+   ],
+   "design_delta_s": 0.09,
+   "tolerance_s": 0.05,
+   "output": "outputs/tests/14_sync/sync_test.mp4",
+   "limits": "Voice is a beep stub at known word onsets; real narration uses ElevenLabs Scribe word timings (legacy words.js)"
+  },
+  "errors": null,
+  "seconds": 30.5
+ },
+ "15": {
+  "title": "Export a short MP4",
+  "tool": "ck_export.encode (ffmpeg 2-pass H.264 + AAC) + probe (Technical QC)",
+  "status": "PASS",
+  "result": {
+   "reels": {
+    "file": "/home/user/Ck-biomechaniks-studio/outputs/tests/14_sync/sync_test.mp4",
+    "size_mb": 1.47,
+    "duration_s": 5.0,
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0,
+    "video_codec": "h264",
+    "pix_fmt": "yuv420p",
+    "profile": "High",
+    "audio_codec": "aac",
+    "audio_rate": "48000",
+    "faststart": null,
+    "checks": {
+     "resolution_1080x1920": true,
+     "fps_30": true,
+     "h264": true,
+     "yuv420p": true,
+     "aac_or_silent": true,
+     "size_le_25mb": true
+    },
+    "pass": true
+   },
+   "master": {
+    "size_mb": 0.82,
+    "video_codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30.0
+   },
+   "compact": {
+    "size_mb": 1.47,
+    "pass": true
+   },
+   "output": [
+    "outputs/tests/14_sync/sync_test.mp4",
+    "outputs/tests/15_master.mp4",
+    "outputs/tests/15_compact.mp4"
+   ]
+  },
+  "errors": null,
+  "seconds": 12.3
+ }
+}

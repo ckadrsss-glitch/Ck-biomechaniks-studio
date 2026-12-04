@@ -1,0 +1,66 @@
+{
+ "git": {
+  "ok": true,
+  "detail": "git version 2.43.0"
+ },
+ "python (tools venv)": {
+  "ok": true,
+  "detail": "3.13.18"
+ },
+ "python geometry stack": {
+  "ok": true,
+  "detail": "numpy 2.5.3 trimesh 5.2.2 manifold boolean ok True"
+ },
+ "blender (bpy, headless)": {
+  "ok": true,
+  "detail": "bpy 4.2.0 cycles devices: CPU"
+ },
+ "node": {
+  "ok": true,
+  "detail": "v22.23.5"
+ },
+ "playwright + chromium": {
+  "ok": true,
+  "detail": "chromium 158.0.8127.88"
+ },
+ "ffmpeg (libx264 encode)": {
+  "ok": true,
+  "detail": "libx264 encode ok"
+ },
+ "ffmpeg (aac encode)": {
+  "ok": true,
+  "detail": "aac encode ok"
+ },
+ "gltf-transform": {
+  "ok": true,
+  "detail": "4.5.0"
+ },
+ "GPU": {
+  "ok": false,
+  "detail": "no NVIDIA GPU / driver in this container (CPU Cycles only)"
+ },
+ "CPU threads": {
+  "ok": true,
+  "detail": "4"
+ },
+ "disk free": {
+  "ok": true,
+  "detail": "59.6 GB free (container allowance may be lower than df shows)"
+ },
+ "legacy submodule": {
+  "ok": true,
+  "detail": "legacy/ck-biomechanics-3d"
+ },
+ "dental-scope assets": {
+  "ok": true,
+  "detail": "assets/third_party/dental-scope/decoded"
+ },
+ "network: download.blender.org": {
+  "ok": false,
+  "detail": "HTTP 000 (blocked in this cloud env; bpy from PyPI is used instead)"
+ },
+ "blender MCP": {
+  "ok": false,
+  "detail": "requires GUI Blender + addon + local MCP client on the owner's computer; not available in cloud"
+ }
+}

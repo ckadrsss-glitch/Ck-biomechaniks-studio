@@ -27,6 +27,10 @@ import ck_scene as SC  # noqa: E402
 
 DRAFT = "--draft" in sys.argv
 RES = (540, 960) if DRAFT else (1080, 1920)
+# Anatomy box: between the top-line band (~200 px) and the keyword rows (1420 px); plates fade out at its edges.
+BOX = (0, 250, 1080, 1130)
+BOX_RES = (540, 565) if DRAFT else (1080, 1130)
+BOX_FEATHER = [110, 120]
 SPP = 32 if DRAFT else 96
 OUT = C.out_dir("benchmarks")
 SPECS = ROOT / "projects" / "benchmarks" / "specs"
@@ -34,10 +38,13 @@ SPECS.mkdir(parents=True, exist_ok=True)
 results = {}
 
 
-def composite(name, plate, keywords=(), background="graphite", t=1.2, plate_box=(0, 0, 1080, 1920)):
+def composite(name, plate, keywords=(), background="graphite", t=1.2, plate_box=(0, 0, 1080, 1920), feather=None):
     x, y, w, h = plate_box
+    pl = {"src": "/" + str(Path(plate).relative_to(ROOT)), "x": x, "y": y, "w": w, "h": h}
+    if feather:
+        pl["feather"] = feather
     spec = {"duration": 3, "fps": 30, "background": background, "top": True,
-            "plates": [{"src": "/" + str(Path(plate).relative_to(ROOT)), "x": x, "y": y, "w": w, "h": h}],
+            "plates": [pl],
             "keywords": list(keywords)}
     sp = SPECS / f"{name}.json"
     sp.write_text(json.dumps(spec, ensure_ascii=False, indent=1))
@@ -80,11 +87,12 @@ def bench_A():
     sc.add(ctx["gingiva-upper"], "gingiva").add(ctx["gingiva-lower"], "gingiva")
     c = (ctx["tooth-11"].centroid + ctx["tooth-41"].centroid) / 2
     plate = "outputs/benchmarks/A/plate.png"
-    r = sc.render(plate, camera_loc=c + [38, 6, 120], target=c + [0, -1, 0], lens_mm=60, resolution=RES, samples=SPP)
+    r = sc.render(plate, camera_loc=c + [40, 6, 150], target=c + [0, -1, 0], lens_mm=60, resolution=BOX_RES, samples=SPP)
     if not r["ok"]:
         raise RuntimeError(r["log"])
     final = composite("A_dentition", ROOT / plate, [kw("CK DENTAL ANATOMY", "white", 0, size=56),
-                                                     kw("schematic · BodyParts3D atlas", "white", 1, size=34)])
+                                                     kw("schematic · BodyParts3D atlas", "white", 1, size=34)],
+                       plate_box=BOX, feather=BOX_FEATHER)
     return {"render_s": r["seconds"], "final": final, "notes": "third molars derived in source; atlas specimen, not a patient"}
 
 
@@ -103,11 +111,12 @@ def bench_B():
     tgt = d[11].axis_point(d[11].cej_y_mm * 0.45)
     cam = tgt + f["buccal"] * 95 + f["apical"] * -10 - f["distal"] * 30
     plate = "outputs/benchmarks/B/plate.png"
-    r = sc.render(plate, camera_loc=cam, target=tgt, lens_mm=100, resolution=RES, samples=SPP + 64, fstop=2.8)
+    r = sc.render(plate, camera_loc=cam, target=tgt, lens_mm=100, resolution=BOX_RES, samples=SPP + 64, fstop=2.8)
     if not r["ok"]:
         raise RuntimeError(r["log"])
     final = composite("B_macro_aligner", ROOT / plate, [kw("ELASTIC SHELL", "target", 0, size=60),
-                                                        kw("illustrative geometry", "white", 1, size=34)])
+                                                        kw("illustrative geometry", "white", 1, size=34)],
+                       plate_box=BOX, feather=BOX_FEATHER)
     return {"render_s": r["seconds"], "final": final, "aligner_qc": info}
 
 
@@ -129,13 +138,14 @@ def bench_C():
     sc.add(bone_cut, "cortical_bone")
     g = A.open_slice(ctx["gingiva-upper"], o, n)
     sc.add(g, "gingiva")
-    cam = o + np.array([-70, -2, 6])
+    cam = o + np.array([-80, -2, 6])
     plate = "outputs/benchmarks/C/plate.png"
-    r = sc.render(plate, camera_loc=cam, target=o + [0, 1.0, 0], lens_mm=85, resolution=RES, samples=SPP)
+    r = sc.render(plate, camera_loc=cam, target=o + [0, 1.0, 0], lens_mm=85, resolution=BOX_RES, samples=SPP)
     if not r["ok"]:
         raise RuntimeError(r["log"])
     final = composite("C_section", ROOT / plate, [kw("PDL · BONE · ROOT", "white", 0, size=58),
-                                                  kw("internal layers: modeled, approximate", "white", 1, size=32)])
+                                                  kw("internal layers: modeled, approximate", "white", 1, size=32)],
+                      plate_box=BOX, feather=BOX_FEATHER)
     return {"render_s": r["seconds"], "final": final,
             "limits": "Layers are dental-scope 'modeled' approximations; bone is 'derived' (4 mm around roots); section caps on bone/gingiva not closed (open meshes)."}
 
@@ -199,18 +209,24 @@ def bench_F():
     out = {}
     for light in ("graphite", "pearl"):
         sc = SC.Scene(f"F_{light}")
+        # close-up without bone: trim root tips just under the local labial gingiva (they would otherwise poke through
+        # the soft tissue). Display crop only; the full roots exist in the model.
+        gv = ctx["gingiva-upper"].vertices
         for k in ("tooth-13", "tooth-12", "tooth-11", "tooth-21", "tooth-22", "tooth-23"):
-            sc.add(ctx[k], "natural_enamel")
+            t = ctx[k]
+            near = (abs(gv[:, 0] - t.centroid[0]) < 3) & (gv[:, 2] > t.centroid[2])   # labial gingiva over this tooth
+            g_top = float(gv[near][:, 1].max()) - 1.5
+            sc.add(A.halfspace_cut(t, [0, g_top, 0], [0, -1, 0]), "natural_enamel")
         sc.add(ctx["gingiva-upper"], "gingiva")
         c = ctx["tooth-11"].centroid / 2 + ctx["tooth-21"].centroid / 2
         plate = f"outputs/benchmarks/F/plate_{light}.png"
-        r = sc.render(plate, camera_loc=c + [0, -12, 150], target=c + [0, -16, 0], lens_mm=85, resolution=RES,
+        r = sc.render(plate, camera_loc=c + [0, -9, 118], target=c + [0, -5, 0], lens_mm=85, resolution=BOX_RES,
                       samples=SPP, lighting=light)
         if not r["ok"]:
             raise RuntimeError(r["log"])
         out[light] = composite(f"F_{light}", ROOT / plate, [kw(f"{light.upper()} SCENE", "white" if light == "graphite" else "anchorage", 0, size=56)],
-                               background=light)
-    return {"finals": out}
+                               background=light, plate_box=BOX, feather=BOX_FEATHER)
+    return {"finals": out, "notes": "root tips trimmed 1.5 mm under the local labial gingiva top for the close-up (display crop)"}
 
 
 def bench_H():
