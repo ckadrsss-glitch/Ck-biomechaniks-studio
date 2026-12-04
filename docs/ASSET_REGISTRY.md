@@ -7,7 +7,7 @@
 
 | ID | Что | Источник · путь | Уровень | Статус проверки |
 | --- | --- | --- | --- | --- |
-| AN-T28 | 28 зубов (11–17, 21–27, 31–37, 41–47), calibrated + specimen, CEJ-оценка | наследие `ck-assets/anatomy/teeth/zanatomy/<FDI>/` | source (Z-Anatomy) | PASS / REVIEW по манифесту (14, 15, 24, 25, 37, 47 — REVIEW) |
+| AN-T28 | 28 зубов (11–17, 21–27, 31–37, 41–47), calibrated + specimen, CEJ-оценка | наследие `ck-assets/anatomy/teeth/zanatomy/<FDI>/` | source (Z-Anatomy) | PASS / REVIEW по манифесту (14, 15, 24, 25, 37, 47 — REVIEW); **зубы по умолчанию с Phase 1.1** (`ck_anatomy.DEFAULT_TEETH`), регистрация в кадр DS по дугам |
 | AN-DENT | Зубной ряд 28 зубов в системе черепа | наследие `ck-assets/anatomy/dentition/zanatomy/dentition.glb` | source | PASS |
 | DS-T32 | 32 зуба (18, 28, 38, 48 — **derived** копии вторых моляров) | dental-scope `core.glb` → `assets/third_party/dental-scope/decoded/` | source / derived | загружаются, водонепроницаемы (Тест 02) |
 | DS-LAYERS | Слои каждого зуба: эмаль, дентин коронки/корня, цемент, ПДС, пульпа, каналы | dental-scope `teeth/tooth-<FDI>.glb` | **modeled** (приблизительно) | водонепроницаемы, размеры правдоподобны (Тест 05) |
