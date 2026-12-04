@@ -254,6 +254,39 @@ def bench_E():
                      "mechanics); dimensions ILLUSTRATIVE"}
 
 
+def bench_E2():
+    """Attachment library: all five forms of §6 on 13–22 (composite, no aligner). Shape ≠ movement: no load arrows."""
+    teeth = [13, 12, 11, 21, 22]
+    d = A.load_ds_dentition(teeth, CTX)
+    spec = [(13, "rect_vertical", {}), (12, "beveled", {"bevel_toward": "incisal"}), (11, "rect_horizontal", {}),
+            (21, "ellipsoid", {})]
+    atts = {t: [AT.place(d[t], k, **dims)] for t, k, dims in spec}
+    atts[22] = list(AT.place_paired(d[22], "rect_vertical", spacing_mm=2.4, w=1.6, h=2.6))
+    bonds = {f"{t}:{i}": AT.check_bond(d[t].mesh(), a) for t, aa in atts.items() for i, a in enumerate(aa)}
+    parts = V.clinical(CTX, arches=("upper",))
+    sc = SC.Scene("v2_E2"); V.add_to_scene(sc, parts)
+    for aa in atts.values():
+        for a in aa:
+            sc.add(a, "composite_attachment")
+    pts = crowns(parts, teeth)
+    c0 = CAM.preset("frontal", FR, toward=(CTX["tooth-11"].centroid + CTX["tooth-21"].centroid) / 2)
+    v = FR.vec(1.0, -0.12, 0.18); v /= np.linalg.norm(v)            # frontal, slightly from the right, slightly below
+    c0.location = c0.target + v * 150
+    cam = CAM.fit(c0, pts, box=(70, 360, 1010, 1300))
+    plate, s = render(sc, "V2-E2", cam, "graphite_master")
+    names = {13: "вертикальный", 12: "скошенный", 11: "горизонтальный", 21: "эллипсоидный", 22: "парный"}
+    lab = []
+    for i, t in enumerate(teeth):
+        p = px(cam, np.mean([a.centroid for a in atts[t]], axis=0))
+        y = 1300 if i % 2 == 0 else 330                              # alternate below / above the arch
+        lab.append(label(names[t], (p[0], y), p, "white", "center", 30))
+    final = composite("V2-E2", [plate], [kw("ФОРМЫ АТТАЧМЕНТОВ", "white", 0, size=60),
+                                         kw("композит · форма не равна движению · размеры иллюстративны", "white", 1,
+                                            size=28)], lab)
+    return {"final": final, "render_s": s, "bond_check": bonds, "fit": cam.report,
+            "notes": "five forms of Phase 1 §6 in one frame; no load arrows (a shape is not tied to one movement)"}
+
+
 # ---- V2-F: cutaway -------------------------------------------------------------------------------------------
 def bench_F():
     parts, info = V.cutaway(11)

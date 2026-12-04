@@ -15,6 +15,8 @@
 | @gltf-transform/cli | npm, lockfile | 4.5.0 | `fetch_assets.sh` | 35 GLB декодированы |
 | Playwright + Chromium | предустановлен | Chromium 158 | `render_shot.cjs` | Тесты 12–14 |
 | FFmpeg | система | libx264 + aac | `ck_export` | Тесты 14, 15 |
+| preflight / route / retention ядра | импорт из submodule (`scripts/ck_project.py`), без копий | `344c4a0` | адаптер студии | Episode 01: preflight в рабочей копии и в свежем клоне |
+| ElevenLabs (Принц Нури, eleven_multilingual_v2) | MCP-коннектор владельца | — | вручную, по разрешению владельца | V2-K: 1 дубль, 55 кредитов из квоты подписки; голос выбран из `creative_list_voices` |
 
 ## Подключено, не активировано (сознательно)
 

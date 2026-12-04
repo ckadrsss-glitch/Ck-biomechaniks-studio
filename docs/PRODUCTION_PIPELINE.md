@@ -25,11 +25,21 @@
 | 19 | Финальная проверка | агенты clinical-reviewer + visual-qc, утверждение автора | approve |
 | 20 | Публикация и учёт | `ck-instagram-publishing`; строка в `CONTENT_REGISTRY.md` | пост, атрибуция, аналитика 24 ч / 7 дн |
 
-## Известный разрыв
-`start_film.py` наследия создаёт папку ролика **внутри наследия** (`films/`). Для студии нужен адаптер, создающий ролик в
-`projects/<serия>/<ролик>/` с тем же `film.json` и вызывающий preflight наследия. Это задача следующей фазы; до неё
-производство ролика не начинается (Episode 01 не запущен — по заданию).
+## Адаптер студии (Phase 1 §11) — разрыв закрыт
+`scripts/ck_project.py` (только stdlib, `python3 -I`):
+```bash
+python3 -I scripts/ck_project.py new "<тема>" --series <серия> --slug <slug> --title "<Название>"   # этапы 1, 6 (шаблон)
+python3 -I scripts/ck_project.py preflight projects/<серия>/<дата>-<slug>                          # этап 18 (ворота ядра)
+python3 -I scripts/ck_project.py retention projects/<серия>/<дата>-<slug>                          # удержание (ядро)
+python3 -I scripts/ck_project.py restore   projects/<серия>/<дата>-<slug>                          # свежий клон
+python3 -I scripts/ck_project.py export <frames_dir> <out.mp4>                                     # этап 17
+```
+Импортирует route.py, start_film.slugify, preflight.py, retention.py ядра; копирует `films/_template` ядра в
+`projects/<серия>/`; ядро не пишет (CONTENT_REGISTRY → `projects/CONTENT_REGISTRY_STUDIO.md`; байткод не пишется).
+В git — только документы, написанные студией (публичный репозиторий; шаблон ядра восстанавливает `restore`).
+Проверено: Episode 01 создан адаптером; preflight в рабочей копии и в свежем клоне дал одинаковый результат (наука,
+биомеханика, удержание PASS; анатомия, конструкции, QA FAIL — честно: нет отчётов геометрии и отметок QA, производства не было).
 
 ## Сейчас проверено end-to-end
-Этапы 9–15, 17–18 — Benchmark G (6 с: анатомия → каппа → посадка → Blender → композитор → MP4 → probe).
-Этап 8 (озвучка) — не вызывался (платный сервис, нужен голос автора); синхронизация проверена тональным треком (Тест 14).
+Этапы 9–15, 17–18 — V2-I (9 с: анатомия → каппа по плану → геометрическая посадка → Blender → композитор → MP4 → probe).
+Этап 8 — один тестовый дубль Принца Нури (V2-K): тайминги слов из ответа ElevenLabs, синхронизация измерена на MP4.
