@@ -60,12 +60,18 @@ MATERIALS = {
     "bone_glass": dict(base="#E8DDC8", rough=0.5, spec=0.3, alpha=0.18),       # transparent alveolar bone (BIOMECH)
     "gingiva_glass": dict(base="#D98A84", rough=0.5, spec=0.3, alpha=0.22),
     # clear aligner — three look-dev variants (Phase 1 §4); compared with identical geometry/camera/light
-    "aligner_A": dict(base="#FFFFFF", rough=0.03, spec=0.5, ior=1.50, transmission=1.0),
+    # Phase 1.1 §3 (owner: «still glassy»): specular level lowered (double Fresnel highlights of the inner and outer
+    # walls read as glass), slightly higher roughness (satin, as thermoformed sheet), `pass` = fraction of the light that
+    # goes straight through (weakens refraction offset of the teeth behind the thin shell), softer contour `edge`.
+    # Phase 1 values in the comments.  A: rough 0.03 spec 0.5
+    "aligner_A": dict(base="#FFFFFF", rough=0.05, spec=0.38, ior=1.50, transmission=1.0),
     # haze = volume scattering per mm of path (ILLUSTRATIVE, not a measured haze value): face-on two walls of
     # ~0.6 mm scatter a few %, grazing edges (long path) turn softly milky instead of black (TIR) - as in photographs
     # of thermoformed aligners. IOR 1.50 ~ PETG/PU range (state a value on screen only with a source).
-    "aligner_B": dict(base="#F6F7F7", rough=0.08, spec=0.5, ior=1.50, transmission=0.97, haze=0.08),
-    "aligner_C": dict(base="#F5F6F6", rough=0.12, spec=0.45, ior=1.50, transmission=0.95, edge=0.22, haze=0.15),
+    # B: rough 0.08 spec 0.5 haze 0.08 · C: rough 0.12 spec 0.45 edge 0.22 haze 0.15
+    "aligner_B": dict(base="#F6F7F7", rough=0.14, spec=0.32, ior=1.50, transmission=0.97, haze=0.10, pass_=0.12),
+    "aligner_C": dict(base="#F5F6F6", rough=0.18, spec=0.30, ior=1.50, transmission=0.95, edge=0.12, haze=0.15,
+                      pass_=0.18),
     # appliances
     "composite": dict(base="#F6F1E6", rough=0.26, spec=0.45, ior=1.55, sss=0.12, sss_radius=(1.0, 0.9, 0.8),
                       sss_mm=0.4, coat=0.12, coat_rough=0.15),
@@ -153,6 +159,14 @@ def make_material(name, override_hex=None, opacity=1.0, overrides=None):
         nt.links.new(p.outputs["BSDF"], mix.inputs[1])
         nt.links.new(dif.outputs["BSDF"], mix.inputs[2])
         nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    if spec.get("pass_"):
+        # straight pass-through fraction (Phase 1.1): mixes a Transparent BSDF into the surface shader
+        out = nt.nodes["Material Output"]
+        surf = out.inputs["Surface"].links[0].from_socket
+        tr0 = nt.nodes.new("ShaderNodeBsdfTransparent"); m0 = nt.nodes.new("ShaderNodeMixShader")
+        m0.inputs["Fac"].default_value = spec["pass_"]
+        nt.links.new(surf, m0.inputs[1]); nt.links.new(tr0.outputs["BSDF"], m0.inputs[2])
+        nt.links.new(m0.outputs["Shader"], out.inputs["Surface"])
     if spec.get("transmission") and spec.get("deep_transparent", 4):
         # Phase 1 V2-I diagnosis: in the 0.05 mm air gap between enamel and the shell, rays bounce (TIR, glossy)
         # until the bounce cap and die as BLACK specks. Beyond `deep_transparent` glossy/transmission bounces the
@@ -383,6 +397,16 @@ def build(spec: dict) -> Path:
     else:
         cam.data.lens = cam_spec.get("lens_mm", 85)
     cam.data.clip_start = 0.001; cam.data.clip_end = 100
+    # optional camera move (Phase 1.1, Episode 01): animation.camera = [[frame, location_b, target_b, lens_mm|null]]
+    # in Blender coordinates (mm, like the static camera); look-at re-solved per key. The light rig stays where the
+    # first camera puts it (moves are short dollies / orbits).
+    for fr_, loc_, tgt_, lens_ in (anim or {}).get("camera", []):
+        cam.location = [c * S for c in loc_]; look_at(cam, [c * S for c in tgt_], cam_spec.get("up"))
+        cam.keyframe_insert("location", frame=fr_); cam.keyframe_insert("rotation_euler", frame=fr_)
+        if lens_:
+            cam.data.lens = lens_; cam.data.keyframe_insert("lens", frame=fr_)
+    if (anim or {}).get("camera"):
+        sc.frame_set(sc.frame_start)
     if cam_spec.get("fstop"):
         cam.data.dof.use_dof = True
         cam.data.dof.focus_distance = (Vector(tgt) - cam.location).length

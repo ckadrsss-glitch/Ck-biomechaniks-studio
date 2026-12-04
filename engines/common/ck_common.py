@@ -31,10 +31,14 @@ def brand() -> dict:
     return json.loads((ROOT / "config" / "brand.json").read_text())
 
 
-def palette() -> dict:
-    """Active semantic palette (hex strings). See config/brand.json; legacy films are never recoloured."""
+def palette(background: str = "graphite") -> dict:
+    """Active semantic palette (hex strings). See config/brand.json; legacy films are never recoloured.
+    On graphite the `on_graphite` overrides (higher-contrast blue, Phase 1.1) apply; on pearl the base values."""
     b = brand()["semantic_palette"]
-    return b[b["active"]]
+    pal = {k: v for k, v in b[b["active"]].items() if k != "on_graphite"}
+    if background == "graphite":
+        pal.update({k: v for k, v in b[b["active"]].get("on_graphite", {}).items() if k != "note"})
+    return pal
 
 
 def hex_to_rgb01(h: str) -> tuple[float, float, float]:

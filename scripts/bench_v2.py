@@ -158,7 +158,7 @@ def bench_C():
 # ---- V2-D: aligner materials ---------------------------------------------------------------------------------
 def upper_aligner(attachments=(), teeth=None, tag="upper"):
     teeth = teeth or [int(f"{q}{i}") for q in (1, 2) for i in range(1, 8)]
-    path = CACHE / f"aligner_{tag}.ply"
+    path = CACHE / f"aligner_{tag}_{A.DEFAULT_TEETH}.ply"   # cache per teeth source (Phase 1.1)
     if path.exists():
         return trimesh.load(path, process=False), json.loads(path.with_suffix(".json").read_text())
     d = A.load_ds_dentition(teeth, CTX)
@@ -176,9 +176,9 @@ def bench_D():
     cam = CAM.fit(CAM.preset("aligner_contact_macro", FR, toward=CTX["tooth-11"].centroid), pts,
                   box=(40, 300, 1040, 1360))
     finals, times = {}, {}
-    names = {"A": ("A · МАКСИМАЛЬНО ПРОЗРАЧНЫЙ", "transmission 1.0 · rough 0.03 · IOR 1.50"),
-             "B": ("B · МЯГКИЕ ОТРАЖЕНИЯ", "rough 0.08 · haze 0.08/мм"),
-             "C": ("C · КЛИНИЧЕСКИЙ КОНТУР", "rough 0.12 · haze 0.15/мм · edge 0.22")}
+    names = {"A": ("A · МАКСИМАЛЬНО ПРОЗРАЧНЫЙ", "rough 0.05 · spec 0.38 · IOR 1.50"),      # Phase 1.1 values
+             "B": ("B · МЯГКИЕ ОТРАЖЕНИЯ", "rough 0.14 · spec 0.32 · haze 0.10/мм · pass 0.12"),
+             "C": ("C · КЛИНИЧЕСКИЙ КОНТУР", "rough 0.18 · spec 0.30 · haze 0.15/мм · pass 0.18")}
     for v, (title, params) in names.items():
         sc = SC.Scene(f"v2_D_{v}"); V.add_to_scene(sc, parts); sc.add(shell, f"aligner_{v}")
         plate, s = render(sc, "V2-D", cam, "graphite_master", name=f"plate_{v}")

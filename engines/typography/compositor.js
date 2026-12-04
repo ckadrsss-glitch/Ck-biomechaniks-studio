@@ -5,7 +5,7 @@
 //
 //  Spec (JSON, fetched from ?spec=<url>):
 //  { duration, fps, background: "graphite"|"pearl", top: true,
-//    plates: [ { src | frames:"dir/%04d.png", count, start (first frame index, default 0), from, to, x, y, w, h, fadeIn, fadeOut, feather: px | [top, bottom] } ],
+//    plates: [ { src | frames:"dir/%04d.png", count, start (first frame index, default 0), from, to, x, y, w, h, fadeIn, fadeOut, feather: px | [top, bottom], zoom: [z0, z1], focus: [x, y] } ],
 //    keywords: [ { text, at, hold, color, row, size, style: "kinetic"|"underline"|"question", dir:[dx,dy] } ],
 //    labels:   [ { text, x, y, at, hold, color, size, align: "left"|"right"|"center", leader:[px,py] } ]  (Phase 1:
 //               short scientific labels next to the anatomy, e.g. "≈ ЦС"; leader = projected 3D point, see ck_cameras),
@@ -23,7 +23,9 @@ const ctx = cvs.getContext('2d');
 const params = new URLSearchParams(location.search);
 const spec = await (await fetch(params.get('spec'))).json();
 const BRANDCFG = await (await fetch('/config/brand.json')).json();
-const PAL = BRANDCFG.semantic_palette[BRANDCFG.semantic_palette.active];
+const PAL0 = BRANDCFG.semantic_palette[BRANDCFG.semantic_palette.active];
+// Phase 1.1: higher-contrast blue on graphite (config/brand.json on_graphite); pearl keeps the base palette
+const PAL = spec.background === 'pearl' ? PAL0 : { ...PAL0, ...(PAL0.on_graphite ?? {}) };
 const COLOR = {
   target: PAL.target_force_movement, undesired: PAL.undesired_effect, anchorage: PAL.anchorage_segment,
   moment: PAL.moment, reaction: PAL.reaction_force, white: '#ffffff', neutral: '#ffffff',
@@ -132,7 +134,12 @@ function drawPlate(p, t) {
   if (t < a0 || t > a1) return;
   const a = Math.min(smooth((t - a0) / (p.fadeIn ?? 0.001)), 1 - smooth((t - (a1 - (p.fadeOut ?? 0))) / Math.max(p.fadeOut ?? 0, 1e-3)));
   const im = plateImages.get(plateSrc(p, t)); if (!im) return;
-  const x = p.x ?? 0, y = p.y ?? 0, w = p.w ?? W, h = p.h ?? H;
+  let x = p.x ?? 0, y = p.y ?? 0, w = p.w ?? W, h = p.h ?? H;
+  if (p.zoom) {   // Phase 1.1 animatic: slow push-in/out [z0, z1] about focus [fx, fy] (px) over from..to
+    const u = smooth(clamp01((t - a0) / Math.max(a1 - a0, 1e-3)));
+    const z = p.zoom[0] + (p.zoom[1] - p.zoom[0]) * u; const [fx, fy] = p.focus ?? [x + w / 2, y + h / 2];
+    x = fx - (fx - x) * z; y = fy - (fy - y) * z; w *= z; h *= z;
+  }
   ctx.save(); ctx.globalAlpha = a;
   if (p.feather) ctx.drawImage(featheredPlate(im, w, h, p.feather), x, y, w, h);
   else ctx.drawImage(im, x, y, w, h);

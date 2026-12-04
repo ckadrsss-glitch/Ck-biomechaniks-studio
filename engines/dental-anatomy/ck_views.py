@@ -173,7 +173,9 @@ def _voxel_shell_meshes(solid_root: trimesh.Trimesh, crest_h: float, up: np.ndar
 
 def cutaway(fdi: int, plane_normal=(1.0, 0, 0), clean=True, bone=True) -> tuple[list[dict], dict]:
     """Section through the long axis of one tooth (default: sagittal plane, normal = patient left-right).
-    Returns (parts, info). Bone block is SCHEMATIC (cortical shell + trabecular core around the root)."""
+    Returns (parts, info). Bone block is SCHEMATIC (cortical shell + trabecular core around the root).
+    Always the dental-scope tooth: the layers (enamel, dentin, PDL, pulp) are dental-scope shells and must match it
+    (Phase 1.1: the clinical default switched to legacy Z-Anatomy teeth)."""
     L = A.load_layered_tooth(fdi)
     whole = L["enamel"]
     o = trimesh.util.concatenate([m for m in L.values()]).centroid
@@ -185,7 +187,7 @@ def cutaway(fdi: int, plane_normal=(1.0, 0, 0), clean=True, bone=True) -> tuple[
     # booleans: tooth − ∪layers). A section exposes the void walls as dark stripes. Dentin is therefore rebuilt as
     # tooth − (enamel ∪ cementum ∪ pulp ∪ canals): one void-free solid (derived), the other layers kept as modeled.
     try:
-        T = A.load_ds_context()[f"tooth-{fdi}"]
+        T = A.load_ds_context(teeth="ds")[f"tooth-{fdi}"]
         hard = [L[k] for k in L if k not in ("dentin-coronal", "dentin-radicular", "pdl")]
         dent = trimesh.boolean.difference([T, trimesh.boolean.union(hard, engine="manifold")], engine="manifold")
         if dent.is_volume and dent.volume > 0:
@@ -208,7 +210,7 @@ def cutaway(fdi: int, plane_normal=(1.0, 0, 0), clean=True, bone=True) -> tuple[
         crest = float(ev.max()) + 1.5
         # the PDL is a hollow shell: voxel-filling it alone leaves the root interior "outside", and bone grew into
         # the root (Phase 1 test: 43 mm³ overlap). Use the SOLID tooth ∪ PDL and subtract it from the bone exactly.
-        solid = trimesh.boolean.union([A.load_ds_context()[f"tooth-{fdi}"]] + ([L["pdl"]] if "pdl" in L else []),
+        solid = trimesh.boolean.union([A.load_ds_context(teeth="ds")[f"tooth-{fdi}"]] + ([L["pdl"]] if "pdl" in L else []),
                                       engine="manifold")
         bone_all, trab = _voxel_shell_meshes(solid, crest, up)
         bone_all = trimesh.boolean.difference([bone_all, solid], engine="manifold")

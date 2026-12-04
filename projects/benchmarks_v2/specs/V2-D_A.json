@@ -19,7 +19,7 @@
    "size": 54
   },
   {
-   "text": "transmission 1.0 · rough 0.03 · IOR 1.50 · иллюстративно",
+   "text": "rough 0.05 · spec 0.38 · IOR 1.50 · иллюстративно",
    "at": 0.2,
    "hold": 30,
    "color": "white",

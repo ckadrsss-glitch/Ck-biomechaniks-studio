@@ -18,7 +18,7 @@
   "core": "legacy/ck-biomechanics-3d",
   "adapter": "scripts/ck_project.py"
  },
- "duration_s": 52,
- "outro_t0": 49.6,
- "status": "storyboard на утверждение; без озвучки и рендера"
+ "duration_s": 52.5,
+ "outro_t0": 50.0,
+ "status": "Phase 1.1: v2 сценарий, озвучка-тест (1 дубль), ключевые кадры и аниматик на утверждение; MASTER не запускался"
 }

@@ -9,13 +9,15 @@ Story (Phase 1 §5), one shot, no dissolve or feather:
   0.0  initial teeth (atlas positions)                         1.0  planned position of 11 (ghost)
   2.2  mismatch (dashed path, factor shown)                     3.4  aligner seats (made for the PLANNED position)
   5.2  local deformation of the shell where 11 is in the way     6.4  contact area on 11 (geometric overlap)
-  7.2  force on 11 (lingual)                                    8.0  anchorage reaction on 12 / 21 (schematic)
+  7.2  force on 11 (lingual)                                    8.0  anchorage reaction spread over 13 12 21 22 23
 
 Honesty: the stage mismatch is 0.25 mm (ILLUSTRATIVE stage, not a measured protocol value); mismatch, ghost offset and
 shell deformation are drawn with ONE display factor (×EXAG), shown on screen. The deformation is a geometric fit
 (ck_aligner.deform_to_fit) — no material model, no FEM, no pressure values. Arrow lengths are not to scale; reaction
-arrows only state the direction required by equilibrium (sum of reactions = − force on 11), split equally as a display
-choice.
+arrows only state the direction required by equilibrium (sum of reactions = − force on 11); Phase 1.1: drawn on every
+anchorage tooth of the segment, equal small arrows as a display choice (the real split depends on contacts and
+stiffness, which are not computed), so the frame does not say the two neighbours take the whole reaction. The contact
+area is a CONDITIONAL zone (≤ CONTACT_R_MM around the deepest overlap), not a pressure map.
 """
 from __future__ import annotations
 
@@ -46,7 +48,10 @@ PROFILE = {   # plate settings; output video is always 1080x1920 @ 30 fps (compo
     "hq":      dict(quality="review", resolution=(1080, 1920), samples=48, fps=15),
 }[Q]
 TEETH = [13, 12, 11, 21, 22, 23]
-STAGE_MM, EXAG = 0.25, 6.0          # stage mismatch (illustrative) and the single display factor
+STAGE_MM = 0.25                     # stage mismatch (illustrative)
+EXAG = float(sys.argv[sys.argv.index("--exag") + 1]) if "--exag" in sys.argv else 3.0   # single display factor (P1.1)
+CONTACT_R_MM = 2.2                  # conditional contact zone radius (display choice)
+ANCHOR = [13, 12, 21, 22, 23]       # anchorage teeth that receive the schematic reaction
 SECONDS = 9.0
 MAT = sys.argv[sys.argv.index("--mat") + 1] if "--mat" in sys.argv else "aligner_C"
 FPS = PROFILE["fps"]
@@ -69,7 +74,7 @@ def build():
     params = AL.AlignerParams()
     planned = A.load_ds_dentition(TEETH, CTX)
     planned[11].translate(buccal=-STAGE_MM)                        # planned stage: 11 retracted lingually
-    path = CACHE / f"aligner_V2I_{STAGE_MM}.ply"
+    path = CACHE / f"aligner_V2I_{STAGE_MM}_{A.DEFAULT_TEETH}.ply"
     if path.exists():
         shell = trimesh.load(path, process=False); info = json.loads(path.with_suffix(".json").read_text())
     else:
@@ -98,7 +103,11 @@ def build():
     ovs = np.where(crown, ov, 0.0)
     for _ in range(60):                                            # smooth the field (voxel noise), not the mesh
         ovs = 0.5 * ovs + 0.5 * (Adj @ ovs) / deg
-    mask = crown & (ovs > 0.6 * ovs[crown].max())                  # display: deepest part of the overlap only
+    # Phase 1.1: a pure lingual step makes nearly the whole labial face overlap (uniform translation), and the deepest
+    # 40 % still covered most of the crown. Display a CONDITIONAL zone: around the deepest overlap point, radius
+    # CONTACT_R_MM, inside the overlap. No pressure distribution is implied.
+    i0 = int(np.argmax(np.where(crown, ovs, -np.inf)))
+    mask = crown & (ovs > 0.5 * ovs[i0]) & (np.linalg.norm(v - v[i0], axis=1) < CONTACT_R_MM)
     patch = FS.contact_patch(tooth11, mask, lift=0.12)     # > field error; below the deformed shell (gap >= 0.5 mm there)
     return dict(overlap_max_mm=float(ov[crown].max()), params=params, shell=shell, fit=fit, info=info, deform=st, parts=parts, actual=actual, f=f,
                 tooth11=tooth11, ghost=ghost, patch=patch, contact_vertices=int(mask.sum()))
@@ -113,24 +122,26 @@ def camera(G):
     tgt = t11.axis_point(t11.cej_y_mm * 0.6)
     c0 = CAM.Camera(tgt + v * 150, tgt, 85, FR.up, "three_quarter_11")
     force, reac, _ = arrows(G)                          # arrows must be inside the frame too (V2-I preview: 12 cut)
-    pts = np.vstack([p["mesh"].vertices for p in G["parts"] if p["label"] in ("tooth 12", "tooth 11", "tooth 21")]
+    pts = np.vstack([p["mesh"].vertices for p in G["parts"] if p["label"] in ("tooth 12", "tooth 11", "tooth 21", "tooth 22")]
                     + [force.vertices] + [r.vertices for r in reac])
     return CAM.fit(c0, pts, box=(90, 360, 990, 1330), fill=0.96)
 
 
 def arrows(G, cam=None):
-    """Force on 11 (lingual, at the labial contact) and the schematic anchorage reactions on 12 and 21."""
+    """Force on 11 (lingual, at the labial contact) and the schematic anchorage reactions on ANCHOR (labial:
+    aligner equilibrium — tooth 11 pushes the shell labially, so the anchorage teeth together receive a labial force)."""
     f = G["f"]; F = -f["buccal"]
     c = G["patch"].centroid if len(G["patch"].faces) else AT.site_on_tooth(G["actual"][11], 0.45).point
     if cam is not None:
         FS.assert_readable(F, cam.location, cam.target, name="force on 11")
     force = FS.arrow(c + f["buccal"] * 9.5, F * 8.5, "target", shaft_r=0.42, head_r=1.0, head_len=2.4)
     reac = []
-    for t in (12, 21):
-        s = AT.site_on_tooth(G["actual"][t], 0.5).point
+    for t in ANCHOR:
+        ft = G["actual"][t].frame(); s = AT.site_on_tooth(G["actual"][t], 0.5).point
+        d = ft["buccal"]                                     # each tooth's own labial direction (curved arch)
         if cam is not None:
-            FS.assert_readable(-F, cam.location, cam.target, name=f"reaction {t}")
-        reac.append(FS.arrow(s + f["buccal"] * 1.2, -F * 5.5, "reaction", shaft_r=0.32, head_r=0.8, head_len=1.8))
+            FS.assert_readable(d, cam.location, cam.target, name=f"reaction {t}")
+        reac.append(FS.arrow(s + d * 1.0, d * 3.6, "reaction", shaft_r=0.26, head_r=0.65, head_len=1.4))
     return force, reac, c
 
 
@@ -163,6 +174,17 @@ def scene(G, cam, animated=True, mode="end"):
     elif mode == "plan":   # plan / mismatch state: x-ray 11, ghost, path (readability check of stages 2-3)
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.6, "emit": 0.7})
         add("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28), "semantic", color=FS.color("target"))
+    elif mode == "hook":   # Episode 01 S01: aligner fully seated (deformed fit), planned 11 shown beside it
+        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.5, "emit": 0.7})
+        add("aligner", G["fit"], MAT)
+    elif mode == "seat":   # Episode 01 S03: shell made for the plan, half-way down, mismatch path shown
+        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.45, "emit": 0.7})
+        add("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28), "semantic", color=FS.color("target"))
+        sh = G["shell"].copy(); sh.apply_translation(-ap * 6.0)
+        add("aligner", sh, MAT)
+    elif mode == "contact":   # Episode 01 S04: deformed shell + conditional contact zone, no arrows yet
+        add("aligner", G["fit"], MAT)
+        add("patch", G["patch"], "semantic_flat", color=FS.color("contact"), shadow=False)
     else:   # end state with the ghost, for the camera / readability check
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.45, "emit": 0.3})
         add("aligner", G["fit"], MAT)
@@ -189,8 +211,7 @@ def animation(G, sc, idx, pivots):
          "shape": {"path": shape, "keys": [[0, 0.0], [fr(4.5), 0.0], [fr(5.4), 1.0]]}},
         pop("patch", 6.4, 6.8),
         pop("force", 7.2, 7.7),
-        pop("reac0", 8.0, 8.4), pop("reac1", 8.0, 8.4),
-    ]
+    ] + [pop(f"reac{i}", 8.0 + 0.08 * i, 8.4 + 0.08 * i) for i in range(len(ANCHOR))]
     return {"frame_count": N, "fps": FPS, "keys": keys}
 
 
@@ -212,7 +233,7 @@ def labels(cam, anchors):
         L("план · 11", 930, 300, pg, "ghost", "right", 34, 1.2, 2.6),
         L(f"несоответствие ×{EXAG:g}", 110, 300, pm, "target", "left", 32, 2.3, 1.5),
         L(f"деформация ×{EXAG:g}", 930, 300, pc, "white", "right", 34, 5.3, 1.6),
-        L("зона контакта", 110, 300, pc, "contact", "left", 34, 6.4, 2.6),
+        L("условная зона контакта", 110, 300, pc, "contact", "left", 32, 6.4, 2.6),
     ]
 
 
@@ -225,10 +246,11 @@ def keywords():
         k(f"шаг {STAGE_MM} мм · показан ×{EXAG:g} · иллюстрация", 1.2, 4.2, "white", 1, 28),
         k("ЭЛАЙНЕР — ПО ПЛАНУ", 3.4, 1.7),
         k("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", 5.2, 1.1, "target", style="underline"),
-        k("геометрическая подгонка · не расчёт (не МКЭ)", 5.4, 3.5, "white", 1, 28),
+        k("геометрическая подгонка · не расчёт (не МКЭ)", 5.4, 2.6, "white", 1, 28),
         k("КОНТАКТ", 6.4, 0.7, "contact"),
         k("СИЛА НА ЗУБ", 7.2, 0.7, "target"),
         k("РЕАКЦИЯ ОПОРЫ", 8.0, 1.0, "reaction"),
+        k("распределяется по опорным зубам · схема", 8.1, 0.9, "white", 1, 28),
     ]
 
 
@@ -270,7 +292,7 @@ if __name__ == "__main__":
         sc, idx, piv, anchors = scene(G, cam, animated=False, mode=mode)
         t0 = time.time()
         lq = sys.argv[sys.argv.index("--lq") + 1] if "--lq" in sys.argv else "preview"
-        r = sc.render(f"outputs/benchmarks_v2/V2-I/layout_{mode}_{lq}.png", quality=PROFILE["quality"] if lq == "hq" else lq, samples=PROFILE["samples"] if lq == "hq" else None, **cam.render_kwargs())
+        r = sc.render(f"outputs/benchmarks_v2/V2-I/layout_{mode}_{lq}_x{EXAG:g}.png", quality=PROFILE["quality"] if lq == "hq" else lq, samples=PROFILE["samples"] if lq == "hq" else None, **cam.render_kwargs())
         print(r["ok"], round(time.time() - t0, 1), cam.report, json.dumps(meta, default=str)[:600], r["log"][-800:])
         raise SystemExit
     sc, idx, piv, anchors = scene(G, cam)
