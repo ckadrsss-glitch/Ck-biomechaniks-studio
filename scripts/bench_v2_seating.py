@@ -112,28 +112,35 @@ def camera(G):
     v /= np.linalg.norm(v)
     tgt = t11.axis_point(t11.cej_y_mm * 0.6)
     c0 = CAM.Camera(tgt + v * 150, tgt, 85, FR.up, "three_quarter_11")
-    pts = np.vstack([p["mesh"].vertices for p in G["parts"] if p["label"] in ("tooth 12", "tooth 11", "tooth 21")])
+    force, reac, _ = arrows(G)                          # arrows must be inside the frame too (V2-I preview: 12 cut)
+    pts = np.vstack([p["mesh"].vertices for p in G["parts"] if p["label"] in ("tooth 12", "tooth 11", "tooth 21")]
+                    + [force.vertices] + [r.vertices for r in reac])
     return CAM.fit(c0, pts, box=(90, 360, 990, 1330), fill=0.96)
 
 
-def arrows(G, cam):
+def arrows(G, cam=None):
     """Force on 11 (lingual, at the labial contact) and the schematic anchorage reactions on 12 and 21."""
     f = G["f"]; F = -f["buccal"]
     c = G["patch"].centroid if len(G["patch"].faces) else AT.site_on_tooth(G["actual"][11], 0.45).point
-    FS.assert_readable(F, cam.location, cam.target, name="force on 11")
+    if cam is not None:
+        FS.assert_readable(F, cam.location, cam.target, name="force on 11")
     force = FS.arrow(c + f["buccal"] * 9.5, F * 8.5, "target", shaft_r=0.42, head_r=1.0, head_len=2.4)
     reac = []
     for t in (12, 21):
         s = AT.site_on_tooth(G["actual"][t], 0.5).point
-        FS.assert_readable(-F, cam.location, cam.target, name=f"reaction {t}")
+        if cam is not None:
+            FS.assert_readable(-F, cam.location, cam.target, name=f"reaction {t}")
         reac.append(FS.arrow(s + f["buccal"] * 1.2, -F * 5.5, "reaction", shaft_r=0.32, head_r=0.8, head_len=1.8))
     return force, reac, c
 
 
-def scene(G, cam, animated=True):
-    sc = SC.Scene(f"v2_I_{Q}" if animated else "v2_I_layout")
-    V.add_to_scene(sc, G["parts"])
-    idx = {}
+def scene(G, cam, animated=True, mode="end"):
+    sc = SC.Scene(f"v2_I_{Q}" if animated else f"v2_I_layout_{mode}")
+    xray = (not animated) and mode == "plan"
+    parts = [dict(p, opts=dict(p["opts"], opacity=0.3)) if (xray and p["label"] == "tooth 11") else p for p in G["parts"]]
+    V.add_to_scene(sc, parts)
+    live = [p for p in G["parts"] if p["mesh"] is not None and len(p["mesh"].faces)]
+    idx = {"tooth11": next(i for i, p in enumerate(live) if p["label"] == "tooth 11")}
     def add(name, mesh, *a, **k):
         idx[name] = len(sc.objects); sc.add(mesh, *a, **k)
     ap = G["f"]["apical"]
@@ -145,14 +152,17 @@ def scene(G, cam, animated=True):
     def centred(name, mesh):              # scale keys act about the object origin -> centre, then key location
         m = mesh.copy(); p = m.centroid.copy(); m.apply_translation(-p); pivots[name] = SC.to_b(p); return m
     if animated:
-        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.0, "emit": 0.3})
-        add("path", centred("path", FS.dashed_path(path, "target", r=0.2, dash=0.4, gap=0.28)), "semantic",
+        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.0, "emit": 0.7})
+        add("path", centred("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28)), "semantic",
             color=FS.color("target"))
         add("aligner", G["shell"], MAT)
         add("patch", centred("patch", G["patch"]), "semantic_flat", color=FS.color("contact"), shadow=False)
         add("force", centred("force", force), "semantic", color=FS.color("target"))
         for i, r in enumerate(reac):
             add(f"reac{i}", centred(f"reac{i}", r), "semantic", color=FS.color("reaction"))
+    elif mode == "plan":   # plan / mismatch state: x-ray 11, ghost, path (readability check of stages 2-3)
+        add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.6, "emit": 0.7})
+        add("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28), "semantic", color=FS.color("target"))
     else:   # end state with the ghost, for the camera / readability check
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.45, "emit": 0.3})
         add("aligner", G["fit"], MAT)
@@ -165,12 +175,14 @@ def scene(G, cam, animated=True):
 
 def animation(G, sc, idx, pivots):
     occl_b = (SC.TO_BLENDER[:3, :3] @ -G["f"]["apical"]).tolist()
-    lift = [c * 9.0 for c in occl_b]
+    lift = [c * 35.0 for c in occl_b]     # starts outside the frame (9 mm left it visible under the teeth)
     shape = sc.export_shape(G["fit"], "fit")
     pop = lambda name, t0, t1: {"object": idx[name], "location": [[0, pivots[name]]],             # noqa: E731
                                 "scale": [[0, 0.0], [fr(t0), 0.0], [fr(t1), 1.0]]}
     keys = [
-        {"object": idx["ghost"], "alpha": [[0, 0.0], [fr(1.0), 0.0], [fr(1.6), 0.5], [fr(3.6), 0.5], [fr(4.4), 0.0]]},
+        {"object": idx["ghost"], "alpha": [[0, 0.0], [fr(1.0), 0.0], [fr(1.6), 0.6], [fr(3.6), 0.6], [fr(4.4), 0.0]]},
+        # x-ray of the actual 11 while the planned position is shown: the ghost lies lingual, behind the crown
+        {"object": idx["tooth11"], "alpha": [[0, 1.0], [fr(1.0), 1.0], [fr(1.5), 0.3], [fr(3.4), 0.3], [fr(4.0), 1.0]]},
         dict(pop("path", 2.2, 2.6), scale=[[0, 0.0], [fr(2.2), 0.0], [fr(2.6), 1.0], [fr(3.6), 1.0], [fr(4.0), 0.0]]),
         # seating: the shell is made for the planned position; it deforms over the last part of the descent
         {"object": idx["aligner"], "location": [[0, lift], [fr(3.4), lift], [fr(5.2), [0, 0, 0]]],
@@ -179,7 +191,6 @@ def animation(G, sc, idx, pivots):
         pop("force", 7.2, 7.7),
         pop("reac0", 8.0, 8.4), pop("reac1", 8.0, 8.4),
     ]
-    # the aligner must not be visible before it enters: keep it above and out of the box until 3.4 s (lift 9 mm)
     return {"frame_count": N, "fps": FPS, "keys": keys}
 
 
@@ -195,12 +206,13 @@ def labels(cam, anchors):
             d["leader"] = [int(a[0]), int(a[1])]
         return d
     pe, pg, pc, pm = P(anchors["edge"]), P(anchors["ghost_edge"]), P(anchors["contact"]), P(anchors["path_mid"])
+    # all labels in the top band (y 300, between the brand line and the shot box): over anatomy they were unreadable
     return [
-        L("исходное · 11", 110, 1290, pe, "white", "left", 34, 0.3, 1.9),
-        L("план · 11", 930, 400, pg, "ghost", "right", 34, 1.2, 2.6),
-        L(f"несоответствие ×{EXAG:g}", 930, 470, pm, "target", "right", 32, 2.3, 1.5),
-        L(f"деформация ×{EXAG:g}", 930, 400, pc, "white", "right", 34, 5.3, 1.6),
-        L("зона контакта", 110, 1290, pc, "contact", "left", 34, 6.4, 2.6),
+        L("исходное · 11", 110, 300, pe, "white", "left", 34, 0.3, 1.9),
+        L("план · 11", 930, 300, pg, "ghost", "right", 34, 1.2, 2.6),
+        L(f"несоответствие ×{EXAG:g}", 110, 300, pm, "target", "left", 32, 2.3, 1.5),
+        L(f"деформация ×{EXAG:g}", 930, 300, pc, "white", "right", 34, 5.3, 1.6),
+        L("зона контакта", 110, 300, pc, "contact", "left", 34, 6.4, 2.6),
     ]
 
 
@@ -254,10 +266,11 @@ if __name__ == "__main__":
             "force_view_angle_deg": round(FS.view_angle_deg(-G["f"]["buccal"], cam.location, cam.target), 1),
             "level": "ILLUSTRATIVE (geometric fit, no FEM); reactions schematic (equilibrium direction only)"}
     if "--layout" in sys.argv:
-        sc, idx, piv, anchors = scene(G, cam, animated=False)
+        mode = sys.argv[sys.argv.index("--mode") + 1] if "--mode" in sys.argv else "end"
+        sc, idx, piv, anchors = scene(G, cam, animated=False, mode=mode)
         t0 = time.time()
         lq = sys.argv[sys.argv.index("--lq") + 1] if "--lq" in sys.argv else "preview"
-        r = sc.render(f"outputs/benchmarks_v2/V2-I/layout_{lq}.png", quality=PROFILE["quality"] if lq == "hq" else lq, samples=PROFILE["samples"] if lq == "hq" else None, **cam.render_kwargs())
+        r = sc.render(f"outputs/benchmarks_v2/V2-I/layout_{mode}_{lq}.png", quality=PROFILE["quality"] if lq == "hq" else lq, samples=PROFILE["samples"] if lq == "hq" else None, **cam.render_kwargs())
         print(r["ok"], round(time.time() - t0, 1), cam.report, json.dumps(meta, default=str)[:600], r["log"][-800:])
         raise SystemExit
     sc, idx, piv, anchors = scene(G, cam)

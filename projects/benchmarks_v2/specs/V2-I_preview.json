@@ -1,0 +1,162 @@
+{
+ "duration": 9.0,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "count": 135,
+   "from": 0,
+   "to": 9.0
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ИСХОДНОЕ ПОЛОЖЕНИЕ",
+   "at": 0.2,
+   "hold": 0.9,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic"
+  },
+  {
+   "text": "ПЛАН: 11 ОРАЛЬНО",
+   "at": 1.2,
+   "hold": 2.0,
+   "color": "ghost",
+   "row": 0,
+   "style": "kinetic"
+  },
+  {
+   "text": "шаг 0.25 мм · показан ×6 · иллюстрация",
+   "at": 1.2,
+   "hold": 4.2,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 28
+  },
+  {
+   "text": "ЭЛАЙНЕР — ПО ПЛАНУ",
+   "at": 3.4,
+   "hold": 1.7,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic"
+  },
+  {
+   "text": "ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ",
+   "at": 5.2,
+   "hold": 1.1,
+   "color": "target",
+   "row": 0,
+   "style": "underline"
+  },
+  {
+   "text": "геометрическая подгонка · не расчёт (не МКЭ)",
+   "at": 5.4,
+   "hold": 3.5,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 28
+  },
+  {
+   "text": "КОНТАКТ",
+   "at": 6.4,
+   "hold": 0.7,
+   "color": "contact",
+   "row": 0,
+   "style": "kinetic"
+  },
+  {
+   "text": "СИЛА НА ЗУБ",
+   "at": 7.2,
+   "hold": 0.7,
+   "color": "target",
+   "row": 0,
+   "style": "kinetic"
+  },
+  {
+   "text": "РЕАКЦИЯ ОПОРЫ",
+   "at": 8.0,
+   "hold": 1.0,
+   "color": "reaction",
+   "row": 0,
+   "style": "kinetic"
+  }
+ ],
+ "labels": [
+  {
+   "text": "исходное · 11",
+   "x": 110,
+   "y": 1290,
+   "at": 0.3,
+   "hold": 1.9,
+   "color": "white",
+   "align": "left",
+   "size": 34,
+   "leader": [
+    360,
+    1233
+   ]
+  },
+  {
+   "text": "план · 11",
+   "x": 930,
+   "y": 400,
+   "at": 1.2,
+   "hold": 2.6,
+   "color": "ghost",
+   "align": "right",
+   "size": 34,
+   "leader": [
+    397,
+    1267
+   ]
+  },
+  {
+   "text": "несоответствие ×6",
+   "x": 930,
+   "y": 470,
+   "at": 2.3,
+   "hold": 1.5,
+   "color": "target",
+   "align": "right",
+   "size": 32,
+   "leader": [
+    362,
+    1279
+   ]
+  },
+  {
+   "text": "деформация ×6",
+   "x": 930,
+   "y": 400,
+   "at": 5.3,
+   "hold": 1.6,
+   "color": "white",
+   "align": "right",
+   "size": 34,
+   "leader": [
+    365,
+    981
+   ]
+  },
+  {
+   "text": "зона контакта",
+   "x": 110,
+   "y": 1290,
+   "at": 6.4,
+   "hold": 2.6,
+   "color": "contact",
+   "align": "left",
+   "size": 34,
+   "leader": [
+    365,
+    981
+   ]
+  }
+ ]
+}
