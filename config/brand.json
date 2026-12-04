@@ -1,0 +1,46 @@
+{
+  "schema": "ck-studio/brand/v1",
+  "status": "PENDING OWNER CONFIRMATION for semantic_palette.active (see docs/CK_BRAND_DNA.md §4)",
+  "wordmark_top": "CK BIOMECHANICS",
+  "outro": "CK in a circle + BIOMECHANICS (one word) — use legacy ck-core/web/brand.js, never redraw",
+  "fonts": {
+    "primary": "Montserrat (SIL OFL 1.1) — legacy/ck-biomechanics-3d/ck-core/fonts",
+    "top_label_alt": "Inter Medium (OFL) — used in skeletal-patterns top label",
+    "light_theme_films": "Helvetica Neue / Inter (brahes-or-align-, Aligner Tracking)"
+  },
+  "backgrounds": {
+    "graphite_navy": { "gradient": ["#0a1730", "#06101f", "#02060d"], "glow": "rgba(70,150,255,0.10)", "source": "legacy brand.js" },
+    "pearl_light": { "gradient": ["#f4f2ee", "#e6e4df", "#d4d2cd"], "source": "studio_v1 proposal, aligned with cream light theme of brahes-or-align- / Aligner Tracking" }
+  },
+  "logo_accent": "#2de2d0",
+  "semantic_palette": {
+    "active": "studio_v1",
+    "studio_v1": {
+      "note": "Owner instruction 2026-12-04 (§11) with legacy hexes reused where the meaning matches. Applies to NEW studio engines only; legacy films are never recoloured.",
+      "target_force_movement": "#2DD4C8",
+      "undesired_effect": "#E56B52",
+      "anchorage_segment": "#2478C7",
+      "moment": "#F2A93B",
+      "reaction_force": "#E56B52",
+      "neutral": "#FFFFFF",
+      "metal": "#B8BEC6",
+      "centre_of_resistance": "#FFD23C",
+      "planned_ghost": "#9FE8E2"
+    },
+    "legacy_approved": {
+      "note": "docs/standard/BRAND_GUIDE.md §10 in CK-BIOMECHANICS-3D",
+      "controlled_movement": "#2478C7",
+      "reaction_force": "#FF9A3C",
+      "error_risk": "#E56B52",
+      "neutral": "#FFFFFF",
+      "metal": "steel",
+      "centre_of_resistance": "#FFD23C"
+    }
+  },
+  "export": {
+    "width": 1080, "height": 1920, "fps": 30, "duration_s": [40, 60],
+    "container": "mp4", "video_codec": "h264", "audio_codec": "aac",
+    "max_mb": 25, "compact_max_mb": 10,
+    "instagram_safe_px": { "top": 200, "bottom": 360, "right": 150 }
+  }
+}

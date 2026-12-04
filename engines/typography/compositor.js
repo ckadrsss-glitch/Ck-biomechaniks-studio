@@ -1,0 +1,165 @@
+// ============================================================================
+//  CK BIOMECHANICS STUDIO — shot compositor (2D, pure function of time).
+//  Reuses the legacy core: brand background / logo / outro (brand.js), the permanent top line (caption.js),
+//  the kinetic typography envelope (kinetic.js) and easing (ease.js). Nothing of the brand is redrawn here.
+//
+//  Spec (JSON, fetched from ?spec=<url>):
+//  { duration, fps, background: "graphite"|"pearl", top: true,
+//    plates: [ { src | frames:"dir/%04d.png", from, to, x, y, w, h, fadeIn, fadeOut } ],
+//    keywords: [ { text, at, hold, color, row, size, style: "kinetic"|"underline"|"question", dir:[dx,dy] } ],
+//    outro: { start } }
+//  Contract (same as legacy films): window.CK = { duration, fps, renderTime(t), renderFrame(i), grab(), state(t) }.
+// ============================================================================
+import { BRAND, paintBackground, drawOutro, backgroundCanvas } from '/legacy/ck-biomechanics-3d/ck-core/web/brand.js';
+import { drawTopCaption, TOP } from '/legacy/ck-biomechanics-3d/ck-core/web/caption.js';
+import { keywordState, fitFontPx, SAFE_TEXT_WIDTH } from '/legacy/ck-biomechanics-3d/ck-core/web/kinetic.js';
+import { smooth, easeOut, clamp01 } from '/legacy/ck-biomechanics-3d/ck-core/web/ease.js';
+
+const W = BRAND.width, H = BRAND.height;
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d');
+const params = new URLSearchParams(location.search);
+const spec = await (await fetch(params.get('spec'))).json();
+const BRANDCFG = await (await fetch('/config/brand.json')).json();
+const PAL = BRANDCFG.semantic_palette[BRANDCFG.semantic_palette.active];
+const COLOR = {
+  target: PAL.target_force_movement, undesired: PAL.undesired_effect, anchorage: PAL.anchorage_segment,
+  moment: PAL.moment, reaction: PAL.reaction_force, white: '#ffffff', neutral: '#ffffff',
+};
+
+// ---- pearl background (studio_v1 proposal; graphite = legacy brand.js, unchanged) ----------------------
+let pearlCanvas = null;
+function pearlBackground() {
+  if (pearlCanvas) return pearlCanvas;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); const g = BRANDCFG.backgrounds.pearl_light.gradient;
+  const r = x.createRadialGradient(W / 2, H * 0.46, 0, W / 2, H / 2, Math.hypot(W, H) * 0.62);
+  r.addColorStop(0, g[0]); r.addColorStop(0.5, g[1]); r.addColorStop(1, g[2]);
+  x.fillStyle = r; x.fillRect(0, 0, W, H);
+  pearlCanvas = c; return c;
+}
+const isPearl = spec.background === 'pearl';
+const textColor = isPearl ? '#1d2633' : '#ffffff';
+
+// ---- plates ------------------------------------------------------------------------------------------
+const imgCache = new Map();
+function loadImage(src) {
+  if (imgCache.has(src)) return imgCache.get(src);
+  const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  imgCache.set(src, p); return p;
+}
+function plateSrc(p, t) {
+  if (!p.frames) return p.src;
+  const n = p.count; const u = clamp01((t - (p.from ?? 0)) / ((p.to ?? spec.duration) - (p.from ?? 0)));
+  const i = Math.min(n - 1, Math.floor(u * (n - 1) + 0.5));
+  return p.frames.replace('%04d', String(i).padStart(4, '0'));
+}
+async function preload() {
+  const all = [];
+  for (const p of spec.plates || []) {
+    if (p.frames) for (let i = 0; i < p.count; i++) all.push(loadImage(p.frames.replace('%04d', String(i).padStart(4, '0'))));
+    else all.push(loadImage(p.src));
+  }
+  await Promise.all(all);
+  await document.fonts.load('700 80px Montserrat'); await document.fonts.load('500 28px Inter');
+  await document.fonts.load('700 80px Montserrat', 'Элайнер');
+}
+
+// ---- headline styles ----------------------------------------------------------------------------------
+const FONT = (w) => (px) => `${w} ${px}px Montserrat, system-ui, sans-serif`;
+const ROW_Y = (row) => 1420 + row * 120;   // lower third, above the Reels bottom safe zone (360 px)
+
+function drawKinetic(k, s) {
+  const size = k.size ?? 84, font = FONT(800);
+  const px = fitFontPx(ctx, k.text, size, font, s.tracking, SAFE_TEXT_WIDTH);
+  const [dx, dy] = k.dir ?? [0, 1];
+  ctx.save();
+  ctx.globalAlpha = s.alpha; ctx.font = font(px); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = `${s.tracking}px`;
+  const y = ROW_Y(k.row ?? 0) + dy * s.drift * 0.6, x = W / 2 + dx * s.drift * 0.6;
+  ctx.translate(x, y); ctx.scale(s.scale, s.scale);
+  // directional reveal (mask grows from the entry side)
+  const m = ctx.measureText(k.text).width;
+  ctx.beginPath(); ctx.rect(-m / 2 - 40, -px * 1.1, (m + 80) * s.reveal, px * 1.5); ctx.clip();
+  if (s.blur > 0.01) { ctx.globalAlpha = s.alpha * 0.25 * s.blur; ctx.fillStyle = COLOR[k.color] ?? textColor; ctx.fillText(k.text, -dx * 14 * s.blur, -dy * 14 * s.blur); ctx.globalAlpha = s.alpha; }
+  ctx.shadowColor = isPearl ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 12;
+  ctx.fillStyle = k.color && k.color !== 'white' ? COLOR[k.color] : textColor;
+  ctx.fillText(k.text, 0, 0);
+  ctx.restore();
+}
+
+function drawUnderline(k, s, t) {
+  const size = k.size ?? 76, font = FONT(700);
+  const px = fitFontPx(ctx, k.text, size, font, 3, SAFE_TEXT_WIDTH);
+  ctx.save(); ctx.globalAlpha = s.alpha; ctx.font = font(px); ctx.textAlign = 'center';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+  const y = ROW_Y(k.row ?? 0) - 12 * (1 - s.reveal);
+  ctx.fillStyle = textColor; ctx.shadowColor = isPearl ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10;
+  ctx.fillText(k.text, W / 2, y);
+  const m = ctx.measureText(k.text).width;
+  const u = easeOut(clamp01((t - k.at - 0.25) / 0.5));
+  ctx.shadowBlur = 0; ctx.fillStyle = COLOR[k.color] ?? COLOR.target;
+  ctx.fillRect(W / 2 - m / 2, y + 22, m * u, 8);
+  ctx.restore();
+}
+
+function drawQuestion(k, s, t) {
+  // two-line clinical question: line 1 neutral small caps, line 2 large accent, "?" settles last
+  const [l1, l2] = k.text.split('|');
+  ctx.save(); ctx.globalAlpha = s.alpha; ctx.textAlign = 'center';
+  ctx.shadowColor = isPearl ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10;
+  const f1 = FONT(600), p1 = fitFontPx(ctx, l1, 46, f1, 6);
+  ctx.font = f1(p1); if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+  ctx.fillStyle = isPearl ? '#4a5566' : '#c9d4e3'; ctx.fillText(l1, W / 2, ROW_Y(k.row ?? 0) - 70 + 10 * (1 - s.reveal));
+  const f2 = FONT(800), p2 = fitFontPx(ctx, l2 + '?', k.size ?? 92, f2, 2);
+  ctx.font = f2(p2); if ('letterSpacing' in ctx) ctx.letterSpacing = '2px';
+  const m2 = ctx.measureText(l2).width, mq = ctx.measureText('?').width, x0 = W / 2 - (m2 + mq) / 2;
+  const q = smooth(clamp01((t - k.at - 0.45) / 0.35));
+  ctx.textAlign = 'left'; ctx.fillStyle = COLOR[k.color] ?? COLOR.target;
+  ctx.fillText(l2, x0, ROW_Y(k.row ?? 0) + 40);
+  if (q > 0.01) { ctx.globalAlpha = s.alpha * q; ctx.fillText('?', x0 + m2, ROW_Y(k.row ?? 0) + 40 - 30 * (1 - q)); }
+  ctx.restore();
+}
+
+// ---- frame --------------------------------------------------------------------------------------------
+const plateImages = new Map();
+function drawPlate(p, t) {
+  const a0 = p.from ?? 0, a1 = p.to ?? spec.duration;
+  if (t < a0 || t > a1) return;
+  const a = Math.min(smooth((t - a0) / (p.fadeIn ?? 0.001)), 1 - smooth((t - (a1 - (p.fadeOut ?? 0))) / Math.max(p.fadeOut ?? 0, 1e-3)));
+  const im = plateImages.get(plateSrc(p, t)); if (!im) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.drawImage(im, p.x ?? 0, p.y ?? 0, p.w ?? W, p.h ?? H); ctx.restore();
+}
+
+function state(t) {
+  return (spec.keywords || []).map((k) => ({ text: k.text, alpha: keywordState(k, t)?.alpha ?? 0 }));
+}
+
+function renderTime(t) {
+  ctx.drawImage(isPearl ? pearlBackground() : backgroundCanvas(), 0, 0, W, H);
+  for (const p of spec.plates || []) drawPlate(p, t);
+  if (spec.top !== false) {
+    if (!isPearl) drawTopCaption(ctx, 1, W);          // legacy, unchanged
+    else {                                             // pearl proposal: same TOP geometry, dark ink (pending approval)
+      ctx.save(); ctx.font = TOP.font; ctx.textAlign = 'center'; if ('letterSpacing' in ctx) ctx.letterSpacing = `${TOP.spacing}px`;
+      ctx.fillStyle = '#2a3442'; ctx.fillText(TOP.text, W / 2 + TOP.spacing / 2, TOP.baseline); ctx.restore();
+    }
+  }
+  for (const k of spec.keywords || []) {
+    const s = keywordState(k, t); if (!s) continue;
+    if (k.style === 'underline') drawUnderline(k, s, t);
+    else if (k.style === 'question') drawQuestion(k, s, t);
+    else drawKinetic(k, s);
+  }
+  if (spec.outro && t >= spec.outro.start) drawOutro(ctx, t - spec.outro.start);
+}
+
+await preload();
+for (const src of imgCache.keys()) plateImages.set(src, await imgCache.get(src));
+window.CK = {
+  duration: spec.duration, fps: spec.fps ?? 30,
+  renderTime, renderFrame: (i) => renderTime(i / (spec.fps ?? 30)), state,
+  grab: (mime = 'image/png', q) => cvs.toDataURL(mime, q),
+};
+renderTime(params.has('t') ? +params.get('t') : 0);
+window.ready = true;

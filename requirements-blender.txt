@@ -1,0 +1,5 @@
+# Blender for ck-core/blender (plates, .blend scenes, collision check). Not used by the Three.js films.
+# Either the Blender 4.2 LTS app (set $BLENDER) or the same Blender as a Python module (Python 3.11 only):
+#   python3.11 -m venv .venv-blender && .venv-blender/bin/pip install -r requirements-blender.txt
+#   export BLENDER_PY=.venv-blender/bin/python
+bpy==4.2.0   # GPL-2.0-or-later (Blender Foundation)

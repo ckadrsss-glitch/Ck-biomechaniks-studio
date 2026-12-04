@@ -1,0 +1,26 @@
+{
+ "duration": 3,
+ "fps": 30,
+ "background": "pearl",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks/F/plate_pearl.png",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1920
+  }
+ ],
+ "keywords": [
+  {
+   "text": "PEARL SCENE",
+   "at": 0.2,
+   "hold": 10,
+   "color": "anchorage",
+   "row": 0,
+   "style": "kinetic",
+   "size": 56
+  }
+ ]
+}

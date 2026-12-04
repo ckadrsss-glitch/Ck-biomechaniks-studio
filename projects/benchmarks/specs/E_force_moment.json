@@ -1,0 +1,35 @@
+{
+ "duration": 3,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks/E/plate.png",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1920
+  }
+ ],
+ "keywords": [
+  {
+   "text": "FORCE → MOMENT",
+   "at": 0.2,
+   "hold": 10,
+   "color": "moment",
+   "row": 0,
+   "style": "kinetic",
+   "size": 60
+  },
+  {
+   "text": "one crown force = tipping, not bodily",
+   "at": 0.2,
+   "hold": 10,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 36
+  }
+ ]
+}

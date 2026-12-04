@@ -1,0 +1,6 @@
+[submodule "legacy/ck-biomechanics-3d"]
+	path = legacy/ck-biomechanics-3d
+	url = https://github.com/ckadrsss-glitch/CK-BIOMECHANICS-3D
+[submodule "integrations/remotion-skills"]
+	path = integrations/remotion-skills
+	url = https://github.com/remotion-dev/skills

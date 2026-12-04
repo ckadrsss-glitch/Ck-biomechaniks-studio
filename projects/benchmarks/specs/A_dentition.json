@@ -1,0 +1,35 @@
+{
+ "duration": 3,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks/A/plate.png",
+   "x": 0,
+   "y": 0,
+   "w": 1080,
+   "h": 1920
+  }
+ ],
+ "keywords": [
+  {
+   "text": "CK DENTAL ANATOMY",
+   "at": 0.2,
+   "hold": 10,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 56
+  },
+  {
+   "text": "schematic · BodyParts3D atlas",
+   "at": 0.2,
+   "hold": 10,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 34
+  }
+ ]
+}
