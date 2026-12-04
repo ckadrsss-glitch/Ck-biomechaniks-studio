@@ -33,13 +33,15 @@ class Scene:
         self.objects, self.n = [], 0
 
     def add(self, mesh: trimesh.Trimesh, material: str, color: str | None = None, opacity: float = 1.0,
-            smooth: bool = True) -> "Scene":
+            smooth: bool = True, **extra) -> "Scene":
+        """extra: passed to the Blender object spec (e.g. clean=True, visible_shadow=False, mat=dict(...))."""
         m = trimesh.Trimesh(mesh.vertices, mesh.faces, process=False); m.apply_transform(TO_BLENDER)
         path = self.dir / f"{self.n:03d}_{material}.ply"; self.n += 1
         m.export(path)
         o = {"path": str(path), "material": material, "opacity": opacity, "smooth": smooth}
         if color:
             o["color"] = color
+        o.update(extra)
         self.objects.append(o)
         return self
 
@@ -48,12 +50,22 @@ class Scene:
         m = trimesh.Trimesh(mesh.vertices, mesh.faces, process=False); m.apply_transform(TO_BLENDER)
         p = self.dir / f"shape_{name}.ply"; m.export(p); return str(p)
 
-    def render(self, out: str, camera_loc, target, lens_mm=85, lighting="graphite", resolution=(1080, 1920),
-               samples=64, transparent=True, fstop=None, ortho_scale=None, animation=None, max_bounces=12) -> dict:
-        spec = {"animation": animation, "max_bounces": max_bounces, "out": out, "resolution": list(resolution), "samples": samples, "lighting": lighting,
-                "transparent": transparent, "objects": self.objects,
+    def render(self, out: str, camera_loc, target, lens_mm=85, lighting="graphite_master", resolution=(1080, 1920),
+               samples=None, transparent=True, fstop=None, ortho_scale=None, animation=None, max_bounces=None,
+               quality="review", camera_up=None, **extra) -> dict:
+        """quality: preview | review | master (see ck_blender_render.QUALITY); samples/max_bounces override it.
+        camera_up: world up vector for the camera (studio frame); extra keys go to the scene spec (e.g. exposure)."""
+        spec = {"animation": animation, "out": out, "resolution": list(resolution), "lighting": lighting,
+                "quality": quality, "transparent": transparent, "objects": self.objects,
                 "camera": {"location": to_b(camera_loc), "target": to_b(target), "lens_mm": lens_mm,
                            "fstop": fstop, "ortho_scale": ortho_scale}}
+        if camera_up is not None:
+            spec["camera"]["up"] = [float(v) for v in (TO_BLENDER[:3, :3] @ np.asarray(camera_up, float))]
+        if samples is not None:
+            spec["samples"] = samples
+        if max_bounces is not None:
+            spec["max_bounces"] = max_bounces
+        spec.update(extra)
         sp = self.dir / "scene.json"
         sp.write_text(json.dumps(spec, indent=1))
         t0 = time.time()

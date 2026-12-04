@@ -1,58 +1,102 @@
-"""CK Cinematic Render Engine — headless Blender 4.2 (bpy module) still renderer.
+"""CK Cinematic Render Engine V2 — headless Blender 4.2 (bpy module) renderer for stills and short animations.
 
 Run with the Blender venv (Python 3.11):
     .venv-blender/bin/python engines/cinematic-render/ck_blender_render.py scene.json
+or on a workstation with a GPU (same file):
+    blender -b -P engines/cinematic-render/ck_blender_render.py -- scene.json --gpu
 
 scene.json:
 {
-  "out": "outputs/benchmarks/A_plate.png",
-  "resolution": [1080, 1920], "samples": 64, "lighting": "graphite" | "pearl",
-  "transparent": true,                      # RGBA plate for the brand compositor (background added there)
-  "camera": {"location": [x,y,z], "target": [x,y,z], "lens_mm": 85, "ortho_scale": null},
-  "objects": [{"path": "x.ply", "material": "natural_enamel", "color": "#hex" (optional override),
-               "opacity": 1.0, "smooth": true}]
+  "out": "outputs/x.png",
+  "quality": "preview" | "review" | "master",        # sets samples / resolution / bounces (overridable)
+  "resolution": [1080, 1920], "samples": 64,        # optional explicit overrides
+  "lighting": "graphite_master" | "pearl_master" | "graphite" | "pearl",
+  "transparent": true,                              # RGBA plate; the brand background is added by the compositor
+  "camera": {"location": [x,y,z], "target": [x,y,z], "up": [x,y,z], "lens_mm": 85, "fstop": null, "ortho_scale": null},
+  "objects": [{"path": "x.ply", "material": "enamel", "color": "#hex", "opacity": 1.0, "smooth": true,
+               "clean": false, "mat": {principled overrides}, "holdout": false, "shadow": true}],
+  "animation": {...}                                # see build()
 }
 Units: scene mm are scaled by 0.01 (1 mm = 1 cm Blender) so lights and DOF behave at macro scale.
 
-Material values are a visual library (look development), not measured optical constants.
-Lighting rigs follow the CK look: soft key + fill + cool rim, no bloom, no glow (BRAND_GUIDE).
+Material values are a LOOK-DEVELOPMENT library (visual calibration), not measured optical constants of any specific
+product. Lighting follows the CK look: soft key + fill + cool rim, no bloom, no glow (BRAND_GUIDE).
 """
 from __future__ import annotations
 
 import json
-import math
 import sys
+import time
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 S = 0.01  # mm -> Blender units
 
-MATERIALS = {
-    # name: principled inputs
-    "natural_enamel": dict(base="#EEE8DA", rough=0.22, sss=0.12, sss_radius=(1.0, 0.8, 0.6), sss_scale=0.02, coat=0.25, ior=1.62),
-    "dentin": dict(base="#E3C998", rough=0.55, sss=0.15, sss_radius=(1.0, 0.7, 0.5), sss_scale=0.02),
-    "cementum": dict(base="#D6BF8E", rough=0.7),
-    "pulp": dict(base="#B8504E", rough=0.6, sss=0.3, sss_radius=(1.0, 0.3, 0.2), sss_scale=0.02),
-    "pdl": dict(base="#C07A82", rough=0.6, alpha=0.75),
-    "gingiva": dict(base="#C76F6B", rough=0.45, sss=0.35, sss_radius=(1.0, 0.35, 0.25), sss_scale=0.03),
-    "cortical_bone": dict(base="#E4D9C3", rough=0.6, sss=0.05, sss_scale=0.01),
-    "trabecular_bone": dict(base="#D2BF98", rough=0.85),
-    "clear_aligner_polymer": dict(base="#F4FAFC", rough=0.06, transmission=1.0, ior=1.50, coat=0.4, alpha=1.0),
-    "composite_attachment": dict(base="#F3EEE2", rough=0.3, sss=0.05, sss_scale=0.01, coat=0.2),
-    "stainless_steel": dict(base="#C9CDD2", rough=0.22, metal=1.0),
-    "titanium": dict(base="#A9A49B", rough=0.35, metal=1.0),
-    "elastic_rubber": dict(base="#9AA0A6", rough=0.6, sss=0.1, sss_scale=0.01),
-    "semantic": dict(base="#FFFFFF", rough=0.35, emit=0.15),   # force arrows etc.; colour from object
-    "ghost": dict(base="#9FE8E2", rough=0.4, alpha=0.28),
+# ---- quality modes (Phase 1 §13) ------------------------------------------------------------------------------
+QUALITY = {
+    "preview": dict(samples=24, scale=0.5, bounces=6, adaptive=0.05, trans=8),
+    "review":  dict(samples=96, scale=1.0, bounces=8, adaptive=0.02, trans=12),
+    "master":  dict(samples=256, scale=1.0, bounces=12, adaptive=0.01, trans=16),
 }
 
-LIGHTING = {
-    "graphite": dict(world="#0A1730", world_strength=0.35, key=(2000, "#FFF4E8"), fill=(600, "#DCE8FF"), rim=(1500, "#9CC4FF")),
-    "pearl": dict(world="#ECEAE6", world_strength=0.9, key=(1500, "#FFF8F0"), fill=(700, "#FFFFFF"), rim=(700, "#E6EEFF")),
+# ---- material library V2 -------------------------------------------------------------------------------------
+# Keys: base, rough, spec (Specular IOR Level, default 0.5), ior, metal, sss, sss_radius (RGB), sss_mm (scale in mm),
+# transmission, coat, coat_rough, alpha, emit, edge (fresnel contour weight)
+MATERIALS = {
+    # anatomy
+    "enamel": dict(base="#F2ECDF", rough=0.34, spec=0.38, ior=1.62, sss=0.22, sss_radius=(1.0, 0.86, 0.72),
+                   sss_mm=0.7, coat=0.06, coat_rough=0.2),
+    "dentin": dict(base="#E6CC9C", rough=0.55, spec=0.3, sss=0.15, sss_radius=(1.0, 0.7, 0.5), sss_mm=0.6),
+    "cementum": dict(base="#D8C190", rough=0.7, spec=0.25),
+    "pulp": dict(base="#B4504E", rough=0.6, spec=0.3, sss=0.3, sss_radius=(1.0, 0.3, 0.2), sss_mm=0.8),
+    "pdl": dict(base="#C9838A", rough=0.6, spec=0.3, alpha=0.85),
+    "gingiva": dict(base="#D88C86", rough=0.6, spec=0.3, sss=0.35, sss_radius=(1.0, 0.45, 0.35), sss_mm=0.9,
+                    coat=0.04, coat_rough=0.3),
+    "cortical_bone": dict(base="#E8DDC8", rough=0.62, spec=0.28, sss=0.05, sss_mm=0.4),
+    "trabecular_bone": dict(base="#D3B98E", rough=0.85, spec=0.2),
+    "bone_glass": dict(base="#E8DDC8", rough=0.5, spec=0.3, alpha=0.18),       # transparent alveolar bone (BIOMECH)
+    "gingiva_glass": dict(base="#D98A84", rough=0.5, spec=0.3, alpha=0.22),
+    # clear aligner — three look-dev variants (Phase 1 §4); compared with identical geometry/camera/light
+    "aligner_A": dict(base="#FFFFFF", rough=0.03, spec=0.5, ior=1.50, transmission=1.0),
+    "aligner_B": dict(base="#F3F7F8", rough=0.10, spec=0.5, ior=1.50, transmission=0.96, coat=0.35, coat_rough=0.06),
+    "aligner_C": dict(base="#F1F5F7", rough=0.16, spec=0.45, ior=1.50, transmission=0.92, coat=0.5, coat_rough=0.05,
+                      edge=0.32),
+    # appliances
+    "composite": dict(base="#F6F1E6", rough=0.26, spec=0.45, ior=1.55, sss=0.12, sss_radius=(1.0, 0.9, 0.8),
+                      sss_mm=0.4, coat=0.12, coat_rough=0.15),
+    "stainless_steel": dict(base="#C9CDD2", rough=0.22, metal=1.0),
+    "titanium": dict(base="#A9A49B", rough=0.35, metal=1.0),
+    "elastic_rubber": dict(base="#9AA0A6", rough=0.6, sss=0.1, sss_mm=0.5),
+    # graphics
+    "semantic": dict(base="#FFFFFF", rough=0.4, spec=0.35, emit=0.35),
+    "semantic_flat": dict(base="#FFFFFF", rough=0.6, spec=0.1, emit=1.0),
+    "ghost": dict(base="#BFD9F2", rough=0.4, spec=0.3, alpha=0.30),
 }
+# Phase 0 names kept so earlier scripts still run
+MATERIALS["natural_enamel"] = MATERIALS["enamel"]
+MATERIALS["composite_attachment"] = MATERIALS["composite"]
+MATERIALS["clear_aligner_polymer"] = MATERIALS["aligner_B"]
+
+# ---- light rigs (positions in the camera basis: right, up, toward-camera; × subject distance) ------------------
+LIGHTING = {
+    "graphite_master": dict(world="#0A1730", world_strength=0.22, lights=[
+        ("key", 2200, "#FFF2E4", (-0.75, 0.85, 0.75), 1.1),      # large warm softbox, upper left
+        ("fill", 650, "#DDE8FF", (0.95, -0.15, 0.85), 1.4),      # very soft cool fill, right
+        ("rim", 2600, "#A9CCFF", (0.35, 0.9, -0.9), 0.45),       # cool back rim: tooth and aligner contours
+        ("kick", 900, "#BFD6FF", (-0.8, -0.6, -0.6), 0.5),       # low back kicker for the lower contour
+    ]),
+    "pearl_master": dict(world="#ECEAE6", world_strength=0.55, lights=[
+        ("key", 1700, "#FFF7EE", (-0.7, 0.8, 0.8), 1.2),
+        ("fill", 500, "#FFFFFF", (0.95, 0.0, 0.8), 1.5),
+        ("rim", 900, "#E2ECFF", (0.4, 0.9, -0.9), 0.5),
+        ("kick", 350, "#FFFFFF", (-0.8, -0.6, -0.6), 0.5),
+    ]),
+}
+LIGHTING["graphite"] = LIGHTING["graphite_master"]
+LIGHTING["pearl"] = LIGHTING["pearl_master"]
 
 
 def hex_rgba(h, a=1.0):
@@ -62,27 +106,46 @@ def hex_rgba(h, a=1.0):
     return (*lin, a)
 
 
-def make_material(name, override_hex=None, opacity=1.0):
-    spec = MATERIALS[name]
+def make_material(name, override_hex=None, opacity=1.0, overrides=None):
+    spec = dict(MATERIALS[name]); spec.update(overrides or {})
     mat = bpy.data.materials.new(f"ck_{name}_{override_hex or ''}")
     mat.use_nodes = True
-    p = mat.node_tree.nodes["Principled BSDF"]
+    nt = mat.node_tree
+    p = nt.nodes["Principled BSDF"]
     base = override_hex or spec["base"]
     p.inputs["Base Color"].default_value = hex_rgba(base)
     p.inputs["Roughness"].default_value = spec.get("rough", 0.5)
     p.inputs["Metallic"].default_value = spec.get("metal", 0.0)
     p.inputs["IOR"].default_value = spec.get("ior", 1.45)
+    p.inputs["Specular IOR Level"].default_value = spec.get("spec", 0.5)
     if spec.get("sss"):
+        p.subsurface_method = "RANDOM_WALK"
         p.inputs["Subsurface Weight"].default_value = spec["sss"]
         p.inputs["Subsurface Radius"].default_value = spec.get("sss_radius", (1, 0.5, 0.3))
-        p.inputs["Subsurface Scale"].default_value = spec.get("sss_scale", 0.02)
+        p.inputs["Subsurface Scale"].default_value = spec.get("sss_mm", 1.0) * S
     if spec.get("transmission"):
         p.inputs["Transmission Weight"].default_value = spec["transmission"]
     if spec.get("coat"):
         p.inputs["Coat Weight"].default_value = spec["coat"]
+        p.inputs["Coat Roughness"].default_value = spec.get("coat_rough", 0.1)
     if spec.get("emit"):
         p.inputs["Emission Color"].default_value = hex_rgba(base)
         p.inputs["Emission Strength"].default_value = spec["emit"]
+    if spec.get("edge"):
+        # controlled contour highlight: a faint diffuse white at grazing angles (layer weight 'facing')
+        out = nt.nodes["Material Output"]
+        lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].position = 0.55; ramp.color_ramp.elements[0].color = (0, 0, 0, 1)
+        ramp.color_ramp.elements[1].position = 1.0
+        v = spec["edge"]; ramp.color_ramp.elements[1].color = (v, v, v, 1)
+        dif = nt.nodes.new("ShaderNodeBsdfDiffuse"); dif.inputs["Color"].default_value = (0.9, 0.95, 1.0, 1)
+        mix = nt.nodes.new("ShaderNodeMixShader")
+        nt.links.new(lw.outputs["Facing"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], mix.inputs["Fac"])
+        nt.links.new(p.outputs["BSDF"], mix.inputs[1])
+        nt.links.new(dif.outputs["BSDF"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
     alpha = spec.get("alpha", 1.0) * opacity
     if alpha < 1.0:
         p.inputs["Alpha"].default_value = alpha
@@ -111,8 +174,21 @@ def import_mesh(path: Path):
     return new
 
 
+def clean_mesh(ob, dist_mm=0.002):
+    """Repair source-mesh defects that break smooth shading (Phase 1 diagnosis of dark enamel specks on dental-scope
+    teeth: ~2.6 % zero-area faces and coincident-but-unmerged vertices). Topology-preserving: merge by distance +
+    dissolve degenerate faces + consistent normals. The surface itself is NOT smoothed (morphology untouched)."""
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=dist_mm)          # mesh data is in mm (object scale S)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=dist_mm)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(ob.data); bm.free(); ob.data.update()
+
+
 def area_light(name, energy, color, loc, target, size, dist_mm=120.0):
     data = bpy.data.lights.new(name, type="AREA")
+    data.shape = "DISK"
     # scaled for the 0.01 scene; normalised by distance^2 so exposure is constant for macro and wide shots
     data.energy = energy * S * S * 100 * (dist_mm / 120.0) ** 2
     data.color = hex_rgba(color)[:3]
@@ -124,34 +200,66 @@ def area_light(name, energy, color, loc, target, size, dist_mm=120.0):
     return obj
 
 
-def look_at(obj, target):
-    d = Vector(target) - obj.location
-    obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+def look_at(obj, target, up=None):
+    d = (Vector(target) - obj.location).normalized()
+    if up is None:
+        obj.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+        return
+    u = Vector(up); r = d.cross(u).normalized(); u = r.cross(d).normalized()
+    m = Matrix((r, u, -d)).transposed()          # columns: camera X (right), Y (up), Z (backward)
+    obj.rotation_euler = m.to_euler()
+
+
+def setup_render(sc, spec):
+    q = QUALITY[spec.get("quality", "review")]
+    sc.render.engine = "CYCLES"
+    gpu = "--gpu" in sys.argv
+    sc.cycles.device = "GPU" if gpu else "CPU"
+    if gpu:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for backend in ("OPTIX", "CUDA", "METAL", "HIP", "ONEAPI"):
+            try:
+                prefs.compute_device_type = backend; prefs.get_devices()
+                if any(d.type != "CPU" for d in prefs.devices):
+                    for d in prefs.devices:
+                        d.use = True
+                    break
+            except TypeError:
+                continue
+    sc.cycles.samples = int(spec.get("samples", q["samples"]))
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = q["adaptive"]
+    sc.cycles.use_denoising = True
+    sc.cycles.denoiser = "OPENIMAGEDENOISE"
+    sc.cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
+    b = int(spec.get("max_bounces", q["bounces"]))
+    sc.cycles.max_bounces = b
+    sc.cycles.diffuse_bounces = min(4, b)
+    sc.cycles.glossy_bounces = min(6, b)
+    # Phase 1 diagnosis: a clear aligner over enamel needs >= ~8 transmission bounces (two polymer walls + enamel);
+    # Phase 0 animation used 6 and terminated paths turned the shell grey ("resin" look).
+    sc.cycles.transmission_bounces = int(spec.get("transmission_bounces", q["trans"]))
+    sc.cycles.transparent_max_bounces = 24
+    sc.cycles.sample_clamp_indirect = 8.0
+    sc.cycles.blur_glossy = 0.5
+    w, h = spec.get("resolution", [1080, 1920])
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    sc.render.resolution_percentage = int(round(100 * spec.get("scale", q["scale"])))
+    sc.render.film_transparent = bool(spec.get("transparent", True))
+    sc.cycles.film_transparent_glass = bool(spec.get("transparent", True))
+    sc.render.filter_size = 1.2
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = spec.get("look", "AgX - Medium High Contrast")
+    sc.view_settings.exposure = float(spec.get("exposure", 0.0))
 
 
 def build(spec: dict) -> Path:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
-    sc.cycles.samples = int(spec.get("samples", 64))
-    sc.cycles.use_denoising = True
-    try:
-        sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    except TypeError:
-        pass
-    sc.cycles.max_bounces = int(spec.get("max_bounces", 12))
-    sc.cycles.transmission_bounces = int(spec.get("max_bounces", 12))
-    sc.cycles.transparent_max_bounces = 16
-    w, h = spec.get("resolution", [1080, 1920])
-    sc.render.resolution_x, sc.render.resolution_y = w, h
-    sc.render.film_transparent = bool(spec.get("transparent", True))
-    sc.cycles.film_transparent_glass = bool(spec.get("transparent", True))
-    sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Medium High Contrast"
+    setup_render(sc, spec)
 
     world = bpy.data.worlds.new("ck_world"); sc.world = world; world.use_nodes = True
-    L = LIGHTING[spec.get("lighting", "graphite")]
+    L = LIGHTING[spec.get("lighting", "graphite_master")]
     bg = world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = hex_rgba(L["world"])
     bg.inputs["Strength"].default_value = L["world_strength"]
@@ -159,19 +267,25 @@ def build(spec: dict) -> Path:
     objs, per_spec = [], []
     for o in spec["objects"]:
         new = import_mesh((ROOT / o["path"]).resolve() if not Path(o["path"]).is_absolute() else Path(o["path"]))
-        mat = make_material(o.get("material", "natural_enamel"), o.get("color"), o.get("opacity", 1.0))
+        mat = make_material(o.get("material", "enamel"), o.get("color"), o.get("opacity", 1.0), o.get("mat"))
         for ob in new:
             ob.data.materials.clear(); ob.data.materials.append(mat)
+            if o.get("clean"):
+                clean_mesh(ob, float(o.get("clean_dist_mm", 0.002)))
             if o.get("smooth", True):
                 for poly in ob.data.polygons:
                     poly.use_smooth = True
+            if o.get("holdout"):
+                ob.is_holdout = True
+            if o.get("shadow") is False:
+                ob.visible_shadow = False
         objs += new
         per_spec.append(new)
 
-    # ---- optional animation: rigid location keys, shape keys (same topology), visibility (scale) keys ----
+    # ---- optional animation: rigid location keys, shape keys (same topology), scale and alpha keys ----
     anim = spec.get("animation")
     if anim:
-        sc.frame_start, sc.frame_end = 0, anim["frame_count"] - 1
+        sc.frame_start, sc.frame_end = anim.get("frame_start", 0), anim["frame_count"] - 1
         sc.render.fps = anim.get("fps", 30)
         for k in anim.get("keys", []):
             for ob in per_spec[k["object"]]:
@@ -179,13 +293,16 @@ def build(spec: dict) -> Path:
                     ob.location = [c * S for c in loc]; ob.keyframe_insert("location", frame=fr)
                 for fr, val in k.get("scale", []):
                     ob.scale = (S * val,) * 3; ob.keyframe_insert("scale", frame=fr)
+                for fr, val in k.get("alpha", []):
+                    m = ob.data.materials[0]; m.blend_method = "BLEND"
+                    p = m.node_tree.nodes["Principled BSDF"]
+                    p.inputs["Alpha"].default_value = val; p.inputs["Alpha"].keyframe_insert("default_value", frame=fr)
                 if "shape" in k:
-                    path = Path(k["shape"]["path"])
-                    tmp = import_mesh(path)[0]
+                    tmp = import_mesh(Path(k["shape"]["path"]))[0]
                     ob.shape_key_add(name="Basis")
                     key = ob.shape_key_add(name="fit")
                     if len(tmp.data.vertices) != len(ob.data.vertices):
-                        raise RuntimeError("shape key topology mismatch")
+                        raise RuntimeError("shape key topology mismatch (do not use clean=True on shape-keyed objects)")
                     for i, vtx in enumerate(tmp.data.vertices):
                         key.data[i].co = vtx.co
                     bpy.data.objects.remove(tmp)
@@ -195,9 +312,10 @@ def build(spec: dict) -> Path:
     cam_spec = spec["camera"]
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     sc.collection.objects.link(cam); sc.camera = cam
+    cam.data.sensor_fit = "AUTO"; cam.data.sensor_width = 36.0
     cam.location = [c * S for c in cam_spec["location"]]
     tgt = [c * S for c in cam_spec["target"]]
-    look_at(cam, tgt)
+    look_at(cam, tgt, cam_spec.get("up"))
     if cam_spec.get("ortho_scale"):
         cam.data.type = "ORTHO"; cam.data.ortho_scale = cam_spec["ortho_scale"] * S
     else:
@@ -208,20 +326,20 @@ def build(spec: dict) -> Path:
         cam.data.dof.focus_distance = (Vector(tgt) - cam.location).length
         cam.data.dof.aperture_fstop = cam_spec["fstop"]
 
-    # three-point rig around the camera->target direction
+    # light rig in the camera basis
     t = Vector(tgt); c = cam.location; fwd = (t - c).normalized()
-    up = Vector((0, 0, 1)) if abs(fwd.z) < 0.9 else Vector((0, 1, 0))
+    up = Vector(cam_spec["up"]) if cam_spec.get("up") else (Vector((0, 0, 1)) if abs(fwd.z) < 0.9 else Vector((0, 1, 0)))
     right = fwd.cross(up).normalized(); up = right.cross(fwd).normalized()
-    dist = (t - c).length
-    dmm = dist / S
-    area_light("key", L["key"][0], L["key"][1], t - fwd * dist * 0.8 + right * dist * 0.6 + up * dist * 0.6, t, dist * 0.6, dmm)
-    area_light("fill", L["fill"][0], L["fill"][1], t - fwd * dist * 0.9 - right * dist * 0.7, t, dist * 0.9, dmm)
-    area_light("rim", L["rim"][0], L["rim"][1], t + fwd * dist * 0.7 + up * dist * 0.5, t, dist * 0.4, dmm)
+    dist = (t - c).length; dmm = dist / S
+    for name, energy, col, (rr, uu, bb), size in L["lights"]:
+        pos = t + right * (rr * dist) + up * (uu * dist) - fwd * (bb * dist)
+        area_light(name, energy, col, pos, t, dist * size, dmm)
 
     out = (ROOT / spec["out"]).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA" if sc.render.film_transparent else "RGB"
+    sc.render.image_settings.color_depth = "8"
     if anim:
         out.mkdir(parents=True, exist_ok=True)
         sc.render.filepath = str(out) + "/"
@@ -234,5 +352,7 @@ def build(spec: dict) -> Path:
 
 
 if __name__ == "__main__":
-    spec = json.loads(Path(sys.argv[1]).read_text())
-    print("written", build(spec))
+    args = [a for a in sys.argv[1:] if a.endswith(".json")]
+    t0 = time.time()
+    spec = json.loads(Path(args[-1]).read_text())
+    print("written", build(spec), f"{time.time() - t0:.1f}s")

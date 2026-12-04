@@ -1,97 +1,232 @@
 {
-  "schema": "ck-studio/dependencies-lock/v1",
-  "generated": "2026-12-04",
-  "note": "Single machine-readable registry of every repository, package and asset source the studio uses or evaluated. Human-readable view: docs/REPOSITORY_REGISTRY.md. Excluded by owner decision: ckadrsss-glitch/splint- (never audited, cloned or used).",
-  "excluded": ["ckadrsss-glitch/splint-"],
-  "submodules": {
-    "legacy/ck-biomechanics-3d": {
-      "url": "https://github.com/ckadrsss-glitch/CK-BIOMECHANICS-3D",
-      "commit": "344c4a01da1eeed461d4fb6008014c08fa2230f5",
-      "visibility": "private",
-      "status": "CORE",
-      "role": "Canonical CK core: 22 skills, ck-core (Three.js r170 film pipeline, kinetic typography, brand.js, Blender plates), ck-assets (28 validated Z-Anatomy teeth + dentition), standards, registries, preflight QA",
-      "license": "owner's own work (UNLICENSED); bundled assets CC BY-SA 4.0, Three.js MIT, fonts OFL",
-      "read_only": true
-    },
-    "integrations/remotion-skills": {
-      "url": "https://github.com/remotion-dev/skills",
-      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
-      "visibility": "public",
-      "status": "OPTIONAL",
-      "role": "Remotion Agent Skills; activated only if Remotion is adopted (license eligibility must be confirmed first)",
-      "license": "no LICENSE file in repository (treat as Remotion docs content; do not redistribute)",
-      "read_only": true
-    }
+ "schema": "ck-studio/dependencies-lock/v1",
+ "generated": "2026-12-04",
+ "note": "Single machine-readable registry of every repository, package and asset source the studio uses or evaluated. Human-readable view: docs/REPOSITORY_REGISTRY.md. Excluded by owner decision: ckadrsss-glitch/splint- (never audited, cloned or used).",
+ "excluded": [
+  "ckadrsss-glitch/splint-"
+ ],
+ "submodules": {
+  "legacy/ck-biomechanics-3d": {
+   "url": "https://github.com/ckadrsss-glitch/CK-BIOMECHANICS-3D",
+   "commit": "344c4a01da1eeed461d4fb6008014c08fa2230f5",
+   "visibility": "private",
+   "status": "CORE",
+   "role": "Canonical CK core: 22 skills, ck-core (Three.js r170 film pipeline, kinetic typography, brand.js, Blender plates), ck-assets (28 validated Z-Anatomy teeth + dentition), standards, registries, preflight QA",
+   "license": "owner's own work (UNLICENSED); bundled assets CC BY-SA 4.0, Three.js MIT, fonts OFL",
+   "read_only": true
   },
-  "asset_sources": {
-    "dental-scope": {
-      "url": "https://github.com/Yoosseph/dental-scope",
-      "commit": "0eb603bb44022018a5fe95aa6bf06c15bee8c761",
-      "fork_of_owner": null,
-      "status": "ASSET SOURCE",
-      "fetch": "bash scripts/fetch_assets.sh dental-scope",
-      "content": "32 teeth (third molars derived), per-tooth layers enamel/dentin/cementum/PDL/pulp (modeled, approximate), gingiva, alveolar bone, condyles, schematic TMJ discs, neurovascular",
-      "code_license": "MIT",
-      "asset_license": "CC BY-SA 2.1 JP (BodyParts3D, DBCLS); neurovascular.glb CC BY-SA 4.0 (Z-Anatomy)",
-      "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan. Adapted by Dental Scope contributors and CK BIOMECHANICS.",
-      "commercial_use": "allowed with attribution + ShareAlike on derived models",
-      "provenance_levels": "source / derived / modeled / atlas / schematic (see docs/assets.md upstream)"
-    },
-    "ck-assets (legacy)": {
-      "path": "legacy/ck-biomechanics-3d/ck-assets",
-      "status": "CORE ASSET SOURCE",
-      "content": "28 teeth 11-17,21-27,31-37,41-47 (calibrated + specimen), dentition.glb in skull frame, cr_estimate per tooth, material table",
-      "asset_license": "CC BY-SA 4.0 (Z-Anatomy, derived from BodyParts3D CC BY-SA 2.1 JP)",
-      "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D © DBCLS (CC BY-SA 2.1 JP)."
-    }
-  },
-  "python": {
-    "tools": {
-      "requirements": "requirements-tools.txt",
-      "interpreter": "python3 (3.10+), venv .venv-ck",
-      "packages": {
-        "numpy": "2.5.3", "scipy": "1.18.1", "trimesh": "5.2.2", "manifold3d": "3.5.5", "pyvista": "0.49.3"
-      }
-    },
-    "blender": {
-      "requirements": "requirements-blender.txt",
-      "interpreter": "python3.11, venv .venv-blender",
-      "packages": { "bpy": "4.2.0" },
-      "license": "GPL-2.0-or-later",
-      "note": "Blender 4.2 LTS as a Python module; same version the legacy ck-core/blender pipeline is pinned to. Headless, CPU Cycles."
-    }
-  },
-  "node": {
-    "tools/node": { "@gltf-transform/cli": "4.5.0" },
-    "legacy (ck-core)": { "playwright": "1.63.0 (preinstalled Chromium in cloud)" }
-  },
-  "system": {
-    "ffmpeg": "6.1.1 (system)",
-    "git": "2.43+",
-    "node": "18+ (tested 22.23.5)"
-  },
-  "evaluated_repositories": {
-    "ckadrsss-glitch/Models-of-human-anatomy": { "upstream": "Z-Anatomy/Models-of-human-anatomy", "commit": "0f806a8b81993633c87be6aade4f159c16f0424b", "status": "ASSET SOURCE (via legacy)", "license": "CC BY-SA 4.0", "use": "Z-Anatomy.zip source + legacy films ck-*; already mined into ck-assets; read-only" },
-    "ckadrsss-glitch/teeth-3d": { "upstream": "organui/teeth-3d", "commit": "f2cfe96f19dba7ec3982f2b06e6a34a1f6670450", "status": "REFERENCE", "license": "MIT code; CC BY-SA 2.1 JP model", "use": "Provenance/verification pattern; teeth.glb (28 teeth BodyParts3D 4.3) duplicates ck-assets" },
-    "ckadrsss-glitch/dental-mesh-workbench": { "upstream": "carlmarco/dental-mesh-workbench", "commit": "c550f9c85fe6c46630b5b071a491a48687caa64e", "status": "OPTIONAL", "license": "MIT", "use": "C++/WASM mesh processing (curvature, cusps, geodesics, hole fill); candidate for scan cleanup/segmentation later" },
-    "ckadrsss-glitch/odc_public": { "upstream": "torchesburn/odc_public", "commit": "99496cb03556f61d0dbd95aa015c3b908dc64561", "status": "LICENSE RESTRICTED", "license": "no license file found -> all rights reserved by default", "use": "Reference only (Blender 2.7x addon: bracket placement, ortho ops); bracket/tooth .blend libraries must not be used until licence is clarified" },
-    "ckadrsss-glitch/trimesh": { "upstream": "mikedh/trimesh", "commit": "28802bd988de46663ed599de475f72f3315f5d7c", "status": "CORE (as pip package 5.2.2)", "license": "MIT" },
-    "ckadrsss-glitch/mcp-for-blender": { "upstream": "ahujasid/mcp-for-blender", "commit": "b66b87183782b2474d2ef74ab137420c4aadc4ed", "status": "OPTIONAL (UNAVAILABLE in cloud)", "license": "GPL-3.0", "use": "Needs a GUI Blender with addon + local MCP client on the owner's computer; cloud uses bpy headless instead" },
-    "ckadrsss-glitch/BlenderProc": { "upstream": "DLR-RM/BlenderProc", "commit": "76bd8b82ee19489843578ff045298642197bf883", "status": "INCOMPATIBLE (for now)", "license": "GPL-3.0", "use": "Synthetic dataset generator; downloads its own Blender (blocked host); direct bpy covers our needs" },
-    "mrdoob/three.js": { "fork_of_owner": null, "commit": "d311a56d6500d729c15292ca89a4bf6ea8c0d9a8", "status": "CORE (vendored r170 in legacy ck-core)", "license": "MIT", "use": "Keep legacy r170 vendored copy; do not upgrade without a reason" },
-    "ckadrsss-glitch/remotion": { "upstream": "remotion-dev/remotion", "commit": "341924f5b300e55a69724f4711d2fb8eab29249a", "status": "OPTIONAL / LICENSE RESTRICTED", "license": "Remotion License: free for individuals and companies up to 3 employees; otherwise company licence", "use": "Not installed: duplicates legacy kinetic typography pipeline; adopt only after licence eligibility is confirmed" },
-    "ckadrsss-glitch/motion-canvas": { "upstream": "motion-canvas/motion-canvas", "commit": "7b91435c301d530351dcf5ebb91dd139c002e405", "status": "REFERENCE", "license": "MIT", "use": "Overlaps Remotion and legacy pipeline; not installed" },
-    "ckadrsss-glitch/manim": { "upstream": "ManimCommunity/manim", "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422", "status": "OPTIONAL", "license": "MIT", "use": "Candidate for 2D cephalometric construction animations; not installed (needs cairo/pango)" }
-  },
-  "owner_repositories_other": {
-    "ckadrsss-glitch/brahes-or-align-": { "commit": "4f59e8e", "status": "LEGACY (read-only)", "content": "'Braces or aligners' 65 s film, Three.js r170, light/cream theme, final MP4 + ElevenLabs VO" },
-    "ckadrsss-glitch/movement-of-toth-": { "commit": "16e9800", "status": "LEGACY (read-only)", "content": "15 s cartoon, Three.js r180, PDL cut shader, endcard.js, WebCodecs export, Montserrat" },
-    "ckadrsss-glitch/canine-": { "commit": "8a7ba3e", "status": "LEGACY (read-only)", "content": "Canine extrusion project zip; work on branch claude/ck-biomechanics-export-tkqbvt" },
-    "ckadrsss-glitch/dist-": { "commit": "ce0e666", "status": "LEGACY (read-only)", "content": "ck-biomechanics.zip (static Three.js page) + reference MP4 < 11 MB" },
-    "ckadrsss-glitch/marpe-go-": { "commit": "93f8a93", "status": "LEGACY (read-only)", "content": "HYRAX vs MARPE 60 s, Three.js, Oswald + JetBrains Mono, logo jpeg, RU narration" },
-    "ckadrsss-glitch/biorepair-": { "commit": "d0fef64", "status": "LEGACY (read-only)", "content": "Toothpaste/biorepair reel, Three.js, GLB tooth + tube (licence of GLBs unverified -> quarantine)" },
-    "ckadrsss-glitch/marpe-": { "commit": "e809b51", "status": "EMPTY", "content": "README only" },
-    "ckadrsss-glitch/marpe-post-": { "commit": "4ae1107", "status": "EMPTY", "content": "README only" },
-    "ckadrsss-glitch/Rabbit-ck, Animal-rabbit-2.0, Rabbit-animation-, Dog-, dog2-, Timur-, na-zakate-": { "status": "NOT AUDITED", "content": "Names suggest non-orthodontic projects; listed but not cloned. Ask owner if any should be included." }
+  "integrations/remotion-skills": {
+   "url": "https://github.com/remotion-dev/skills",
+   "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+   "visibility": "public",
+   "status": "OPTIONAL",
+   "role": "Remotion Agent Skills; activated only if Remotion is adopted (license eligibility must be confirmed first)",
+   "license": "no LICENSE file in repository (treat as Remotion docs content; do not redistribute)",
+   "read_only": true
   }
+ },
+ "asset_sources": {
+  "dental-scope": {
+   "url": "https://github.com/Yoosseph/dental-scope",
+   "commit": "0eb603bb44022018a5fe95aa6bf06c15bee8c761",
+   "fork_of_owner": null,
+   "status": "ASSET SOURCE",
+   "fetch": "bash scripts/fetch_assets.sh dental-scope",
+   "content": "32 teeth (third molars derived), per-tooth layers enamel/dentin/cementum/PDL/pulp (modeled, approximate), gingiva, alveolar bone, condyles, schematic TMJ discs, neurovascular",
+   "code_license": "MIT",
+   "asset_license": "CC BY-SA 2.1 JP (BodyParts3D, DBCLS); neurovascular.glb CC BY-SA 4.0 (Z-Anatomy)",
+   "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan. Adapted by Dental Scope contributors and CK BIOMECHANICS.",
+   "commercial_use": "allowed with attribution + ShareAlike on derived models",
+   "provenance_levels": "source / derived / modeled / atlas / schematic (see docs/assets.md upstream)"
+  },
+  "ck-assets (legacy)": {
+   "path": "legacy/ck-biomechanics-3d/ck-assets",
+   "status": "CORE ASSET SOURCE",
+   "content": "28 teeth 11-17,21-27,31-37,41-47 (calibrated + specimen), dentition.glb in skull frame, cr_estimate per tooth, material table",
+   "asset_license": "CC BY-SA 4.0 (Z-Anatomy, derived from BodyParts3D CC BY-SA 2.1 JP)",
+   "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D © DBCLS (CC BY-SA 2.1 JP)."
+  }
+ },
+ "python": {
+  "tools": {
+   "requirements": "requirements-tools.txt",
+   "interpreter": "python3 (3.10+), venv .venv-ck",
+   "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "trimesh": "5.2.2",
+    "manifold3d": "3.5.5",
+    "pyvista": "0.49.3"
+   }
+  },
+  "blender": {
+   "requirements": "requirements-blender.txt",
+   "interpreter": "python3.11, venv .venv-blender",
+   "packages": {
+    "bpy": "4.2.0"
+   },
+   "license": "GPL-2.0-or-later",
+   "note": "Blender 4.2 LTS as a Python module; same version the legacy ck-core/blender pipeline is pinned to. Headless, CPU Cycles."
+  }
+ },
+ "node": {
+  "tools/node": {
+   "@gltf-transform/cli": "4.5.0"
+  },
+  "legacy (ck-core)": {
+   "playwright": "1.63.0 (preinstalled Chromium in cloud)"
+  }
+ },
+ "system": {
+  "ffmpeg": "6.1.1 (system)",
+  "git": "2.43+",
+  "node": "18+ (tested 22.23.5)"
+ },
+ "evaluated_repositories": {
+  "ckadrsss-glitch/Models-of-human-anatomy": {
+   "upstream": "Z-Anatomy/Models-of-human-anatomy",
+   "commit": "0f806a8b81993633c87be6aade4f159c16f0424b",
+   "status": "ASSET SOURCE (via legacy)",
+   "license": "CC BY-SA 4.0",
+   "use": "Z-Anatomy.zip source + legacy films ck-*; already mined into ck-assets; read-only"
+  },
+  "ckadrsss-glitch/teeth-3d": {
+   "upstream": "organui/teeth-3d",
+   "commit": "f2cfe96f19dba7ec3982f2b06e6a34a1f6670450",
+   "status": "REFERENCE",
+   "license": "MIT code; CC BY-SA 2.1 JP model",
+   "use": "Provenance/verification pattern; teeth.glb (28 teeth BodyParts3D 4.3) duplicates ck-assets"
+  },
+  "ckadrsss-glitch/dental-mesh-workbench": {
+   "upstream": "carlmarco/dental-mesh-workbench",
+   "commit": "c550f9c85fe6c46630b5b071a491a48687caa64e",
+   "status": "OPTIONAL",
+   "license": "MIT",
+   "use": "C++/WASM mesh processing (curvature, cusps, geodesics, hole fill); candidate for scan cleanup/segmentation later"
+  },
+  "ckadrsss-glitch/odc_public": {
+   "upstream": "torchesburn/odc_public",
+   "commit": "99496cb03556f61d0dbd95aa015c3b908dc64561",
+   "status": "LICENSE RESTRICTED",
+   "license": "no license file found -> all rights reserved by default",
+   "use": "Reference only (Blender 2.7x addon: bracket placement, ortho ops); bracket/tooth .blend libraries must not be used until licence is clarified"
+  },
+  "ckadrsss-glitch/trimesh": {
+   "upstream": "mikedh/trimesh",
+   "commit": "28802bd988de46663ed599de475f72f3315f5d7c",
+   "status": "CORE (as pip package 5.2.2)",
+   "license": "MIT"
+  },
+  "ckadrsss-glitch/mcp-for-blender": {
+   "upstream": "ahujasid/mcp-for-blender",
+   "commit": "b66b87183782b2474d2ef74ab137420c4aadc4ed",
+   "status": "OPTIONAL (UNAVAILABLE in cloud)",
+   "license": "GPL-3.0",
+   "use": "Needs a GUI Blender with addon + local MCP client on the owner's computer; cloud uses bpy headless instead"
+  },
+  "ckadrsss-glitch/BlenderProc": {
+   "upstream": "DLR-RM/BlenderProc",
+   "commit": "76bd8b82ee19489843578ff045298642197bf883",
+   "status": "INCOMPATIBLE (for now)",
+   "license": "GPL-3.0",
+   "use": "Synthetic dataset generator; downloads its own Blender (blocked host); direct bpy covers our needs"
+  },
+  "mrdoob/three.js": {
+   "fork_of_owner": null,
+   "commit": "d311a56d6500d729c15292ca89a4bf6ea8c0d9a8",
+   "status": "CORE (vendored r170 in legacy ck-core)",
+   "license": "MIT",
+   "use": "Keep legacy r170 vendored copy; do not upgrade without a reason"
+  },
+  "ckadrsss-glitch/remotion": {
+   "upstream": "remotion-dev/remotion",
+   "commit": "341924f5b300e55a69724f4711d2fb8eab29249a",
+   "status": "OPTIONAL / LICENSE RESTRICTED",
+   "license": "Remotion License: free for individuals and companies up to 3 employees; otherwise company licence",
+   "use": "Not installed: duplicates legacy kinetic typography pipeline; adopt only after licence eligibility is confirmed"
+  },
+  "ckadrsss-glitch/motion-canvas": {
+   "upstream": "motion-canvas/motion-canvas",
+   "commit": "7b91435c301d530351dcf5ebb91dd139c002e405",
+   "status": "REFERENCE",
+   "license": "MIT",
+   "use": "Overlaps Remotion and legacy pipeline; not installed"
+  },
+  "ckadrsss-glitch/manim": {
+   "upstream": "ManimCommunity/manim",
+   "commit": "637c86fd63af247eee6adde55fb9280a8e2ac422",
+   "status": "OPTIONAL",
+   "license": "MIT",
+   "use": "Candidate for 2D cephalometric construction animations; not installed (needs cairo/pango)"
+  }
+ },
+ "owner_repositories_other": {
+  "ckadrsss-glitch/brahes-or-align-": {
+   "commit": "4f59e8e",
+   "status": "LEGACY (read-only)",
+   "content": "'Braces or aligners' 65 s film, Three.js r170, light/cream theme, final MP4 + ElevenLabs VO"
+  },
+  "ckadrsss-glitch/movement-of-toth-": {
+   "commit": "16e9800",
+   "status": "LEGACY (read-only)",
+   "content": "15 s cartoon, Three.js r180, PDL cut shader, endcard.js, WebCodecs export, Montserrat"
+  },
+  "ckadrsss-glitch/canine-": {
+   "commit": "8a7ba3e",
+   "status": "LEGACY (read-only)",
+   "content": "Canine extrusion project zip; work on branch claude/ck-biomechanics-export-tkqbvt"
+  },
+  "ckadrsss-glitch/dist-": {
+   "commit": "ce0e666",
+   "status": "LEGACY (read-only)",
+   "content": "ck-biomechanics.zip (static Three.js page) + reference MP4 < 11 MB"
+  },
+  "ckadrsss-glitch/marpe-go-": {
+   "commit": "93f8a93",
+   "status": "LEGACY (read-only)",
+   "content": "HYRAX vs MARPE 60 s, Three.js, Oswald + JetBrains Mono, logo jpeg, RU narration"
+  },
+  "ckadrsss-glitch/biorepair-": {
+   "commit": "d0fef64",
+   "status": "LEGACY (read-only)",
+   "content": "Toothpaste/biorepair reel, Three.js, GLB tooth + tube (licence of GLBs unverified -> quarantine)"
+  },
+  "ckadrsss-glitch/marpe-": {
+   "commit": "e809b51",
+   "status": "EMPTY",
+   "content": "README only"
+  },
+  "ckadrsss-glitch/marpe-post-": {
+   "commit": "4ae1107",
+   "status": "EMPTY",
+   "content": "README only"
+  },
+  "ckadrsss-glitch/Rabbit-ck": {
+   "commit": "2847173",
+   "status": "REFERENCE",
+   "content": "Elastics series Part 1-4 + side effects + aligners; Zoo Elastics Lab EP01, EP02, Crossbite Trap (Three.js 0.160 single-HTML films, MP4, voice, PLAN.md with sources)"
+  },
+  "ckadrsss-glitch/dog2-": {
+   "commit": "e334c76",
+   "status": "REFERENCE",
+   "content": "Dog braces film; NIH 3D dog skull CC0, Quaternius CC0; asset licence register"
+  },
+  "ckadrsss-glitch/Animal-rabbit-2.0": {
+   "status": "EMPTY"
+  },
+  "ckadrsss-glitch/Rabbit-animation-": {
+   "status": "EMPTY"
+  },
+  "ckadrsss-glitch/Dog-": {
+   "status": "EMPTY"
+  },
+  "ckadrsss-glitch/Timur-": {
+   "status": "NOT RELEVANT",
+   "content": "metadata only: personal photo/video; contents not opened"
+  },
+  "ckadrsss-glitch/na-zakate-": {
+   "status": "NOT RELEVANT",
+   "content": "README title only"
+  }
+ }
 }

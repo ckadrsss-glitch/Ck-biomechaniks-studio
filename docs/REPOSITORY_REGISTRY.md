@@ -24,7 +24,10 @@ OPTIONAL — дополнительная возможность · INCOMPATIBLE
 | biorepair- | private · `d0fef64` | Ролик о зубной пасте/«биорепаре», GLB зуба и тюбика | REFERENCE; **GLB — в карантин** (происхождение моделей не задокументировано) |
 | dist- | private · `ce0e666` | zip статической страницы Three.js + референсный MP4 < 11 МБ | REFERENCE |
 | marpe-, marpe-post- | private | только README | пусто |
-| Rabbit-ck, Animal-rabbit-2.0, Rabbit-animation-, Dog-, dog2-, Timur-, na-zakate- | — | по названиям — не ортодонтические проекты | **не проверялись** (вопрос владельцу) |
+| **Rabbit-ck** | private · `2847173` | **Серия «Эластики»** (Part 1–4, Side Effects, + элайнеры) и Zoo Elastics Lab (EP01, EP02, Crossbite Trap): HTML Three.js 0.160, MP4, озвучка, PLAN.md с источниками | **REFERENCE** (аудит Phase 1, см. LEGACY_REPOSITORIES) |
+| dog2- | private · `e334c76` | «Брекеты для собаки»: череп NIH 3D (CC0), Quaternius (CC0), реестр лицензий | REFERENCE |
+| Animal-rabbit-2.0, Rabbit-animation-, Dog- | — | пустые | — |
+| Timur-, na-zakate- | — | метаданные: личное видео / пустой README | не относятся к проекту, содержимое не переносилось |
 
 ## Новые внешние репозитории (форки владельца, где есть)
 
