@@ -233,13 +233,44 @@ def load_layered_tooth(fdi: int) -> dict[str, trimesh.Trimesh]:
     return layers
 
 
-def load_ds_context() -> dict[str, trimesh.Trimesh]:
-    """Gingiva, alveolar processes, jaws, condyles and the 32 whole-tooth meshes from dental-scope (mm)."""
+# Phase 1.1 §2 (owner request, clinical comparison outputs/anatomy_p11/sheet.png): the dental-scope crowns of premolars
+# and molars show exaggerated, faceted cusp relief; the legacy Z-Anatomy teeth (same BodyParts3D lineage, calibrated
+# to textbook means, validated manifests) are used instead, registered rigidly into the dental-scope frame so the
+# dental-scope gingiva / bone / jaws stay usable. Third molars (absent from Z-Anatomy) stay dental-scope (derived).
+DEFAULT_TEETH = "legacy"
+TEETH_SOURCE = ""      # set by load_ds_context: provenance of the tooth meshes in the last context
+
+
+def legacy_to_ds_transform(ctx: dict, arch: str) -> tuple[np.ndarray, float]:
+    """Rigid transform (no scaling, no reflection) taking one legacy arch ('upper' 11–27 / 'lower' 31–47) onto the
+    dental-scope teeth of that arch, fitted on the 14 tooth centroids; per arch, so the dental-scope occlusion and each
+    arch's fit in its own gingiva are kept. Returns (4x4, rms mm)."""
+    Q_ = (1, 2) if arch == "upper" else (3, 4)
+    T = [q * 10 + i for q in Q_ for i in range(1, 8)]
+    lg = load_legacy_dentition(T)
+    P = np.array([lg[f].mesh().centroid for f in T]); Q = np.array([ctx[f"tooth-{f}"].centroid for f in T])
+    M, _, cost = trimesh.registration.procrustes(P, Q, reflection=False, scale=False, return_cost=True)
+    return M, float(np.sqrt(cost / len(T)))
+
+
+def load_ds_context(teeth: str | None = None) -> dict[str, trimesh.Trimesh]:
+    """Gingiva, alveolar processes, jaws, condyles and the 32 whole-tooth meshes (mm).
+    teeth: 'legacy' (default since Phase 1.1: Z-Anatomy teeth 11–47 registered into this frame) or 'ds'."""
     _require_ds()
     k = ds_unit_scale()
     out = _scene_meshes(DS_DIR / "core.glb")
     for m in out.values():
         m.apply_scale(k)
+    if (teeth or DEFAULT_TEETH) == "legacy":
+        fits = {a: legacy_to_ds_transform(out, a) for a in ("upper", "lower")}
+        for f, t in load_legacy_dentition().items():
+            m = t.mesh(); m.apply_transform(fits["upper" if f < 30 else "lower"][0])
+            out[f"tooth-{f}"] = m
+        global TEETH_SOURCE
+        TEETH_SOURCE = ("legacy Z-Anatomy (CC BY-SA 4.0) registered rigidly per arch into dental-scope, centroid rms "
+                        f"upper {fits['upper'][1]:.2f} / lower {fits['lower'][1]:.2f} mm")
+    else:
+        TEETH_SOURCE = "dental-scope (BodyParts3D, CC BY-SA 2.1 JP)"
     return out
 
 
@@ -282,7 +313,7 @@ def load_ds_dentition(teeth=None, ctx: dict | None = None, clean_mm: float = 0.0
         except Exception:  # noqa: BLE001
             pass
         out[fdi] = Tooth(fdi=fdi, mesh_local=local, rest=R, cej_y_mm=cej, provenance="source",
-                         source=f"dental-scope tooth-{fdi} (BodyParts3D, CC BY-SA 2.1 JP); CEJ from modeled enamel")
+                         source=f"tooth-{fdi}: {TEETH_SOURCE or 'dental-scope'}; CEJ from dental-scope modeled enamel")
     return out
 
 
