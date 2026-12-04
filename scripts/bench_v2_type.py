@@ -34,10 +34,17 @@ OUT = ROOT / "outputs" / "benchmarks_v2"
 K_LEAD = 0.30                                 # audio lead-in (s)
 
 
-def seg(t0, t1, at, rate=1.0):
-    """Plate playing V2-I seconds t0..t1 starting at composite time `at` (rate 1 = real time)."""
+def seg(t0, t1, at, rate=1.0, dur=4.0):
+    """Plates playing V2-I seconds t0..t1 from composite time `at` (rate 1 = real time), holding the first frame
+    before `at` and the last frame until `dur`, so the 3D never drops out under a headline."""
     s0, n = int(round(t0 * FPS_I)), int(round((t1 - t0) * FPS_I)) + 1
-    return {"frames": FR, "start": s0, "count": n, "from": at, "to": at + (t1 - t0) / rate}
+    end = at + (t1 - t0) / rate
+    out = [{"frames": FR, "start": s0, "count": n, "from": at, "to": end}]
+    if at > 0:
+        out.insert(0, {"frames": FR, "start": s0, "count": 1, "from": 0, "to": at})
+    if end < dur:
+        out.append({"frames": FR, "start": s0 + n - 1, "count": 1, "from": end, "to": dur})
+    return out
 
 
 def kw(text, at, hold, row, color="white", style="kinetic", size=66):
@@ -52,15 +59,15 @@ def lab(text, at, hold, y=1300, color="white", size=30):
 # y ~1275); the question style draws «l1|l2» at row-70 / row+40 -> row 0.8 keeps l2's baseline at 1556 (< 1560, Reels UI)
 HEAD = {
     # arrow pops at V2-I 7.2 s -> composite 1.25 s, together with «СИЛУ»
-    "A": dict(dur=4.0, plates=[seg(6.6, 8.4, 0.65)],
+    "A": dict(dur=4.0, plates=seg(6.6, 8.4, 0.65),
               kw=[kw("ЭЛАЙНЕР СОЗДАЁТ СИЛУ.", 0.35, 3.4, -0.5, size=64),
                   kw("НО|ЧТО ДВИГАЕТ ЗУБ", 1.9, 1.9, 0.8, "white", "question", 80)],
               labels=[]),
-    "B": dict(dur=4.0, plates=[seg(4.2, 6.0, 0.3)],
+    "B": dict(dur=4.0, plates=seg(4.2, 6.0, 0.3),
               kw=[kw("ПЛАСТИК НЕ ДВИГАЕТ ЗУБ", 0.35, 3.4, -0.5, size=64),
                   kw("НАПРЯМУЮ.", 1.5, 2.3, 0.6, "target", "underline", 80)],
               labels=[lab("деформация ×6 · иллюстрация, не расчёт", 1.0, 2.8, y=330)]),
-    "C": dict(dur=4.0, plates=[seg(2.0, 5.2, 0.2, rate=1.1)],
+    "C": dict(dur=4.0, plates=seg(2.0, 5.2, 0.2, rate=1.1),
               kw=[kw("ПОЧЕМУ ЗУБ|СЛЕДУЕТ ЗА ЭЛАЙНЕРОМ", 0.6, 3.2, 0.3, "white", "question", 76)],
               labels=[lab("план · 11 (голубой) · иллюстрация", 0.6, 3.0, y=330, color="ghost")]),
 }
@@ -98,7 +105,7 @@ def run_K():
     on = {x["text"].strip(".?,").lower(): K_LEAD + x["start"] for x in w}
     arrow_at = on["силу"]                       # arrow pop (V2-I 7.2 s) on the word «силу»
     spec = {"duration": 4.4, "fps": 30, "background": "graphite", "top": True,
-            "plates": [seg(6.6, 8.4, arrow_at - 0.6)],
+            "plates": seg(6.6, 8.4, arrow_at - 0.6, dur=4.4),
             "keywords": [kw("ЭЛАЙНЕР СОЗДАЁТ СИЛУ.", on["элайнер"], 3.8, -0.5, size=64),
                          kw("НО|ЧТО ДВИГАЕТ ЗУБ", on["но"], 2.2, 0.8, "white", "question", 80)], "labels": []}
     wav = OUT / "V2-K" / "voice_lead.wav"

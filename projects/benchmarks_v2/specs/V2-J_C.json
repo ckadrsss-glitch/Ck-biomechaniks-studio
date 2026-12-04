@@ -1,0 +1,52 @@
+{
+ "duration": 4.0,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 30,
+   "count": 1,
+   "from": 0,
+   "to": 0.2
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 30,
+   "count": 49,
+   "from": 0.2,
+   "to": 3.1090909090909093
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 78,
+   "count": 1,
+   "from": 3.1090909090909093,
+   "to": 4.0
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ПОЧЕМУ ЗУБ|СЛЕДУЕТ ЗА ЭЛАЙНЕРОМ",
+   "at": 0.6,
+   "hold": 3.2,
+   "row": 0.3,
+   "color": "white",
+   "style": "question",
+   "size": 76
+  }
+ ],
+ "labels": [
+  {
+   "text": "план · 11 (голубой) · иллюстрация",
+   "x": 110,
+   "y": 330,
+   "at": 0.6,
+   "hold": 3.0,
+   "color": "ghost",
+   "align": "left",
+   "size": 30
+  }
+ ]
+}
