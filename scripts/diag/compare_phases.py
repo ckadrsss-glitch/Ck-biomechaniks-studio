@@ -15,6 +15,7 @@ PAIRS = {   # Phase 1 id: (Phase 0 image, Phase 1 image)
     "V2-H": (None, "benchmarks_v2/V2-H/V2-H.png"),
     "V2-I": ("benchmarks/G/comp/still_5.40s.png", "benchmarks_v2/V2-I/comp_%s/still_8.70s.png"),
     "V2-J": ("benchmarks/H/still_4.40s.png", "benchmarks_v2/V2-J/V2-J_A/still_2.60s.png"),
+    "V2-K": ("benchmarks/H/still_4.40s.png", "benchmarks_v2/V2-K/V2-K_sync/still_3.40s.png"),
 }
 q = sys.argv[1] if len(sys.argv) > 1 else "preview"
 font = ImageFont.truetype(str(ROOT / "legacy/ck-biomechanics-3d/ck-core/fonts/Montserrat-wght.ttf"), 30) \
