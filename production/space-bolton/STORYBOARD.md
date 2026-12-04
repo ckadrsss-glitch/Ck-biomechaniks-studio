@@ -1,4 +1,6 @@
 # CK BIOMECHANICS — MODEL ANALYSIS
+
+> **Статус: v1 отклонена автором (2026-12-04).** Актуальная версия — [`v2/docs/STORYBOARD.md`](v2/docs/STORYBOARD.md). v1 сохранена для истории.
 ## Space Analysis × Bolton Analysis · Storyboard v1 (на утверждение)
 
 **Главная идея:** ровные зубные ряды ещё не гарантируют правильную окклюзию.

@@ -1,0 +1,15 @@
+{
+ "fdi": 27,
+ "name": "Upper second molar tooth.l",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "right-handed",
+ "dims": {
+  "x_md_mm": 9.174992383471357,
+  "y_length_mm": 18.50042617638571,
+  "z_bl_mm": 11.498964194577914
+ },
+ "crown_h": 7.0,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

@@ -1,0 +1,15 @@
+{
+ "fdi": 12,
+ "name": "Upper lateral incisor.r",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "left-handed (mirror of the skull frame)",
+ "dims": {
+  "x_md_mm": 6.499804163736066,
+  "y_length_mm": 21.999729313343863,
+  "z_bl_mm": 6.2823940637203926
+ },
+ "crown_h": 9.0,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

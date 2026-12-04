@@ -5,7 +5,9 @@
   "scripts": {
     "preview": "node production/space-bolton/tools/serve.mjs",
     "render:keyframes": "node production/space-bolton/tools/render.mjs keyframes",
-    "render:video": "node production/space-bolton/tools/render.mjs video"
+    "render:video": "node production/space-bolton/tools/render.mjs video",
+    "v2:keyframes": "node production/space-bolton/v2/tools/render.mjs keyframes 1",
+    "v2:video": "node production/space-bolton/v2/tools/render.mjs video 0.5 30"
   },
   "dependencies": {
     "three": "0.170.0",

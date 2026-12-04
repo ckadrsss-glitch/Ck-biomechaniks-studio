@@ -1,0 +1,15 @@
+{
+ "fdi": 43,
+ "name": "Lower canine.r",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "right-handed",
+ "dims": {
+  "x_md_mm": 7.0002576220186095,
+  "y_length_mm": 26.99949614033607,
+  "z_bl_mm": 7.500194097513706
+ },
+ "crown_h": 11.0,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

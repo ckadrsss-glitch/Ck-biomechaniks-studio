@@ -1,0 +1,15 @@
+{
+ "fdi": 15,
+ "name": "Upper second premolar.r",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "left-handed (mirror of the skull frame)",
+ "dims": {
+  "x_md_mm": 7.582323480824565,
+  "y_length_mm": 22.500010212703298,
+  "z_bl_mm": 9.000403399228116
+ },
+ "crown_h": 8.5,
+ "status": "REVIEW",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

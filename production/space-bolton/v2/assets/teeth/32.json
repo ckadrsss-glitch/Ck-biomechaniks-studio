@@ -1,0 +1,15 @@
+{
+ "fdi": 32,
+ "name": "Lower lateral incisor.l",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "left-handed (mirror of the skull frame)",
+ "dims": {
+  "x_md_mm": 5.500159633415912,
+  "y_length_mm": 23.498771729568844,
+  "z_bl_mm": 6.517586451872215
+ },
+ "crown_h": 9.5,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

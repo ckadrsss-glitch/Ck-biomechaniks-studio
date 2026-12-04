@@ -1,0 +1,15 @@
+{
+ "fdi": 44,
+ "name": "Lower first premolar.r",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "right-handed",
+ "dims": {
+  "x_md_mm": 7.102744208521235,
+  "y_length_mm": 22.500336006029364,
+  "z_bl_mm": 7.500330384485221
+ },
+ "crown_h": 8.5,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

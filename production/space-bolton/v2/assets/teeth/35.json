@@ -1,0 +1,15 @@
+{
+ "fdi": 35,
+ "name": "Lower second premolar.l",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "left-handed (mirror of the skull frame)",
+ "dims": {
+  "x_md_mm": 7.000106214586568,
+  "y_length_mm": 22.50094302007294,
+  "z_bl_mm": 8.000046917316027
+ },
+ "crown_h": 8.0,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}

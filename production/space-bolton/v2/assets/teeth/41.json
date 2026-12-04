@@ -1,0 +1,15 @@
+{
+ "fdi": 41,
+ "name": "Lower medial incisor.r",
+ "frame": "tooth: mm; origin = occlusal end of the long axis; +Y = long axis toward the apex; +X = distal; +Z = buccal",
+ "handedness": "right-handed",
+ "dims": {
+  "x_md_mm": 5.000244101233466,
+  "y_length_mm": 21.499170079045104,
+  "z_bl_mm": 5.999902542700944
+ },
+ "crown_h": 9.0,
+ "status": "PASS",
+ "license": "CC-BY-SA-4.0",
+ "attribution": "Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D \u00a9 DBCLS (CC BY-SA 2.1 JP)."
+}
