@@ -82,7 +82,9 @@ def tipped_11(frac):
     ap = F11["apical"]; L = T11.length_mm; cej = T11.cej_y_mm
     crot = T11.axis_point(cej + 0.6 * (L - cej))
     load = FS.Load(G["patch"].centroid, -F11["buccal"]); F, M = FS.resultant([load], about=T11.axis_point(cej + 0.4 * (L - cej)))
-    FS.assert_depiction("tipping", F, M)
+    got = FS.assert_depiction("tipping", F, M)      # the guard itself only refuses 'bodily': check the class here (QC)
+    if got != "rotation_plus_translation":
+        raise ValueError(f"S10 depicts tipping but the drawn force system gives {got!r}")
     tooth = next(p["mesh"] for p in G["parts"] if p["label"] == "tooth 11")
     e0, eg = incisal(tooth, ap), incisal(G["ghost_target"], ap)   # toward the treatment-plan target
     target = (eg - e0) @ -F11["buccal"] * frac                     # lingual travel of the incisal edge (mm)
@@ -103,13 +105,14 @@ def s_seating(mode):
 def S01():
     sc, cam, a = s_seating("hook")
     k = [kw("СИДИТ ИДЕАЛЬНО.", row=-0.5, size=64), kw("ПОЧЕМУ|НЕ ПО ПЛАНУ", 0.2, 30, "white", 0.8, "question", 80)]
-    L = [lab(cam, "план лечения · 11", (930, 1210), a["ghost_edge"], "ghost", "right", 34)]
+    L = [lab(cam, "план к этому этапу · 11", (930, 1210), a["ghost_edge"], "ghost", "right", 34),
+         lab(cam, "фрагмент каппы · схема", (110, 300), None, "white", "left", 26)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
 def macro_11(lift=0.0):
     """Macro of 11 from incisal-labial-mesial: the one-stage mismatch (0.25 mm ×3) reads only this close (~70 px)."""
-    ap = F11["apical"]; v = 0.45 * F11["buccal"] - 0.35 * F11["distal"] - 0.8 * ap; v /= np.linalg.norm(v)
+    ap = F11["apical"]; v = 0.3 * F11["buccal"] - 0.2 * F11["distal"] - 1.0 * ap; v /= np.linalg.norm(v)   # near-incisal: the gap reads (QC)
     pts = [T11m.vertices, G["ghost"].vertices]
     if lift:
         pts.append(T11m.vertices - ap * lift)
@@ -134,7 +137,7 @@ def S02():
 def S03():
     sc, cam, a = s_macro("seat", lift=6.0)
     k = [kw("НЕСООТВЕТСТВИЕ = АКТИВАЦИЯ", row=-0.5, size=56, color="target"),
-         kw(f"шаг {S.STAGE_MM} мм · показан ×{S.EXAG:g} · иллюстрация", row=0.4, size=28)]
+         kw(f"один шаг · показан ×{S.EXAG:g} · иллюстрация", row=0.4, size=28)]
     L = [lab(cam, f"несоответствие ×{S.EXAG:g}", (110, 300), a["path_mid"], "target", "left", 32)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
@@ -152,8 +155,7 @@ def S05():
     k = [kw("СИЛА НА ЗУБ · РЕАКЦИЯ ОПОРЫ", row=-0.5, size=50, color="white"),
          kw("реакция распределяется по опорным зубам · схема", row=0.4, size=28)]
     L = [lab(cam, "сила", (110, 300), a["contact"] + F11["buccal"] * 6, "target", "left", 34),
-         lab(cam, "реакция опоры", (930, 300), G["actual"][21].frame()["origin"] + G["actual"][21].frame()["buccal"] * 3,
-             "reaction", "right", 32)]
+         lab(cam, "реакция опоры", (110, 420), S.arrows(G)[1][0].vertices.mean(0), "reaction", "left", 32)]   # leader to the arrow on 13 (QC)
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
@@ -173,7 +175,7 @@ def S06():
     cam = CAM.fit(c0, pts, box=(90, 520, 990, 1240), fill=0.92)
     FS.assert_readable(-F11["buccal"], cam.location, cam.target, name="force (occlusal)")
     k = [kw("СИЛА ≠ ПЛАН", row=-0.5, size=72), kw("гарантии движения по плану нет", row=0.4, size=30)]
-    L = [lab(cam, "план лечения · 11", (930, 1255), incisal(G["ghost_target"], F11["apical"]), "ghost", "right", 34),
+    L = [lab(cam, "план к этому этапу · 11", (930, 1255), incisal(G["ghost_target"], F11["apical"]), "ghost", "right", 34),
          lab(cam, "сила", (110, 1255), force.vertices.mean(0), "target", "left", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
@@ -225,7 +227,7 @@ def _section(zoom=False):
     return parts, info, d, f, zones, o, n, ax
 
 
-ZONE = {"compression": "#E56B52", "tension": "#BFD9F2"}       # display choice (owner decision pending)
+ZONE = {"compression": "#E56B52", "tension": "#7FB8F0"}     # tension more saturated: read apart from PDL (QC)       # display choice (owner decision pending)
 
 
 def S08():
@@ -242,8 +244,11 @@ def S08():
     cam = CAM.fit(c0, pts, box=(260, 300, 820, 1200))     # crown clear of the title (keyframe review)
     hz = lambda z, q: z.vertices[np.argsort(-(z.vertices @ q))[:60]].mean(0)   # noqa: E731
     k = [kw("СЖАТИЕ · НАТЯЖЕНИЕ", row=-0.5, size=60), kw("неконтролируемый наклон · схема", row=0.4, size=28)]
-    L = [lab(cam, "сжатие", (80, 330), hz(zones["compression"], -f["apical"] - f["buccal"]), ZONE["compression"], "left", 34),
-         lab(cam, "натяжение", (930, 330), hz(zones["tension"], -f["apical"] + f["buccal"]), ZONE["tension"], "right", 34)]
+    def mid(z):    # leader on the coloured PDL itself: the zone vertex nearest the centroid of its crestward part (QC)
+        v = z.vertices; h = (v - f["origin"]) @ f["apical"]; c = v[h < np.percentile(h, 45)].mean(0)
+        return v[np.argmin(np.linalg.norm(v - c, axis=1))]
+    L = [lab(cam, "сжатие", (80, 330), mid(zones["compression"]), ZONE["compression"], "left", 34),
+         lab(cam, "натяжение", (930, 330), mid(zones["tension"]), ZONE["tension"], "right", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
@@ -276,9 +281,9 @@ def S10():
     for frac, a in ((0.0, 0.35), (0.33, 0.55)):
         sc.add(tipped_11(frac) if frac else tooth, "enamel", opacity=a)
     sc.add(tipped_11(0.66), "enamel")
-    k = [kw("ПОСТЕПЕННО", row=-0.5, size=72), kw("шаги — схема · перемещение не мгновенное", row=0.4, size=28)]
+    k = [kw("ПОСТЕПЕННО", row=-0.5, size=72), kw("наклон · шаги — схема · не мгновенно", row=0.4, size=28)]
     L = [lab(CAM0, "шаг за шагом", (110, 300), incisal(tipped_11(0.33), F11["apical"]), "white", "left", 34),
-         lab(CAM0, "план лечения", (930, 300), incisal(G["ghost_target"], F11["apical"]) + F11["apical"] * 3, "ghost", "right", 34)]
+         lab(CAM0, "план к этому этапу", (930, 300), incisal(G["ghost_target"], F11["apical"]) - F11["apical"] * 0.3, "ghost", "right", 34)]
     return sc, CAM0, k, L, "graphite", "graphite_master"
 
 
@@ -293,7 +298,7 @@ def S11():
     pts = np.vstack([s_.vertices for s_ in shells])
     v = 0.6 * F11["buccal"] - 0.5 * F11["distal"] - 0.35 * ap; v /= np.linalg.norm(v)
     cam = CAM.fit(CAM.Camera(pts.mean(0) + v * 150, pts.mean(0), 85, S.FR.up, "series"), pts, box=(90, 330, 990, 1340))
-    k = [kw("СЕРИЯ ШАГОВ", row=-0.5, size=72), kw("каждый элайнер — небольшой шаг плана", row=0.4, size=28)]
+    k = [kw("СЕРИЯ ШАГОВ", row=-0.5, size=72), kw("каждый элайнер — небольшой шаг плана · схема", row=0.4, size=28)]
     L = [lab(cam, f"{i + 1}", P(cam, s_.vertices[np.argmax(s_.vertices @ F11["distal"])]) + np.array([30, 0]), None,
              "white", "left", 40) for i, s_ in enumerate(shells)]
     return sc, cam, k, L, "graphite", "graphite_master"
@@ -306,15 +311,18 @@ def S12():
     parts = V.clinical(S.CTX, arches=("upper",))
     sc = SC.Scene("ep01_S12"); V.add_to_scene(sc, parts)
     sc.add(att, "composite_attachment")
-    surf, info = AT.active_surface(att, -d[11].frame()["buccal"])
-    if len(surf.faces):
-        surf.vertices = surf.vertices + surf.vertex_normals * 0.03
-        sc.add(surf, "semantic_flat", color=FS.color("contact"), shadow=False)
+    # QC (clinical review): the labial face is parallel to the crown and adds nothing to a smooth crown; highlight the
+    # extra (gingival + incisal) faces the aligner can push on — no movement or result is implied (Episode 02)
+    for load in (-d[11].frame()["apical"], d[11].frame()["apical"]):
+        surf, info = AT.active_surface(att, load)
+        if len(surf.faces):
+            surf.vertices = surf.vertices + surf.vertex_normals * 0.03
+            sc.add(surf, "semantic_flat", color=FS.color("contact"), shadow=False)
     pts = np.vstack([p["mesh"].vertices for p in parts if p["label"] in ("tooth 12", "tooth 11", "tooth 21")])
     c0 = CAM.preset("attachment_macro", S.FR, toward=d[11].frame()["origin"])
     cam = CAM.fit(c0, pts, box=(110, 360, 970, 1330))
     k = [kw("АТТАЧМЕНТЫ", row=-0.5, size=72, color="target"), kw("дополнительные поверхности · Эпизод 02", row=0.4, size=30)]
-    L = [lab(cam, "аттачмент", (930, 300), att.centroid, "white", "right", 34)]
+    L = [lab(cam, "аттачмент · дополнительные грани", (930, 300), att.centroid, "white", "right", 34)]
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
@@ -324,7 +332,7 @@ SCENES = {f"S{i:02d}": globals()[f"S{i:02d}"] for i in range(1, 13)}
 # ---- render + composite -------------------------------------------------------------------------------------
 # per-scene plate options (compositor): S09 close-up runs off the frame — fade the crown out under the type and the
 # bone out under the top line instead of letting anatomy sit behind text (Phase 1.1 keyframe review)
-PLATE_OPTS = {"S09": {"feather": [380, 760]}}
+PLATE_OPTS = {"S09": {"feather": [380, 760]}, "S02": {"feather": [0, 700]}, "S03": {"feather": [0, 700]}}
 
 
 def composite(name, plate, keywords, labels, background, out_dir, t=2.5):
@@ -437,14 +445,15 @@ def hook_keywords():
 
 def hook_labels(anchors):
     t_q = word_at("плану", "S01")
-    return [lab(CAM0, "план лечения · 11", (930, 1210), anchors["ghost_edge"], "ghost", "right", 34, t_q - 0.1, 2.2),
+    return [lab(CAM0, "план к этому этапу · 11", (930, 1210), anchors["ghost_edge"], "ghost", "right", 34, t_q - 0.1, 2.2),
+            lab(CAM0, "фрагмент каппы · схема", (110, 300), None, "white", "left", 26, -1.0, 4.9),
             lab(CAM0, "исходное · 11", (110, 300), anchors["edge"], "white", "left", 34, 4.3, 0.7)]
 
 
 # ---- light animatic: hook plates + V2-I seating plates (×3) + keyframes with compositor push-in + voice ----------
-SCENE_T = {"S06": (19.4, 22.8), "S07": (22.8, 25.5), "S08": (25.5, 29.6), "S09": (29.6, 33.1), "S10": (33.1, 36.8),
+SCENE_T = {"S02": (5.0, 8.9), "S03": (8.9, 11.6), "S06": (19.4, 22.8), "S07": (22.8, 25.5), "S08": (25.5, 29.6), "S09": (29.6, 33.1), "S10": (33.1, 36.8),
            "S11": (36.8, 41.2), "S12a": (41.2, 45.0), "S12": (45.0, 50.0)}
-SYNC = {"S06": ("сила", "S06"), "S07": ("периодонтальную", "S07"), "S08": ("сжатия", "S08"), "S09": ("превращают", "S09"),
+SYNC = {"S02": ("каждый", "S02"), "S03": ("несоответствие", "S02"), "S06": ("сила", "S06"), "S07": ("периодонтальную", "S07"), "S08": ("сжатия", "S08"), "S09": ("превращают", "S09"),
         "S10": ("постепенно", "S10"), "S11": ("серию", "S11"), "S12": ("аттачменты", "S12b")}
 
 
@@ -457,20 +466,18 @@ def animatic():
         s0 = int(round(t0 * fps_i)); n = min(int(round((t1 - t0) * fps_i)) + 1, n_seat - s0)
         return {"frames": rel(seat) + "/%04d.png", "start": s0, "count": n, "from": a, "to": b}
     plates = [{"frames": rel(hookp) + "/%04d.png", "count": n_hook, "from": 0, "to": HOOK_S},
-              seg(1.6, 2.6, 5.0, 8.9), seg(2.6, 4.6, 8.9, 11.6), seg(4.6, 6.9, 11.6, 15.3), seg(6.9, 8.95, 15.3, 19.4)]
+              seg(4.6, 6.9, 11.6, 15.3), seg(6.9, 8.95, 15.3, 19.4)]      # S02/S03: macro keyframes (below)
     kws, labs = hook_keywords(), []
     _, _, anchors = s_seating("end")
     w = lambda t, sc: word_at(t, sc)        # noqa: E731
-    kws += [kw("НЕСООТВЕТСТВИЕ = АКТИВАЦИЯ", w("несоответствие", "S02") - 0.3, 11.5 - w("несоответствие", "S02"), "target", -0.5, size=54),
-            kw(f"шаг {S.STAGE_MM} мм · показан ×{S.EXAG:g} · иллюстрация", 8.9, 6.3, "white", 0.4, size=28),
+    kws = [k_ for k_ in kws if not k_["text"].startswith("ИСХОДНОЕ")]      # S02 keyword comes with its keyframe
+    kws += [kw(f"один шаг · показан ×{S.EXAG:g} · иллюстрация", 11.6, 3.6, "white", 0.4, size=28),
             kw("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", w("деформируется", "S04") - 0.3, 2.6, "target", -0.5, "underline", 58),
             kw("геометрическая подгонка · не расчёт (не МКЭ)", 15.3, 2.4, "white", 0.4, size=28),
             kw("СИЛА НА ЗУБ", w("сила", "S04") - 0.3, 1.6, "target", -0.5, size=62),
             kw("РЕАКЦИЯ ОПОРЫ", w("реакцию", "S04") - 0.6, 19.3 - w("реакцию", "S04") + 0.6, "reaction", -0.5, size=62),
             kw("распределяется по опорным зубам · схема", w("реакцию", "S04") - 0.3, 19.3 - w("реакцию", "S04"), "white", 0.4, size=28)]
-    labs += [lab(CAM0, "план · 11", (930, 300), anchors["ghost_edge"], "ghost", "right", 34, 5.0, 3.8),
-             lab(CAM0, f"несоответствие ×{S.EXAG:g}", (110, 300), anchors["path_mid"], "target", "left", 32, 9.0, 2.5),
-             lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
+    labs += [lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
     for name, (a, b) in SCENE_T.items():
         src = "S04" if name == "S12a" else name
         plates.append(dict({"src": rel(KF / f"plate_{src}.png"), "from": a, "to": b, "zoom": [1.0, 1.06], "focus": [540, 860]},
