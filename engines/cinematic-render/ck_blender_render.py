@@ -61,9 +61,11 @@ MATERIALS = {
     "gingiva_glass": dict(base="#D98A84", rough=0.5, spec=0.3, alpha=0.22),
     # clear aligner — three look-dev variants (Phase 1 §4); compared with identical geometry/camera/light
     "aligner_A": dict(base="#FFFFFF", rough=0.03, spec=0.5, ior=1.50, transmission=1.0),
-    "aligner_B": dict(base="#F3F7F8", rough=0.10, spec=0.5, ior=1.50, transmission=0.96, coat=0.35, coat_rough=0.06),
-    "aligner_C": dict(base="#F1F5F7", rough=0.16, spec=0.45, ior=1.50, transmission=0.92, coat=0.5, coat_rough=0.05,
-                      edge=0.32),
+    # haze = volume scattering per mm of path (ILLUSTRATIVE, not a measured haze value): face-on two walls of
+    # ~0.6 mm scatter a few %, grazing edges (long path) turn softly milky instead of black (TIR) - as in photographs
+    # of thermoformed aligners. IOR 1.50 ~ PETG/PU range (state a value on screen only with a source).
+    "aligner_B": dict(base="#F6F7F7", rough=0.08, spec=0.5, ior=1.50, transmission=0.97, haze=0.08),
+    "aligner_C": dict(base="#F5F6F6", rough=0.12, spec=0.45, ior=1.50, transmission=0.95, edge=0.22, haze=0.15),
     # appliances
     "composite": dict(base="#F6F1E6", rough=0.26, spec=0.45, ior=1.55, sss=0.12, sss_radius=(1.0, 0.9, 0.8),
                       sss_mm=0.4, coat=0.12, coat_rough=0.15),
@@ -82,13 +84,18 @@ MATERIALS["clear_aligner_polymer"] = MATERIALS["aligner_B"]
 
 # ---- light rigs (positions in the camera basis: right, up, toward-camera; × subject distance) ------------------
 LIGHTING = {
-    "graphite_master": dict(world="#0A1730", world_strength=0.22, lights=[
+    # env: what REFLECTION / REFRACTION rays see (camera rays still see `world`): a soft studio gradient
+    # (bottom, horizon, top colour; strength). Phase 1: a uniformly dark world made the clear aligner refract and
+    # reflect only darkness -> black, chrome-like rims. Real studios have bright softboxes around the subject.
+    "graphite_master": dict(world="#0A1730", world_strength=0.22,
+                            env=("#3A414D", "#5A616C", "#C9CED6", 0.45), lights=[
         ("key", 2200, "#FFF2E4", (-0.75, 0.85, 0.75), 1.1),      # large warm softbox, upper left
         ("fill", 650, "#DDE8FF", (0.95, -0.15, 0.85), 1.4),      # very soft cool fill, right
         ("rim", 2600, "#A9CCFF", (0.35, 0.9, -0.9), 0.45),       # cool back rim: tooth and aligner contours
         ("kick", 900, "#BFD6FF", (-0.8, -0.6, -0.6), 0.5),       # low back kicker for the lower contour
     ]),
-    "pearl_master": dict(world="#ECEAE6", world_strength=0.55, lights=[
+    "pearl_master": dict(world="#ECEAE6", world_strength=0.55,
+                         env=("#8C8A86", "#D9D6D0", "#FFFFFF", 0.6), lights=[
         ("key", 1700, "#FFF7EE", (-0.7, 0.8, 0.8), 1.2),
         ("fill", 500, "#FFFFFF", (0.95, 0.0, 0.8), 1.5),
         ("rim", 900, "#E2ECFF", (0.4, 0.9, -0.9), 0.5),
@@ -146,6 +153,12 @@ def make_material(name, override_hex=None, opacity=1.0, overrides=None):
         nt.links.new(p.outputs["BSDF"], mix.inputs[1])
         nt.links.new(dif.outputs["BSDF"], mix.inputs[2])
         nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+    if spec.get("haze"):
+        vs = nt.nodes.new("ShaderNodeVolumeScatter")
+        vs.inputs["Color"].default_value = (0.97, 0.97, 0.96, 1)   # neutral: a cool tint read as steel
+        vs.inputs["Density"].default_value = spec["haze"] / S          # per mm -> per Blender unit
+        vs.inputs["Anisotropy"].default_value = 0.6                     # forward scattering (clear face-on)
+        nt.links.new(vs.outputs["Volume"], nt.nodes["Material Output"].inputs["Volume"])
     alpha = spec.get("alpha", 1.0) * opacity
     if alpha < 1.0:
         p.inputs["Alpha"].default_value = alpha
@@ -240,6 +253,7 @@ def setup_render(sc, spec):
     # Phase 0 animation used 6 and terminated paths turned the shell grey ("resin" look).
     sc.cycles.transmission_bounces = int(spec.get("transmission_bounces", q["trans"]))
     sc.cycles.transparent_max_bounces = 24
+    sc.cycles.volume_bounces = 2                 # aligner haze (single + one extra scatter is enough)
     sc.cycles.sample_clamp_indirect = 8.0
     sc.cycles.blur_glossy = 0.5
     w, h = spec.get("resolution", [1080, 1920])
@@ -263,6 +277,26 @@ def build(spec: dict) -> Path:
     bg = world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = hex_rgba(L["world"])
     bg.inputs["Strength"].default_value = L["world_strength"]
+    if L.get("env"):
+        nt = world.node_tree; N = nt.nodes
+        lo_c, mid_c, hi_c, k = L["env"]
+        tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ")
+        rng = N.new("ShaderNodeMapRange"); ramp = N.new("ShaderNodeValToRGB")
+        env = N.new("ShaderNodeBackground"); lp = N.new("ShaderNodeLightPath"); mix = N.new("ShaderNodeMixShader")
+        nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+        nt.links.new(sep.outputs["Z"], rng.inputs["Value"])
+        rng.inputs["From Min"].default_value = -1.0; rng.inputs["From Max"].default_value = 1.0
+        nt.links.new(rng.outputs["Result"], ramp.inputs["Fac"])
+        el = ramp.color_ramp.elements
+        el[0].position, el[0].color = 0.25, hex_rgba(lo_c)
+        el[1].position, el[1].color = 0.95, hex_rgba(hi_c)
+        e2 = el.new(0.55); e2.color = hex_rgba(mid_c)
+        nt.links.new(ramp.outputs["Color"], env.inputs["Color"]); env.inputs["Strength"].default_value = k
+        out = N["World Output"]
+        nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
+        nt.links.new(env.outputs["Background"], mix.inputs[1])
+        nt.links.new(bg.outputs["Background"], mix.inputs[2])
+        nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
     objs, per_spec = [], []
     for o in spec["objects"]:

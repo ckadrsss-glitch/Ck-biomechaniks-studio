@@ -38,7 +38,8 @@ class AlignerParams:
     trim: str = "scalloped"          # "scalloped" | "straight"
     trim_offset_mm: float = 0.5      # + = further apical (covers more gingiva) than the CEJ / plane
     straight_level: str = "median"   # straight trim height: "median" | "max" (most apical CEJ) | float
-    smooth_sigma_vox: float = 0.8
+    smooth_sigma_vox: float = 0.8    # used only when exact=False (legacy Phase 0 behaviour)
+    exact: bool = True               # exact distance in the shell band (Phase 1: removes terrace rings)
 
 
 def _voxel_solid(meshes, pitch, pad):
@@ -61,13 +62,41 @@ def _sdf(inside, pitch):
     return np.where(inside, -(d_in - pitch / 2), d_out - pitch / 2).astype(np.float32)
 
 
-def make_field(solids, pitch, pad, smooth_sigma_vox=0.0):
+def _exact_band(sdf, lo, pitch, solids, band, spacing=0.04):
+    """Replace the voxel EDT inside |sdf| < band by the distance to a dense surface sample (spacing ~0.04 mm),
+    signed by the nearest sample's normal near the surface and by the voxel mask elsewhere.
+    Why (Phase 1): the EDT of a binary mask is quantised; its level sets are terraced at the voxel pitch, and a
+    refractive shell made from them shows concentric 'fingerprint' rings. A blur only hides the terraces by
+    rounding the morphology; the exact distance removes them."""
+    pts, nrm = [], []
+    for m in solids:
+        n = max(2000, int(m.area / spacing ** 2))
+        p, fi = trimesh.sample.sample_surface_even(m, n, radius=spacing * 0.7, seed=0)
+        pts.append(p); nrm.append(m.face_normals[fi])
+        pts.append(m.vertices); nrm.append(m.vertex_normals)
+    P, N = np.vstack(pts), np.vstack(nrm)
+    tree = cKDTree(P)
+    sel = np.abs(sdf) < band
+    ijk = np.argwhere(sel)
+    X = lo + ijk * pitch
+    dist, j = tree.query(X, workers=-1)
+    sgn_n = np.sign(np.einsum("ij,ij->i", X - P[j], N[j])); sgn_n[sgn_n == 0] = 1
+    old = sdf[sel]
+    sgn = np.where(np.abs(old) > 1.5 * pitch, np.sign(old), sgn_n)
+    out = sdf.copy(); out[sel] = (sgn * dist).astype(np.float32)
+    return out, int(len(P))
+
+
+def make_field(solids, pitch, pad, smooth_sigma_vox=0.0, exact_band_mm=None):
     """Voxel SDF of the union of `solids`, self-calibrated: the median field value at the solids' own
     surface vertices (voxelisation bias, ~1 voxel) is measured and removed, so the zero level sits on the
-    real surface. Returns (Field, residual_bias_mm)."""
+    real surface. With `exact_band_mm`, distances inside that band are exact (see _exact_band) and no blur is
+    applied. Returns (Field, residual_bias_mm)."""
     inside, lo = _voxel_solid(solids, pitch, pad)
     sdf = _sdf(inside, pitch)
-    if smooth_sigma_vox:
+    if exact_band_mm:
+        sdf, _ = _exact_band(sdf, lo, pitch, solids, exact_band_mm)
+    elif smooth_sigma_vox:
         sdf = ndimage.gaussian_filter(sdf, smooth_sigma_vox)
     F = Field(sdf, lo, pitch)
     surf = np.vstack([m.vertices for m in solids])
@@ -113,7 +142,8 @@ def build_aligner(teeth: dict, attachments=(), params: AlignerParams = AlignerPa
     crowns = [t.crown(extra_mm=2.0) for t in teeth.values()]
     solids = crowns + list(attachments)
     pad = p.thickness_mm + p.clearance_mm + 4 * p.pitch_mm
-    F, residual = make_field(solids, p.pitch_mm, pad, p.smooth_sigma_vox)
+    F, residual = make_field(solids, p.pitch_mm, pad, p.smooth_sigma_vox,
+                             exact_band_mm=(p.clearance_mm + p.thickness_mm + 3 * p.pitch_mm) if p.exact else None)
     sdf, lo = F.v, F.o
     c, t = p.clearance_mm, p.thickness_mm
     shell = np.abs(sdf - (c + t / 2)) - t / 2

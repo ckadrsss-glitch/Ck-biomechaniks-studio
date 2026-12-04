@@ -243,6 +243,49 @@ def load_ds_context() -> dict[str, trimesh.Trimesh]:
     return out
 
 
+def load_ds_dentition(teeth=None, ctx: dict | None = None, clean_mm: float = 0.002) -> dict[int, Tooth]:
+    """dental-scope teeth as `Tooth` objects (Phase 1): the same atlas teeth as the V2 anatomy views, so aligners,
+    attachments and movements sit on the dentition the clinical view shows.
+    Frame: apical = long axis (SVD) toward the apex; buccal = horizontal direction from the arch centre;
+    distal = away from the midline. CEJ = 95th percentile of the modeled enamel layer's extent along the axis
+    (dental-scope enamel is MODELED, so the CEJ is an approximation, but anatomically placed, unlike the legacy
+    crown-height estimate). Coincident vertices are merged (the dark-speck defect, see LESSONS_LEARNED)."""
+    ctx = ctx or load_ds_context()
+    teeth = list(teeth or [int(k.split("-")[1]) for k in ctx if k.startswith("tooth-")])
+    out = {}
+    for fdi in teeth:
+        m = ctx[f"tooth-{fdi}"].copy()
+        if clean_mm:
+            m.merge_vertices(digits_vertex=int(-np.log10(clean_mm)))
+        upper = fdi // 10 in (1, 2)
+        arch = [ctx[k].centroid for k in ctx if k.startswith("tooth-") and (int(k[6]) in (1, 2)) == upper]
+        centre = np.mean(arch, 0)
+        up = np.array([0, 1.0, 0]) if upper else np.array([0, -1.0, 0])
+        ax = np.linalg.svd(m.vertices - m.vertices.mean(0))[2][0]
+        apical = ax * np.sign(ax @ up)
+        c = m.centroid
+        radial = c - centre; radial[1] = 0
+        buccal = radial - apical * (radial @ apical); buccal /= np.linalg.norm(buccal)
+        distal = np.cross(apical, buccal)
+        q = (1, 2) if upper else (4, 3)
+        mid = (ctx[f"tooth-{q[0]}1"].centroid + ctx[f"tooth-{q[1]}1"].centroid) / 2
+        if distal @ (c - mid) < 0:                            # distal = away from the central-incisor midpoint
+            distal = -distal
+        h = (m.vertices - c) @ apical
+        origin = c + apical * h.min()                         # occlusal end of the long axis
+        R = np.eye(4); R[:3, 0], R[:3, 1], R[:3, 2], R[:3, 3] = distal, apical, buccal, origin
+        local = m.copy(); local.apply_transform(np.linalg.inv(R))
+        cej = None
+        try:
+            en = load_layered_tooth(fdi)["enamel"].vertices
+            cej = float(np.percentile((en - origin) @ apical, 95))
+        except Exception:  # noqa: BLE001
+            pass
+        out[fdi] = Tooth(fdi=fdi, mesh_local=local, rest=R, cej_y_mm=cej, provenance="source",
+                         source=f"dental-scope tooth-{fdi} (BodyParts3D, CC BY-SA 2.1 JP); CEJ from modeled enamel")
+    return out
+
+
 # ----------------------------------------------------------------------------------------------------
 def selftest() -> int:
     ok = True
