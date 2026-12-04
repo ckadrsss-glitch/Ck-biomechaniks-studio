@@ -333,8 +333,157 @@ def keyframes(which):
         print(name, rep[name]["render_s"], flush=True)
 
 
+# ---- timing from the voice take ---------------------------------------------------------------------------------
+VOICE = OUT / "voice"
+DUR, OUTRO = 52.5, 50.0
+
+
+def word_at(text, scene=None, nth=0):
+    ws = json.loads((VOICE / "words.json").read_text())["words"]
+    hits = [w for w in ws if w["text"].strip(".,?:—").lower() == text.lower() and (scene is None or w["scene"].startswith(scene))]
+    return hits[nth]["start"]
+
+
+def run_compositor(name, spec, out_dir, stills="", audio=None, frames=True):
+    sp = SPECS / f"{name}.json"; sp.write_text(json.dumps(spec, ensure_ascii=False, indent=1))
+    cmd = ["node", str(ROOT / "engines/video-production/render_shot.cjs"), str(sp.relative_to(ROOT)), "--out",
+           str(out_dir.relative_to(ROOT))]
+    if frames:
+        cmd.insert(3, "--frames")
+    if stills:
+        cmd += ["--stills", stills]
+    t0 = time.time(); r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(r.stderr[-2000:])
+    import ck_export as EX
+    mp4 = out_dir.parent / f"{name}.mp4"
+    rep = EX.encode(out_dir / "frames", mp4, preset="reels", audio=str(audio) if audio else None)
+    return mp4, rep, round(time.time() - t0, 1)
+
+
+# ---- first 5 seconds: animated (preview plates) ------------------------------------------------------------------
+HOOK_FPS, HOOK_S = 15, 5.0
+
+
+def hook():
+    d = OUT / "hook"; d.mkdir(parents=True, exist_ok=True)
+    sc, idx, piv, anchors = S.scene(G, CAM0, animated=False, mode="hook")
+    f = lambda t: int(round(t * HOOK_FPS))   # noqa: E731
+    occl_b = (SC.TO_BLENDER[:3, :3] @ -F11["apical"]).tolist(); lift = [c * 35.0 for c in occl_b]
+    t_q = word_at("плану", "S01")            # «...по плану?» -> the plan appears beside the tooth
+    keys = [
+        {"object": idx["ghost"], "alpha": [[0, 0.0], [f(t_q - 0.7), 0.0], [f(t_q - 0.1), 0.5]]},
+        {"object": idx["aligner"], "location": [[0, [0, 0, 0]], [f(3.9), [0, 0, 0]], [f(4.9), lift]]},
+        {"object": idx["tooth11"], "alpha": [[0, 1.0], [f(4.2), 1.0], [f(4.8), 0.3]]},
+    ]
+    c = CAM0; tb = SC.to_b
+    far = c.target + (c.location - c.target) * 1.14
+    cam_keys = [[0, tb(far), tb(c.target), None], [f(3.9), tb(c.location), tb(c.target), None]]
+    anim = {"frame_count": int(HOOK_S * HOOK_FPS), "fps": HOOK_FPS, "keys": keys, "camera": cam_keys}
+    t0 = time.time()
+    r = sc.render(str((d / "plates").relative_to(ROOT)), quality="preview", resolution=(1080, 1920), samples=16,
+                  animation=anim, **c.render_kwargs())
+    if not r["ok"]:
+        raise SystemExit(r["log"][-2000:])
+    render_s = round(time.time() - t0, 1)
+    spec = {"duration": HOOK_S, "fps": 30, "background": "graphite", "top": True,
+            "plates": [{"frames": "/" + str((d / "plates").relative_to(ROOT)) + "/%04d.png",
+                        "count": len(list((d / "plates").glob("*.png"))), "from": 0, "to": HOOK_S}],
+            "keywords": hook_keywords(), "labels": hook_labels(anchors)}
+    wav = d / "voice_5s.wav"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(VOICE / "voice_placed.wav"), "-t", str(HOOK_S), str(wav)], check=True)
+    mp4, rep, comp_s = run_compositor("ep01_hook_5s", spec, d / "comp", "0.03,1.0,2.2,3.2,4.6", audio=wav)
+    (d / "report.json").write_text(json.dumps({"plates_render_s": render_s, "compose_encode_s": comp_s, "export": rep,
+                                               "fps_plates": HOOK_FPS, "quality": "preview 16 spp"}, indent=1, default=str))
+    print("hook", render_s, comp_s, rep.get("checks"), rep.get("size_mb"))
+
+
+def hook_keywords():
+    t1, t2 = word_at("элайнер", "S01"), word_at("почему", "S01")
+    return [kw("СИДИТ ИДЕАЛЬНО.", -0.75, t2 + 1.9, "white", -0.5, size=64),          # readable from frame 1, no sound
+            kw("ПОЧЕМУ|НЕ ПО ПЛАНУ", t2 - 0.45, 3.9 - t2 + 0.45, "white", 0.8, "question", 80),
+            kw("ИСХОДНОЕ → ПЛАН", word_at("каждый", "S02") - 0.4, 3.0, "white", -0.5, size=62)]
+
+
+def hook_labels(anchors):
+    t_q = word_at("плану", "S01")
+    return [lab(CAM0, "план · 11", (930, 300), anchors["ghost_edge"], "ghost", "right", 34, t_q - 0.1, 2.2),
+            lab(CAM0, "исходное · 11", (110, 300), anchors["edge"], "white", "left", 34, 4.3, 0.7)]
+
+
+# ---- light animatic: hook plates + V2-I seating plates (×3) + keyframes with compositor push-in + voice ----------
+SCENE_T = {"S06": (19.4, 22.8), "S07": (22.8, 25.5), "S08": (25.5, 29.6), "S09": (29.6, 33.1), "S10": (33.1, 36.8),
+           "S11": (36.8, 41.2), "S12a": (41.2, 45.0), "S12": (45.0, 50.0)}
+SYNC = {"S06": ("сила", "S06"), "S07": ("периодонтальную", "S07"), "S08": ("сжатия", "S08"), "S09": ("превращают", "S09"),
+        "S10": ("постепенно", "S10"), "S11": ("серию", "S11"), "S12": ("аттачменты", "S12b")}
+
+
+def pearl_background():
+    p = OUT / "animatic" / "pearl_bg.png"
+    if not p.exists():
+        d = OUT / "animatic" / "_bg"; d.mkdir(parents=True, exist_ok=True)
+        spec = {"duration": 1, "fps": 30, "background": "pearl", "top": False, "plates": [], "keywords": [], "labels": []}
+        sp = SPECS / "pearl_bg.json"; sp.write_text(json.dumps(spec))
+        subprocess.run(["node", str(ROOT / "engines/video-production/render_shot.cjs"), str(sp.relative_to(ROOT)),
+                        "--stills", "0.5", "--out", str(d.relative_to(ROOT))], check=True, capture_output=True)
+        (d / "still_0.50s.png").replace(p)
+    return p
+
+
+def animatic():
+    d = OUT / "animatic"; d.mkdir(parents=True, exist_ok=True)
+    rel = lambda p: "/" + str(Path(p).relative_to(ROOT))   # noqa: E731
+    seat = ROOT / "outputs/benchmarks_v2/V2-I/plates_preview"; n_seat = len(list(seat.glob("*.png"))); fps_i = 15
+    hookp = OUT / "hook" / "plates"; n_hook = len(list(hookp.glob("*.png")))
+    def seg(t0, t1, a, b):                  # V2-I seconds t0..t1 over animatic a..b
+        s0 = int(round(t0 * fps_i)); n = min(int(round((t1 - t0) * fps_i)) + 1, n_seat - s0)
+        return {"frames": rel(seat) + "/%04d.png", "start": s0, "count": n, "from": a, "to": b}
+    plates = [{"frames": rel(hookp) + "/%04d.png", "count": n_hook, "from": 0, "to": HOOK_S},
+              seg(1.6, 2.6, 5.0, 8.9), seg(2.6, 4.6, 8.9, 11.6), seg(4.6, 6.9, 11.6, 15.3), seg(6.9, 8.95, 15.3, 19.4)]
+    kws, labs = hook_keywords(), []
+    _, _, anchors = s_seating("end")
+    w = lambda t, sc: word_at(t, sc)        # noqa: E731
+    kws += [kw("НЕСООТВЕТСТВИЕ = АКТИВАЦИЯ", w("несоответствие", "S02") - 0.3, 11.5 - w("несоответствие", "S02"), "target", -0.5, size=54),
+            kw(f"шаг {S.STAGE_MM} мм · показан ×{S.EXAG:g} · иллюстрация", 8.9, 6.3, "white", 0.4, size=28),
+            kw("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", w("деформируется", "S04") - 0.3, 2.6, "target", -0.5, "underline", 58),
+            kw("геометрическая подгонка · не расчёт (не МКЭ)", 15.3, 2.4, "white", 0.4, size=28),
+            kw("СИЛА НА ЗУБ", w("сила", "S04") - 0.3, 1.6, "target", -0.5, size=62),
+            kw("РЕАКЦИЯ ОПОРЫ", w("реакцию", "S04") - 0.6, 19.3 - w("реакцию", "S04") + 0.6, "reaction", -0.5, size=62),
+            kw("распределяется по опорным зубам · схема", w("реакцию", "S04") - 0.3, 19.3 - w("реакцию", "S04"), "white", 0.4, size=28)]
+    labs += [lab(CAM0, "план · 11", (930, 300), anchors["ghost_edge"], "ghost", "right", 34, 5.0, 3.8),
+             lab(CAM0, f"несоответствие ×{S.EXAG:g}", (110, 300), anchors["path_mid"], "target", "left", 32, 9.0, 2.5),
+             lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
+    for name, (a, b) in SCENE_T.items():
+        src = "S04" if name == "S12a" else name
+        if name == "S09":
+            plates.append({"src": rel(pearl_background()), "from": a, "to": b})
+        plates.append({"src": rel(KF / f"plate_{src}.png"), "from": a, "to": b, "zoom": [1.0, 1.06], "focus": [540, 860]})
+        if name == "S12a":
+            kws.append(kw("СИСТЕМА СИЛ", w("систему", "S12a") - 0.4, b - w("систему", "S12a") + 0.2, "white", -0.5, size=66))
+            kws.append(kw("гладкая коронка — не всегда достаточно", a + 0.4, b - a - 0.5, "white", 0.4, size=28))
+            continue
+        _, cam, k, L, bg, light = SCENES[name]()
+        t_sync = w(*SYNC[name])
+        for i, kk in enumerate(k):
+            at = (t_sync - 0.35) if i == 0 else max(a + 0.2, t_sync)
+            kws.append(dict(kk, at=round(at, 3), hold=round(b - at - 0.15, 3)))
+        for LL in L:
+            labs.append(dict(LL, at=round(a + 0.5, 3), hold=round(b - a - 0.7, 3)))
+    spec = {"duration": DUR, "fps": 30, "background": "graphite", "top": True, "plates": plates, "keywords": kws,
+            "labels": labs, "outro": {"start": OUTRO}}
+    mp4, rep, comp_s = run_compositor("ep01_animatic", spec, d / "comp",
+                                      "1.0,6.0,10.0,13.5,17.5,21.0,24.0,27.5,31.5,35.0,39.0,43.0,48.5,51.5",
+                                      audio=VOICE / "voice_placed.wav")
+    (d / "report.json").write_text(json.dumps({"compose_encode_s": comp_s, "export": rep}, indent=1, default=str))
+    print("animatic", comp_s, rep.get("checks"), rep.get("size_mb"))
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "keyframes"
     names = [a for a in sys.argv[2:] if a in SCENES] or list(SCENES)
     if cmd == "keyframes":
         keyframes(names)
+    elif cmd == "hook":
+        hook()
+    elif cmd == "animatic":
+        animatic()

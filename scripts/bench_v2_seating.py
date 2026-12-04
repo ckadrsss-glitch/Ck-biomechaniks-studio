@@ -51,7 +51,8 @@ TEETH = [13, 12, 11, 21, 22, 23]
 STAGE_MM = 0.25                     # stage mismatch (illustrative)
 EXAG = float(sys.argv[sys.argv.index("--exag") + 1]) if "--exag" in sys.argv else 3.0   # single display factor (P1.1)
 CONTACT_R_MM = 2.2                  # conditional contact zone radius (display choice)
-ANCHOR = [13, 12, 21, 22, 23]       # anchorage teeth that receive the schematic reaction
+ANCHOR = [13, 12, 21]               # reaction arrows: anchorage teeth whose labial direction reads from the 3/4 camera
+ANCHOR_UNIT = [13, 12, 21, 22, 23]  # anchorage unit tinted as a whole (22/23 arrows would run along the view axis)
 SECONDS = 9.0
 MAT = sys.argv[sys.argv.index("--mat") + 1] if "--mat" in sys.argv else "aligner_C"
 FPS = PROFILE["fps"]
@@ -145,6 +146,15 @@ def arrows(G, cam=None):
     return force, reac, c
 
 
+def anchorage_tint(G):
+    """Translucent overlay of the anchorage unit crowns (schematic: the whole unit takes the reaction)."""
+    ms = []
+    for p in G["parts"]:
+        if p["label"] in {f"tooth {t}" for t in ANCHOR_UNIT}:
+            m = p["mesh"].copy(); m.vertices = m.vertices + m.vertex_normals * 0.08; ms.append(m)
+    return trimesh.util.concatenate(ms)
+
+
 def scene(G, cam, animated=True, mode="end"):
     sc = SC.Scene(f"v2_I_{Q}" if animated else f"v2_I_layout_{mode}")
     xray = (not animated) and mode == "plan"
@@ -171,6 +181,7 @@ def scene(G, cam, animated=True, mode="end"):
         add("force", centred("force", force), "semantic", color=FS.color("target"))
         for i, r in enumerate(reac):
             add(f"reac{i}", centred(f"reac{i}", r), "semantic", color=FS.color("reaction"))
+        add("tint", anchorage_tint(G), "semantic_flat", color=FS.color("anchorage_tint"), opacity=0.0, shadow=False, mat={"emit": 0.15})
     elif mode == "plan":   # plan / mismatch state: x-ray 11, ghost, path (readability check of stages 2-3)
         add("ghost", G["ghost"], "ghost", color=FS.color("ghost"), shadow=False, mat={"alpha": 0.6, "emit": 0.7})
         add("path", FS.dashed_path(path, "target", r=0.28, dash=0.4, gap=0.28), "semantic", color=FS.color("target"))
@@ -192,6 +203,7 @@ def scene(G, cam, animated=True, mode="end"):
         add("force", force, "semantic", color=FS.color("target"))
         for i, r in enumerate(reac):
             add(f"reac{i}", r, "semantic", color=FS.color("reaction"))
+        add("tint", anchorage_tint(G), "semantic_flat", color=FS.color("anchorage_tint"), opacity=0.10, shadow=False, mat={"emit": 0.15})
     return sc, idx, pivots, dict(edge=e_act, ghost_edge=e_gh, contact=c, path_mid=path[len(path) // 2])
 
 
@@ -211,7 +223,8 @@ def animation(G, sc, idx, pivots):
          "shape": {"path": shape, "keys": [[0, 0.0], [fr(4.5), 0.0], [fr(5.4), 1.0]]}},
         pop("patch", 6.4, 6.8),
         pop("force", 7.2, 7.7),
-    ] + [pop(f"reac{i}", 8.0 + 0.08 * i, 8.4 + 0.08 * i) for i in range(len(ANCHOR))]
+    ] + [pop(f"reac{i}", 8.0 + 0.08 * i, 8.4 + 0.08 * i) for i in range(len(ANCHOR))] + [
+        {"object": idx["tint"], "alpha": [[0, 0.0], [fr(8.0), 0.0], [fr(8.5), 0.10]]}]
     return {"frame_count": N, "fps": FPS, "keys": keys}
 
 
