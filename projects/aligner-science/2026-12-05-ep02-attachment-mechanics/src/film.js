@@ -559,9 +559,9 @@ export class Film {
     const A0 = Math.min(...r.map((q) => q[0])), A1 = Math.max(...r.map((q) => q[0])), B0 = Math.min(...r.map((q) => q[1])), B1 = Math.max(...r.map((q) => q[1]));
     const P = r.map(([u, v]) => ({ x: cx + (u - (A0 + A1) / 2) * sc, y: cy - (v - (B0 + B1) / 2) * sc }));
     const x = this.ctx, ink = this.ink, xs = cx - (A1 - A0) / 2 * sc;
-    x.save(); x.globalAlpha *= a; x.strokeStyle = ink.sub; x.lineWidth = 3; x.beginPath(); x.moveTo(xs, cy - 52); x.lineTo(xs, cy + 52); x.stroke(); x.restore();
+    x.save(); x.globalAlpha *= a; x.strokeStyle = ink.sub; x.lineWidth = 3; x.beginPath(); const hh = Math.max(52, (B1 - B0) / 2 * sc + 8); x.moveTo(xs, cy - hh); x.lineTo(xs, cy + hh); x.stroke(); x.restore();
     this.poly(P, ink.att, ink.attLine, 3, a);
-    this.label('профиль', cx, cy + 86, 19, ink.sub, a, 600, 1);
+    this.label('профиль', cx, cy + Math.max(86, (B1 - B0) / 2 * sc + 40), 19, ink.sub, a, 600, 1);
   }
   overlayLab(t) {
     const ink = this.ink, S = this.labSet;
