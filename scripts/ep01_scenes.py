@@ -120,14 +120,16 @@ def macro_11(lift=0.0):
     return CAM.fit(CAM.Camera(tgt + v * 150, tgt, 85, S.FR.up, "macro_11"), pts, box=(150, 380, 930, 1240), fill=0.9)
 
 
-def s_macro(mode, lift=0.0):
+def s_macro(mode, lift=0.0, drop_path=False):
     cam = macro_11(lift)
     sc, idx, piv, anchors = S.scene(G, cam, animated=False, mode=mode)
+    if drop_path and "path" in idx:     # in macro the 0.5 mm dashes read as an attachment (clinical QC) -> not shown
+        sc.objects.pop(idx["path"])
     return sc, cam, anchors
 
 
 def S02():
-    sc, cam, a = s_macro("plan")
+    sc, cam, a = s_macro("plan", drop_path=True)
     k = [kw("ИСХОДНОЕ → ПЛАН", row=-0.5, size=62), kw("каждый элайнер — следующий шаг плана", row=0.4, size=30)]
     L = [lab(cam, "исходное · 11", (110, 300), a["edge"] + F11["apical"] * 4.5 + F11["buccal"] * 0.8, "white", "left", 34),
          lab(cam, "план · 11", (930, 300), a["ghost_edge"], "ghost", "right", 34)]
@@ -401,6 +403,7 @@ def run_compositor(name, spec, out_dir, stills="", audio=None, frames=True):
 
 # ---- first 5 seconds: animated (preview plates) ------------------------------------------------------------------
 HOOK_FPS, HOOK_S = 15, 5.0
+HOOK_FEATHER = [0, 800]     # the removed aligner leaves occlusally (down): fade it before it reaches the type
 
 
 def hook():
@@ -419,14 +422,17 @@ def hook():
     cam_keys = [[0, tb(far), tb(c.target), None], [f(3.9), tb(c.location), tb(c.target), None]]
     anim = {"frame_count": int(HOOK_S * HOOK_FPS), "fps": HOOK_FPS, "keys": keys, "camera": cam_keys}
     t0 = time.time()
-    r = sc.render(str((d / "plates").relative_to(ROOT)), quality="preview", resolution=(1080, 1920), samples=16,
-                  animation=anim, **c.render_kwargs())
-    if not r["ok"]:
-        raise SystemExit(r["log"][-2000:])
-    render_s = round(time.time() - t0, 1)
+    if "--compose-only" in sys.argv and any((d / "plates").glob("*.png")):
+        render_s = json.loads((d / "report.json").read_text())["plates_render_s"]
+    else:
+        r = sc.render(str((d / "plates").relative_to(ROOT)), quality="preview", resolution=(1080, 1920), samples=16,
+                      animation=anim, **c.render_kwargs())
+        if not r["ok"]:
+            raise SystemExit(r["log"][-2000:])
+        render_s = round(time.time() - t0, 1)
     spec = {"duration": HOOK_S, "fps": 30, "background": "graphite", "top": True,
             "plates": [{"frames": "/" + str((d / "plates").relative_to(ROOT)) + "/%04d.png",
-                        "count": len(list((d / "plates").glob("*.png"))), "from": 0, "to": HOOK_S}],
+                        "count": len(list((d / "plates").glob("*.png"))), "from": 0, "to": HOOK_S, "feather": HOOK_FEATHER}],
             "keywords": hook_keywords(), "labels": hook_labels(anchors)}
     wav = d / "voice_5s.wav"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(VOICE / "voice_placed.wav"), "-t", str(HOOK_S), str(wav)], check=True)
@@ -465,7 +471,7 @@ def animatic():
     def seg(t0, t1, a, b):                  # V2-I seconds t0..t1 over animatic a..b
         s0 = int(round(t0 * fps_i)); n = min(int(round((t1 - t0) * fps_i)) + 1, n_seat - s0)
         return {"frames": rel(seat) + "/%04d.png", "start": s0, "count": n, "from": a, "to": b}
-    plates = [{"frames": rel(hookp) + "/%04d.png", "count": n_hook, "from": 0, "to": HOOK_S},
+    plates = [{"frames": rel(hookp) + "/%04d.png", "count": n_hook, "from": 0, "to": HOOK_S, "feather": HOOK_FEATHER},
               seg(4.6, 6.9, 11.6, 15.3), seg(6.9, 8.95, 15.3, 19.4)]      # S02/S03: macro keyframes (below)
     kws, labs = hook_keywords(), []
     _, _, anchors = s_seating("end")
