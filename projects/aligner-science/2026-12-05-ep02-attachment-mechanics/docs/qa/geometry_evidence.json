@@ -1,0 +1,532 @@
+{
+ "source": "scripts/ep02_geometry.py + scripts/ep02_lab_xf.py",
+ "geometry_checks": [
+  {
+   "name": "ret_h: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.452,
+   "protruding_volume_mm3": 6.348,
+   "watertight": true
+  },
+  {
+   "name": "ext12: attachment bonded on 12",
+   "pass": true,
+   "embedded_volume_mm3": 1.12,
+   "protruding_volume_mm3": 6.68,
+   "watertight": true
+  },
+  {
+   "name": "ext12: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     -0.4593,
+     5.1717,
+     3.6652
+    ],
+    "force_dir": [
+     -0.0,
+     -0.9145,
+     -0.4046
+    ],
+    "depth_mm": 0.374,
+    "faces": 1
+   }
+  },
+  {
+   "name": "rot13: attachment bonded on 13",
+   "pass": true,
+   "embedded_volume_mm3": 1.439,
+   "protruding_volume_mm3": 6.361,
+   "watertight": true
+  },
+  {
+   "name": "rot13: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     -0.9061,
+     4.6179,
+     3.9406
+    ],
+    "force_dir": [
+     0.9834,
+     0.0665,
+     -0.1689
+    ],
+    "depth_mm": 0.303,
+    "faces": 2
+   }
+  },
+  {
+   "name": "bev_g: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.512,
+   "protruding_volume_mm3": 4.038,
+   "watertight": true
+  },
+  {
+   "name": "bev_g: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     0.3718,
+     5.6327,
+     3.8641
+    ],
+    "force_dir": [
+     -0.0768,
+     -0.0217,
+     -0.9968
+    ],
+    "depth_mm": 0.041,
+    "faces": 1
+   }
+  },
+  {
+   "name": "bev_o: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.512,
+   "protruding_volume_mm3": 4.038,
+   "watertight": true
+  },
+  {
+   "name": "bev_o: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     -0.2474,
+     6.5881,
+     4.1724
+    ],
+    "force_dir": [
+     0.0,
+     -0.975,
+     -0.2221
+    ],
+    "depth_mm": 0.388,
+    "faces": 2
+   }
+  },
+  {
+   "name": "same_ext: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.452,
+   "protruding_volume_mm3": 6.348,
+   "watertight": true
+  },
+  {
+   "name": "same_ext: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     -0.321,
+     6.0707,
+     4.0662
+    ],
+    "force_dir": [
+     -0.0437,
+     -0.9749,
+     -0.2185
+    ],
+    "depth_mm": 0.401,
+    "faces": 3
+   }
+  },
+  {
+   "name": "same_int: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.452,
+   "protruding_volume_mm3": 6.348,
+   "watertight": true
+  },
+  {
+   "name": "same_int: shell contacts the attachment",
+   "pass": true,
+   "contact": {
+    "point": [
+     0.0658,
+     4.469,
+     3.6868
+    ],
+    "force_dir": [
+     0.0002,
+     0.9841,
+     -0.1776
+    ],
+    "depth_mm": 0.597,
+    "faces": 5
+   }
+  },
+  {
+   "name": "sel_v: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.512,
+   "protruding_volume_mm3": 6.288,
+   "watertight": true
+  },
+  {
+   "name": "sel_b: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.512,
+   "protruding_volume_mm3": 4.038,
+   "watertight": true
+  },
+  {
+   "name": "S04 extrusion: force on 12 points occlusally (−Y)",
+   "pass": true,
+   "f": {
+    "point": [
+     -0.4593,
+     5.1717,
+     3.6652
+    ],
+    "force_dir": [
+     -0.0,
+     -0.9145,
+     -0.4046
+    ],
+    "depth_mm": 0.374,
+    "faces": 1
+   }
+  },
+  {
+   "name": "S07: same attachment, opposite activations give opposite vertical forces",
+   "pass": true,
+   "A": {
+    "point": [
+     -0.321,
+     6.0707,
+     4.0662
+    ],
+    "force_dir": [
+     -0.0437,
+     -0.9749,
+     -0.2185
+    ],
+    "depth_mm": 0.401,
+    "faces": 3
+   },
+   "B": {
+    "point": [
+     0.0658,
+     4.469,
+     3.6868
+    ],
+    "force_dir": [
+     0.0002,
+     0.9841,
+     -0.1776
+    ],
+    "depth_mm": 0.597,
+    "faces": 5
+   }
+  },
+  {
+   "name": "S06: bevel orientation changes the contact force direction (> 10°)",
+   "pass": true,
+   "angle": 75.96309772859128
+  },
+  {
+   "name": "S05: vertical attachment contact produces a moment about the long axis",
+   "pass": true,
+   "statics": {
+    "moment_about_long_axis_y": 3.7221,
+    "arm_mm": 3.73,
+    "force_horizontal_fraction": 0.9978,
+    "level": "STATICS per unit force about the long axis; one force also has a linear component"
+   }
+  },
+  {
+   "name": "arch: attachment bonded on 13",
+   "pass": true,
+   "embedded_volume_mm3": 1.55,
+   "protruding_volume_mm3": 6.25,
+   "watertight": true
+  },
+  {
+   "name": "arch: attachment bonded on 12",
+   "pass": true,
+   "embedded_volume_mm3": 1.315,
+   "protruding_volume_mm3": 6.485,
+   "watertight": true
+  },
+  {
+   "name": "arch: attachment bonded on 11",
+   "pass": true,
+   "embedded_volume_mm3": 1.504,
+   "protruding_volume_mm3": 4.046,
+   "watertight": true
+  }
+ ],
+ "lab_planned_transforms": {
+  "ret_none": {
+   "angle_deg": 0.0,
+   "translation": [
+    -0.0,
+    -0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "ret_h": {
+   "angle_deg": 0.0,
+   "translation": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "ext12": {
+   "angle_deg": 0.0,
+   "translation": [
+    0.0,
+    -0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "rot13": {
+   "angle_deg": 6.0,
+   "translation": [
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "bev_g": {
+   "angle_deg": 0.0,
+   "translation": [
+    -0.0,
+    -0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "bev_o": {
+   "angle_deg": 0.0,
+   "translation": [
+    -0.0,
+    -0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "same_ext": {
+   "angle_deg": 0.0,
+   "translation": [
+    -0.0,
+    -0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "same_int": {
+   "angle_deg": 0.0,
+   "translation": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "sel_v": {
+   "angle_deg": 0.0,
+   "translation": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rms_mm": 0.0
+  },
+  "sel_b": {
+   "angle_deg": 0.0,
+   "translation": [
+    0.0,
+    -0.0,
+    -0.0
+   ],
+   "rms_mm": 0.0
+  }
+ },
+ "arch_aligner_fit": {
+  "max_overlap_mm": 0.123,
+  "exaggeration": 1.0,
+  "level": "ILLUSTRATIVE geometric fit (not FEA, not stress)"
+ },
+ "arch_scenario": {
+  "12": "apical by 0.75 mm (one stage ×3.0)",
+  "13": "rotated 6.0° (one stage ×3.0)"
+ },
+ "statics": {
+  "ext12": {
+   "contact": {
+    "point": [
+     -0.4593,
+     5.1717,
+     3.6652
+    ],
+    "force_dir": [
+     -0.0,
+     -0.9145,
+     -0.4046
+    ],
+    "depth_mm": 0.374,
+    "faces": 1
+   },
+   "statics": {
+    "moment_about_axis_point": [
+     3.3518,
+     -0.1858,
+     0.42
+    ],
+    "labial_offset_mm": 3.665,
+    "components_2d": {
+     "vertical_occlusal": 0.9145,
+     "horizontal_lingual": 0.4046
+    },
+    "level": "STATICS per unit force; reference = long axis at the contact height; no CR"
+   }
+  },
+  "rot13": {
+   "contact": {
+    "point": [
+     -0.9061,
+     4.6179,
+     3.9406
+    ],
+    "force_dir": [
+     0.9834,
+     0.0665,
+     -0.1689
+    ],
+    "depth_mm": 0.303,
+    "faces": 2
+   },
+   "statics": {
+    "moment_about_long_axis_y": 3.7221,
+    "arm_mm": 3.73,
+    "force_horizontal_fraction": 0.9978,
+    "level": "STATICS per unit force about the long axis; one force also has a linear component"
+   }
+  },
+  "bev_g": {
+   "contact": {
+    "point": [
+     0.3718,
+     5.6327,
+     3.8641
+    ],
+    "force_dir": [
+     -0.0768,
+     -0.0217,
+     -0.9968
+    ],
+    "depth_mm": 0.041,
+    "faces": 1
+   },
+   "statics": {
+    "moment_about_axis_point": [
+     0.0839,
+     0.0738,
+     -0.0081
+    ],
+    "labial_offset_mm": 3.864,
+    "components_2d": {
+     "vertical_occlusal": 0.0217,
+     "horizontal_lingual": 0.9968
+    },
+    "level": "STATICS per unit force; reference = long axis at the contact height; no CR"
+   }
+  },
+  "bev_o": {
+   "contact": {
+    "point": [
+     -0.2474,
+     6.5881,
+     4.1724
+    ],
+    "force_dir": [
+     0.0,
+     -0.975,
+     -0.2221
+    ],
+    "depth_mm": 0.388,
+    "faces": 2
+   },
+   "statics": {
+    "moment_about_axis_point": [
+     4.0681,
+     -0.0549,
+     0.2412
+    ],
+    "labial_offset_mm": 4.172,
+    "components_2d": {
+     "vertical_occlusal": 0.975,
+     "horizontal_lingual": 0.2221
+    },
+    "level": "STATICS per unit force; reference = long axis at the contact height; no CR"
+   }
+  },
+  "same_ext": {
+   "contact": {
+    "point": [
+     -0.321,
+     6.0707,
+     4.0662
+    ],
+    "force_dir": [
+     -0.0437,
+     -0.9749,
+     -0.2185
+    ],
+    "depth_mm": 0.401,
+    "faces": 3
+   },
+   "statics": {
+    "moment_about_axis_point": [
+     3.9641,
+     -0.2478,
+     0.3129
+    ],
+    "labial_offset_mm": 4.066,
+    "components_2d": {
+     "vertical_occlusal": 0.9749,
+     "horizontal_lingual": 0.2185
+    },
+    "level": "STATICS per unit force; reference = long axis at the contact height; no CR"
+   }
+  },
+  "same_int": {
+   "contact": {
+    "point": [
+     0.0658,
+     4.469,
+     3.6868
+    ],
+    "force_dir": [
+     0.0002,
+     0.9841,
+     -0.1776
+    ],
+    "depth_mm": 0.597,
+    "faces": 5
+   },
+   "statics": {
+    "moment_about_axis_point": [
+     -3.6282,
+     0.0124,
+     0.0648
+    ],
+    "labial_offset_mm": 3.687,
+    "components_2d": {
+     "vertical_occlusal": -0.9841,
+     "horizontal_lingual": 0.1776
+    },
+    "level": "STATICS per unit force; reference = long axis at the contact height; no CR"
+   }
+  }
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "title": "Как выбрать аттачмент (ALIGNER SCIENCE 02/10)",
+ "topics": ["aligners", "attachments"],
+ "appliances": ["aligner", "attachment"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/geometry_report.json"],
+ "topic": "Аттачмент сам нагрузку не создаёт: он меняет геометрию контакта активированной каппы и зуба",
+ "teeth": [11, 12, 13],
+ "studio": {"series": "aligner-science", "core": "legacy/ck-biomechanics-3d", "adapter": "scripts/ck_project.py"},
+ "duration_s": 65.62,
+ "outro_t0": 62.62,
+ "status": "аниматик на утверждение; MASTER не запускался",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "geometry": "scripts/ep02_geometry.py, scripts/ep02_lab_xf.py, scripts/ep02_qa_report.py"
+}

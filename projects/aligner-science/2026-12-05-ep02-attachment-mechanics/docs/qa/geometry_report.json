@@ -1,0 +1,156 @@
+{
+ "film": "2026-12-05-ep02-attachment-mechanics",
+ "tool": "scripts/ep02_qa_report.py",
+ "appliances": [
+  "aligner",
+  "attachment"
+ ],
+ "checks": [
+  {
+   "name": "ret_h: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "ext12: attachment bonded on 12",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "ext12: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "rot13: attachment bonded on 13",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "rot13: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bev_g: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bev_g: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bev_o: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bev_o: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "same_ext: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "same_ext: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "same_int: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "same_int: shell contacts the attachment",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "sel_v: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "sel_b: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S04 extrusion: force on 12 points occlusally (−Y)",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S07: same attachment, opposite activations give opposite vertical forces",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S06: bevel orientation changes the contact force direction (> 10°)",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S05: vertical attachment contact produces a moment about the long axis",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "arch: attachment bonded on 13",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "arch: attachment bonded on 12",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "arch: attachment bonded on 11",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S05: planned rotation of 13 has the sign of the contact moment about the long axis",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "lab planned poses are rigid (rms < 1e-4 mm)",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true,
+ "level": "ILLUSTRATIVE geometry; STATICS directions per unit force; no FEM"
+}
