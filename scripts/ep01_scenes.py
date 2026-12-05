@@ -306,12 +306,23 @@ def S11():
     return sc, cam, k, L, "graphite", "graphite_master"
 
 
-def S12():
+def S12a():
+    """Smooth labial surface of 11, same camera as S12, no attachment (VO line 12; visual QC A2)."""
+    return S12(attachment=False)
+
+
+def S12(attachment=True):
     """Limit of the smooth crown -> an attachment as an extra surface (no result promised)."""
     d = A.load_ds_dentition([13, 12, 11, 21, 22, 23], S.CTX)
     att = AT.place(d[11], "rect_horizontal")
     parts = V.clinical(S.CTX, arches=("upper",))
-    sc = SC.Scene("ep01_S12"); V.add_to_scene(sc, parts)
+    sc = SC.Scene("ep01_S12" if attachment else "ep01_S12a"); V.add_to_scene(sc, parts)
+    if not attachment:
+        pts = np.vstack([p["mesh"].vertices for p in parts if p["label"] in ("tooth 12", "tooth 11", "tooth 21")])
+        cam = CAM.fit(CAM.preset("attachment_macro", S.FR, toward=d[11].frame()["origin"]), pts, box=(110, 360, 970, 1330))
+        k = [kw("СИСТЕМА СИЛ", row=-0.5, size=66), kw("гладкая коронка — не всегда достаточно", row=0.4, size=28)]
+        return sc, cam, k, [lab(cam, "гладкая губная поверхность · 11", (930, 300), att.centroid, "white", "right", 32)], \
+            "graphite", "graphite_master"
     sc.add(att, "composite_attachment")
     # QC (clinical review): the labial face is parallel to the crown and adds nothing to a smooth crown; highlight the
     # extra (gingival + incisal) faces the aligner can push on — no movement or result is implied (Episode 02)
@@ -329,6 +340,7 @@ def S12():
 
 
 SCENES = {f"S{i:02d}": globals()[f"S{i:02d}"] for i in range(1, 13)}
+SCENES["S12a"] = S12a
 
 
 # ---- render + composite -------------------------------------------------------------------------------------
@@ -375,7 +387,7 @@ def keyframes(which):
 
 # ---- timing from the voice take ---------------------------------------------------------------------------------
 VOICE = OUT / "voice"
-DUR, OUTRO = 52.5, 50.0
+DUR, OUTRO = 53.0, 50.0     # outro: the full 3 s of the core outro (visual QC 15)
 
 
 def word_at(text, scene=None, nth=0):
@@ -460,7 +472,7 @@ def hook_labels(anchors):
 SCENE_T = {"S02": (5.0, 8.9), "S03": (8.9, 11.6), "S06": (19.4, 22.8), "S07": (22.8, 25.5), "S08": (25.5, 29.6), "S09": (29.6, 33.1), "S10": (33.1, 36.8),
            "S11": (36.8, 41.2), "S12a": (41.2, 45.0), "S12": (45.0, 50.0)}
 SYNC = {"S02": ("каждый", "S02"), "S03": ("несоответствие", "S02"), "S06": ("сила", "S06"), "S07": ("периодонтальную", "S07"), "S08": ("сжатия", "S08"), "S09": ("превращают", "S09"),
-        "S10": ("постепенно", "S10"), "S11": ("серию", "S11"), "S12": ("аттачменты", "S12b")}
+        "S10": ("постепенно", "S10"), "S11": ("серию", "S11"), "S12": ("дополнительные", "S12b")}   # headline while the term is defined
 
 
 def animatic():
@@ -477,25 +489,27 @@ def animatic():
     _, _, anchors = s_seating("end")
     w = lambda t, sc: word_at(t, sc)        # noqa: E731
     kws = [k_ for k_ in kws if not k_["text"].startswith("ИСХОДНОЕ")]      # S02 keyword comes with its keyframe
-    kws += [kw(f"один шаг · показан ×{S.EXAG:g} · иллюстрация", 11.6, 3.6, "white", 0.4, size=28),
-            kw("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", w("деформируется", "S04") - 0.3, 2.6, "target", -0.5, "underline", 58),
-            kw("геометрическая подгонка · не расчёт (не МКЭ)", 15.3, 2.4, "white", 0.4, size=28),
+    # captions belong to their own scene (visual QC A1): S04 deformation note 11.6–15.3, S05 distribution note from 15.3
+    t_def = w("деформируется", "S04")
+    kws += [kw("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", t_def - 0.3, 15.0 - (t_def - 0.3), "target", -0.5, "underline", 58),
+            kw(f"геометрическая подгонка ×{S.EXAG:g} · не расчёт (не МКЭ)", t_def + 0.3, 15.0 - (t_def + 0.3), "white", 0.4, size=28),
             kw("СИЛА НА ЗУБ", w("сила", "S04") - 0.3, w("реакцию", "S04") - 1.1 - (w("сила", "S04") - 0.3), "target", -0.5, size=62),
             kw("РЕАКЦИЯ ОПОРЫ", w("реакцию", "S04") - 0.6, 19.3 - w("реакцию", "S04") + 0.6, "reaction", -0.5, size=62),
-            kw("распределяется по опорным зубам · схема", w("реакцию", "S04") - 0.3, 19.3 - w("реакцию", "S04"), "white", 0.4, size=28)]
+            kw("сила и реакция · распределение — схема", w("сила", "S04") + 0.3, 19.3 - (w("сила", "S04") + 0.3), "white", 0.4, size=28)]
     labs += [lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
     for name, (a, b) in SCENE_T.items():
-        src = "S04" if name == "S12a" else name
+        src = name                                   # S12a: own smooth-crown plate (visual QC A2)
         plates.append(dict({"src": rel(KF / f"plate_{src}.png"), "from": a, "to": b, "zoom": [1.0, 1.06], "focus": [540, 860]},
                            **PLATE_OPTS.get(src, {})))
         if name == "S12a":
-            kws.append(kw("СИСТЕМА СИЛ", w("систему", "S12a") - 0.4, b - w("систему", "S12a") + 0.2, "white", -0.5, size=66))
-            kws.append(kw("гладкая коронка — не всегда достаточно", a + 0.4, b - a - 0.5, "white", 0.4, size=28))
+            t_g = w("гладкая", "S12a")
+            kws.append(kw("СИСТЕМА СИЛ", t_g - 0.3, b - t_g + 0.15, "white", -0.5, size=66))
+            kws.append(kw("гладкая коронка — не всегда достаточно", t_g + 0.5, b - t_g - 0.65, "white", 0.4, size=28))
             continue
         _, cam, k, L, bg, light = SCENES[name]()
         t_sync = w(*SYNC[name])
         for i, kk in enumerate(k):
-            at = (t_sync - 0.35) if i == 0 else a + 0.4      # captions (схема, source notes) from the scene start
+            at = (t_sync - 0.35) if i == 0 else t_sync + 0.4   # headline on the spoken word, caption after it (QC A3)
             kws.append(dict(kk, at=round(at, 3), hold=round(b - at - 0.15, 3)))
         for LL in L:
             labs.append(dict(LL, at=round(a + 0.5, 3), hold=round(b - a - 0.7, 3)))
@@ -503,7 +517,7 @@ def animatic():
             "labels": labs, "outro": {"start": OUTRO}, "pearl_spans": [list(SCENE_T["S09"])]}
     mp4, rep, comp_s = run_compositor("ep01_animatic", spec, d / "comp",
                                       "1.0,6.0,10.0,13.5,17.5,21.0,24.0,27.5,31.5,35.0,39.0,43.0,48.5,51.5",
-                                      audio=VOICE / "voice_placed.wav")
+                                      audio=VOICE / "voice_placed_53.wav")   # padded to DUR: encode uses -shortest
     (d / "report.json").write_text(json.dumps({"compose_encode_s": comp_s, "export": rep}, indent=1, default=str))
     print("animatic", comp_s, rep.get("checks"), rep.get("size_mb"))
 
