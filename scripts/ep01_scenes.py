@@ -480,7 +480,7 @@ def animatic():
     kws += [kw(f"один шаг · показан ×{S.EXAG:g} · иллюстрация", 11.6, 3.6, "white", 0.4, size=28),
             kw("ЛОКАЛЬНАЯ ДЕФОРМАЦИЯ", w("деформируется", "S04") - 0.3, 2.6, "target", -0.5, "underline", 58),
             kw("геометрическая подгонка · не расчёт (не МКЭ)", 15.3, 2.4, "white", 0.4, size=28),
-            kw("СИЛА НА ЗУБ", w("сила", "S04") - 0.3, 1.6, "target", -0.5, size=62),
+            kw("СИЛА НА ЗУБ", w("сила", "S04") - 0.3, w("реакцию", "S04") - 1.1 - (w("сила", "S04") - 0.3), "target", -0.5, size=62),
             kw("РЕАКЦИЯ ОПОРЫ", w("реакцию", "S04") - 0.6, 19.3 - w("реакцию", "S04") + 0.6, "reaction", -0.5, size=62),
             kw("распределяется по опорным зубам · схема", w("реакцию", "S04") - 0.3, 19.3 - w("реакцию", "S04"), "white", 0.4, size=28)]
     labs += [lab(CAM0, "условная зона контакта", (110, 300), anchors["contact"], "contact", "left", 32, 14.4, 1.0)]
@@ -495,7 +495,7 @@ def animatic():
         _, cam, k, L, bg, light = SCENES[name]()
         t_sync = w(*SYNC[name])
         for i, kk in enumerate(k):
-            at = (t_sync - 0.35) if i == 0 else max(a + 0.2, t_sync)
+            at = (t_sync - 0.35) if i == 0 else a + 0.4      # captions (схема, source notes) from the scene start
             kws.append(dict(kk, at=round(at, 3), hold=round(b - at - 0.15, 3)))
         for LL in L:
             labs.append(dict(LL, at=round(a + 0.5, 3), hold=round(b - a - 0.7, 3)))
