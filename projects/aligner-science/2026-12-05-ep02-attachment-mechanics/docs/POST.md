@@ -20,7 +20,8 @@
 Доказательная база по аттачментам во многом лабораторная.
 
 Источники: Wang 2025 (консенсус, Int J Oral Sci); Yangın 2025 (обзор, Turk J Orthod); Groody 2023 (РКИ, AJODO);
-Pandian 2025 (СО/МА, J Oral Biol Craniofac Res); Cao 2025 (обзор FEA, BMC Oral Health); Boulakroune 2026
+Pandian 2025 (СО/МА, J Oral Biol Craniofac Res); Ferlias 2022 (in vitro, Front Bioeng Biotechnol);
+Kravitz 2009 (AJODO); Magura 2025 (in vitro, Int Orthod); Cao 2025 (обзор FEA, BMC Oral Health); Boulakroune 2026
 (scoping review, Orthod Craniofac Res); Smith & Burstone 1984 (AJO).
 Анатомия: Z-Anatomy (CC BY-SA 4.0), BodyParts3D © DBCLS (CC BY-SA 2.1 JP).
 
