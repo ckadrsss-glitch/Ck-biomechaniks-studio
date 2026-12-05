@@ -133,6 +133,16 @@ def geometry():
         arch[k.replace(" ", "_")] = film(m)
     full11 = CTX["tooth-11"].copy(); full11.apply_transform(pose)          # whole 11 with root (x-ray in scene 9)
     arch["tooth11_full"] = film(full11)
+    # the Dental Scope root of 11 has a notch and a flat apex at close range: the Q3 profile uses the calibrated legacy
+    # 11 (same tooth as the lab scenes and the statics), placed in the arch pose of 11 (axes + incisal point)
+    lt = A.load_legacy_tooth(11); lt.pose = np.eye(4); lt.rest = np.eye(4)
+    Rl = np.column_stack([f11["distal"], f11["apical"], f11["buccal"]]).astype(float)
+    Tl = np.eye(4); Tl[:3, :3] = Rl; Tl[:3, 3] = np.asarray(actual[11].axis_point(0), float) - Rl @ np.asarray(lt.axis_point(0), float)
+    leg11 = lt.mesh_local.copy(); leg11.apply_transform(Tl)
+    if np.linalg.det(Rl) < 0:
+        leg11.invert()
+    arch["tooth11_legacy"] = film(leg11)
+    log(f"legacy 11 in arch pose: det {np.linalg.det(Rl):+.2f}, length {lt.length_mm:.1f} mm")
     # stage ghost (true scale and ×EXAG): rest mesh of 11 posed at the planned stage
     ghosts = {}
     for tag, s in (("ghost_x1", STEP), ("ghost_x3", STEP * EXAG)):

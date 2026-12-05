@@ -127,10 +127,12 @@ export class Film {
     for (const [g, sign] of [[upper, 1], [lower, -1]]) {
       const src = sign > 0 ? this.gU : this.gL, pm = this.gingiva(sign);
       pm.userData.u = { ...pm.userData.u, uFade: { value: src.userData.u.uFade.value.clone().subScalar(4.5) }, uOpacity: src.userData.u.uOpacity };
+      pm.depthWrite = false;   // a faded plug must not write depth: it cut the root of 11 (Q3) and tore the plan ghost (S3)
       for (const m of g.children) if (/^root_plug/.test(m.name)) m.material = pm;
+      if (sign > 0) this.plug11 = g.children.find((m) => m.name === 'root_plug_11');
     }
     // whole tooth 11 (x-ray of the root in scene 9)
-    this.t11full = M.tooth11_full; this.t11full.material = this.enamel('#f1e8da'); this.t11full.material.transparent = true;
+    this.t11full = M.tooth11_legacy || M.tooth11_full; if (M.tooth11_legacy && M.tooth11_full) M.tooth11_full.visible = false; this.t11full.material = this.enamel('#f1e8da'); this.t11full.material.transparent = true;
     this.t11full.visible = false; this.t11full.renderOrder = 10; upper.add(this.t11full);
     // highlight shell of 11 (outline)
     const t11 = M.tooth_11; this.t11 = t11;
@@ -141,7 +143,7 @@ export class Film {
     hl.geometry = g2; upper.add(hl);
     // ghosts
     const ghostMat = () => new THREE.MeshPhysicalMaterial({ color: '#bfd9f2', emissive: '#6fa8e0', emissiveIntensity: 0.35, roughness: 0.4,
-      transparent: true, opacity: 0, depthWrite: false, envMap: this.env, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      transparent: true, opacity: 0, depthWrite: false, envMap: this.env });
     M.ghost_x3.material = ghostMat(); upper.add(M.ghost_x3); this.ghost = M.ghost_x3;
     M.ghost_target.material = ghostMat(); upper.add(M.ghost_target); M.ghost_target.visible = false;
     if (M.ghost_x1) M.ghost_x1.visible = false;
@@ -266,9 +268,9 @@ export class Film {
       { t: SC.s10 - 0.01, p: prof(98, 16), q: mid.toArray(), f: 30 }];
     const a = this.pt.attC;
     const keys10 = [
-      { t: SC.s10, p: [a.x - 14, a.y - 10, a.z + 44], q: [a.x, a.y, a.z], f: 30 },
-      { t: CUE.attachmentov + 0.4, p: [a.x - 10, a.y - 9, a.z + 34], q: [a.x, a.y, a.z], f: 30 },
-      { t: SC.s11, p: [a.x - 9, a.y - 7, a.z + 28], q: [a.x, a.y + 0.6, a.z], f: 30 },
+      { t: SC.s10, p: [a.x - 14, a.y - 12, a.z + 44], q: [a.x, a.y - 2.5, a.z], f: 30 },
+      { t: CUE.attachmentov + 0.4, p: [a.x - 10, a.y - 11, a.z + 34], q: [a.x, a.y - 2.5, a.z], f: 30 },
+      { t: SC.s11, p: [a.x - 9, a.y - 9, a.z + 28], q: [a.x, a.y - 1.9, a.z], f: 30 },
       { t: SC.end, p: [-20, 2, 120], q: [0, 2, -6], f: 30 }];
     if (t < SC.s5) return camAt(keys, t);
     if (t < SC.s10) return camAt(keys9, t);
@@ -288,7 +290,7 @@ export class Film {
     this.pearl = (t >= SC.s5 && t < SC.s6) || (t >= SC.s8 && t < SC.s9);
     const ink = this.ink = this.pearl ? INK.p : INK.g;
     if (which === 'arch') { this.viewDX = 30; this.viewDY = 170; this.updateArch(t); this.setCam(this.archCam(t)); this.arch.background = this.bg.g; this.renderer.render(this.arch, this.camera); }
-    else { this.viewDX = 40; this.viewDY = 60; this.updateLab(t); this.lab.background = this.pearl ? this.bg.p : this.bg.g; this.renderer.render(this.lab, this.camera); }
+    else { this.viewDX = -30; this.viewDY = 60; this.updateLab(t); this.lab.background = this.pearl ? this.bg.p : this.bg.g; this.renderer.render(this.lab, this.camera); }
     x.clearRect(0, 0, W, H); x.drawImage(this.renderer.domElement, 0, 0, W, H);
     const fade = 1 - smooth((t - OUTRO_T0) / 0.6);
     x.save(); x.globalAlpha = fade;
@@ -319,9 +321,9 @@ export class Film {
     // 11: x-ray while the plan is shown (s3), highlight
     const plan = t >= SC.s3 && t < SC.s4 ? win(t, CUE.l4 - 0.2, SC.s4 + 0.8, 0.8, 0.8) : (t >= SC.s4 && t < SC.s4 + 0.8 ? 1 - smooth((t - SC.s4) / 0.8) : 0);
     const t11m = this.t11.material; if (!this.t11Own) { this.t11.material = t11m.clone(); this.t11Own = true; }
-    this.t11.material.transparent = plan > 0.01; this.t11.material.opacity = 1 - 0.88 * plan; this.t11.material.depthWrite = plan < 0.3;
+    this.t11.material.transparent = plan > 0.01; this.t11.material.opacity = 1 - plan; this.t11.material.depthWrite = plan < 0.3; this.t11.visible = plan < 0.97 && this.t11.visible !== false;
     this.hlMat.opacity = 0.9 * (t >= SC.s3 ? win(t, SC.s3 + 1.0, SC.s4 + 0.4, 0.6, 0.6) : 0) + 0.5 * (t >= SC.s9 ? win(t, CUE.q1 - 0.2, CUE.q2, 0.4, 0.4) : 0);
-    this.ghost.material.opacity = 0.34 * (t >= SC.s3 && t < SC.s5 ? win(t, CUE.l4 - 0.1, CUE.deformiruetsya + 0.9, 0.7, 0.7) : 0);
+    this.ghost.material.opacity = 0.85 * (t >= SC.s3 && t < SC.s5 ? win(t, CUE.l4 - 0.1, CUE.deformiruetsya + 0.9, 0.7, 0.7) : 0); this.ghost.material.depthWrite = this.ghost.material.opacity > 0.5;   // after the opacity: no invisible occluder after a time jump
     this.patch.material.opacity = 0.6 * (t >= SC.s4 && t < SC.s5 ? ramp(t, CUE.vosstanovit + 0.2, CUE.vosstanovit + 0.9) : 0)
       + 0.7 * (t >= SC.s9 && t < SC.s10 ? win(t, CUE.q1, CUE.l12 + 1.5, 0.4, 0.6) * (0.75 + 0.25 * Math.sin((t - CUE.q1) * 6)) : 0);
     this.patchA = this.patch.material.opacity; this.patch.visible = false;
@@ -339,6 +341,7 @@ export class Film {
     const tp = t >= SC.s10 ? ramp(t, CUE.attachmentov - 0.3, CUE.zavtra + 0.2) : 0;
     this.pocket.visible = tp > 0.3 && t < SC.end; this.pocket.position.y = -3 * (1 - tp); this.pocket.material.userData.u.uOp.value = 0.6 * smooth((tp - 0.3) / 0.5);
     this.lower.visible = t < SC.s3 + 2.5;
+    if (this.plug11) this.plug11.visible = plan < 0.01 && xr < 0.01;
   }
 
   updateLab(t) {
@@ -351,8 +354,8 @@ export class Film {
       this.poseIncisor(L, 0, crY, 1.6 * u);
       this.poseIncisor(R, 10 * u, tipY);
       L.ghost.material.opacity = R.ghost.material.opacity = 0.3 * ramp(t, CUE.oshibku, CUE.oshibku + 0.5);
-      const push = ramp(t, SC.s5, SC.s6, (x) => x), orb = 14 * (push - 0.5);
-      this.setCam(k([-1 + orb, 13 - 3 * push, 124 - 14 * push], [-1, 10, 0], 30));
+      const push = ramp(t, SC.s5, SC.s6, (x) => x), orb = 8 * (push - 0.5);
+      this.setCam(k([-1 + orb, 13 - 3 * push, 134 - 10 * push], [-1, 10, 0], 30));
     } else if (t < SC.s8) {    // S6-S7 single incisor, graphite: CR zone, line of action, arm, moment, tipping
       C.root.visible = true;
       const m = ramp(t, CUE.moment - 0.1, CUE.moment + 1.6);
@@ -362,10 +365,9 @@ export class Film {
       this.setCam(k([-6 + 12 * u, 12 - 2 * u, 100 - 14 * u], [0, 10, 0], 30));
     } else {                   // S8 pearl: uncompensated (left) vs compensating couple (right)
       L.root.visible = R.root.visible = true;
-      const u = ramp(t, SC.s8 + 0.2, SC.s8 + 1.8);
-      const osc = t > SC.s8 + 1.8 ? 0.5 - 0.5 * Math.cos((t - SC.s8 - 1.8) * 2.2) : 0;   // replay: back and forth
-      this.poseIncisor(L, 10 * (u - 0.35 * osc), tipY);
-      this.poseIncisor(R, 0, crY, 1.6 * (u - 0.35 * osc));
+      const u = ramp(t, SC.s8 + 0.2, SC.s8 + 1.8), uR = ramp(t, CUE.kompensirovat + 0.75, CUE.kompensirovat + 2.0);   // right moves only with the full counter-moment
+      this.poseIncisor(L, 10 * u, tipY);
+      this.poseIncisor(R, 0, crY, 1.6 * uR);
       L.ghost.material.opacity = R.ghost.material.opacity = 0.3;
       const v = ramp(t, SC.s8, SC.s9, (x) => x);
       this.setCam(k([2 - 8 * v, 12, 122 - 10 * v], [-1, 10, 0], 30));
@@ -459,7 +461,7 @@ export class Film {
     let g = x.createLinearGradient(0, 0, 0, 680); g.addColorStop(0, `rgba(2,6,13,${0.92 * topA})`); g.addColorStop(0.6, `rgba(2,6,13,${0.6 * topA})`); g.addColorStop(1, 'rgba(2,6,13,0)');
     x.fillStyle = g; x.fillRect(0, 0, W, 680);
     let kw = 0; for (const k of KEYWORDS) { const s = keywordState(k, t); if (s) kw = Math.max(kw, s.alpha); }
-    if (kw > 0) { x.save(); x.translate(495, 1470); x.scale(1, 0.42); g = x.createRadialGradient(0, 0, 0, 0, 0, 620);
+    if (kw > 0 && !(t >= SC.s10 && t < SC.s11)) { x.save(); x.translate(495, 1470); x.scale(1, 0.42); g = x.createRadialGradient(0, 0, 0, 0, 0, 620);
       g.addColorStop(0, `rgba(2,6,13,${0.78 * kw})`); g.addColorStop(0.55, `rgba(2,6,13,${0.5 * kw})`); g.addColorStop(1, 'rgba(2,6,13,0)');
       x.fillStyle = g; x.fillRect(-620, -620, 1240, 1240); x.restore(); }
   }
@@ -510,7 +512,7 @@ export class Film {
     if (t >= SC.s4 && t < SC.s5) {                       // deformation -> force system
       this.chip('деформация ×3 · иллюстрация', { x: 540, y: 380 }, this.proj(pt.contact.clone().add(pt.lab.clone().multiplyScalar(0.9))), win(t, CUE.deformiruetsya + 0.4, CUE.sistemu, 0.4, 0.4));
       const c = pt.contact, f = ramp(t, CUE.sistemu - 0.15, CUE.sistemu + 0.5, easeOut);
-      const a = this.proj(c.clone().add(pt.lab.clone().multiplyScalar(9))), b = this.proj(c);
+      const a = this.proj(c.clone().add(pt.lab.clone().multiplyScalar(6))), b = this.proj(c);
       this.arrow(a, { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) }, ink.blue, 13, f, 38);
       this.chip('зона контакта · сила направлена орально', { x: 495, y: 1300 }, b, win(t, CUE.vosstanovit + 0.5, CUE.sistemu + 0.1, 0.4, 0.3));
       const rr = ramp(t, CUE.sistemu + 0.5, CUE.sistemu + 1.1);
@@ -531,6 +533,7 @@ export class Film {
   overlayChecklist(t) {
     const ink = this.ink, pt = this.pt;
     // the three questions build up as a numbered list in the upper third; the active one is bright
+    this.label('три вопроса — протокол автора', 495, 555, 26, ink.sub, ramp(t, CUE.q1, CUE.q1 + 0.5) * (t < CUE.q3 + 0.3 ? 1 : 0), 600, 0.5);
     QUESTIONS.forEach((q, i) => {
       const a = ramp(t, q.at - 0.1, q.at + 0.4); if (a <= 0) return;
       const active = i === QUESTIONS.length - 1 ? t >= q.at : t >= q.at && t < QUESTIONS[i + 1].at;
@@ -547,13 +550,13 @@ export class Film {
     // Q2: vector (lingual) grows from the contact
     const f = t >= CUE.q2 ? ramp(t, CUE.q2, CUE.q2 + 0.6, easeOut) : 0;
     if (f > 0) {
-      const c = pt.contact, a = this.proj(c.clone().add(pt.lab.clone().multiplyScalar(9))), b = this.proj(c);
+      const c = pt.contact, a = this.proj(c.clone().add(pt.lab.clone().multiplyScalar(6))), b = this.proj(c);
       this.arrow(a, { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) }, ink.blue, 12, win(t, CUE.q2, CUE.l12 + 2.5, 0.2, 0.5), 34);
     }
     // Q3: root of 11 revealed (x-ray), possible path of crown and apex if the moment is not compensated (risk, red)
     const r = t >= CUE.q3 ? ramp(t, CUE.q3 + 0.4, CUE.q3 + 1.6) : 0;
     if (r > 0) {
-      const ap = pt.api, inc = pt.inc11, cej = pt.cej11, len = 23.5;
+      const ap = pt.api, inc = pt.inc11, cej = pt.cej11, len = this.st.length_mm;   // the Q3 tooth is the calibrated legacy 11
       const apex = inc.clone().add(ap.clone().multiplyScalar(len)), crot = inc.clone().add(ap.clone().multiplyScalar(len * this.st.crot_tipping_y / this.st.length_mm));   // = lab CoR (apical of the CR zone)
       const ax = V3().crossVectors(ap, pt.lab).normalize();
       const pathOf = (p0, deg) => Array.from({ length: 12 }, (_, i) => this.proj(p0.clone().sub(crot).applyAxisAngle(ax, THREE.MathUtils.degToRad(deg * i / 11)).add(crot)));
@@ -563,8 +566,8 @@ export class Film {
       const alpha = win(t, CUE.q3 + 0.3, SC.s10, 0.4, 0.4);
       this.path(pc, ink.red, 5, alpha, [10, 9]); this.path(pa, ink.red, 5, alpha, [10, 9]);
       this.dot(pc[pc.length - 1], ink.red, 8, alpha); this.dot(pa[pa.length - 1], ink.red, 8, alpha);
-      this.chip('корень: возможный путь\nпри некомпенсированном моменте · схема', { x: 430, y: 1280 }, pa[pa.length - 1], alpha, { color: ink.red, size: 28 });
-      this.label('соседние зубы скрыты · схема', 495, 1420, 28, ink.sub, alpha, 600, 0.5);
+      this.chip('путь корня\nбез контрмомента · схема', { x: 700, y: 760 }, pa[pa.length - 1], alpha, { color: ink.red, size: 28 });
+      this.label('соседние зубы скрыты · схема', 495, 590, 26, ink.sub, alpha, 600, 0.5);
     }
   }
 
@@ -616,14 +619,14 @@ export class Film {
       const cl = this.incPt(L, st.cr), cR = this.incPt(R, st.cr);
       const sg = momentSign(L), a0 = -Math.PI / 2 - sg * 1.2;
       this.arc(cl, 80, a0, a0 + sg * 2.2 * fa, ink.blue, 6, fa * 0.5);                 // moment of the force
-      this.arc(cl, 108, a0 + sg * 2.4, a0 + sg * 2.4 - sg * 2.2 * fa, ink.blue, 9, fa);   // counter-moment: plan = bodily
+      this.arc(cl, 132, a0 + sg * 2.4, a0 + sg * 2.4 - sg * 2.2 * fa, ink.blue, 12, fa);  // counter-moment: plan = bodily (outer, thicker)
       this.arc(cR, 90, a0, a0 + sg * 2.4 * fa, ink.blue, 9, fa);                          // single force: moment only
       const v = ramp(t, CUE.oshibku + 0.2, CUE.naklon + 0.6);
       const tr = (y, zz) => Array.from({ length: 10 }, (_, i) => { this.poseIncisor(R, 10 * v * i / 9, st.crot_tipping_y); return this.incPt(R, [0, y, zz]); });
       if (v > 0.02) { const pc = tr(0, 0), pa = tr(st.apex_y, st.cr[2]); this.poseIncisor(R, 10 * v, st.crot_tipping_y);
         this.path(pc, ink.red, 6, 0.95, [10, 7]); this.path(pa, ink.red, 6, 0.95, [10, 7]); this.dot(pc[9], ink.red, 8); this.dot(pa[9], ink.red, 8); }
-      this.chip('исходное положение — контур', { x: 540, y: 1330 }, this.incPt(R, [0, 2, st.z_labial], false), win(t, CUE.naklon + 0.2, SC.s6, 0.4, 0.3), { size: 26 });
-      this.label('схема · кость и периодонт условно', 495, 1405, 30, ink.sub, a, 600, 0.5);
+      this.chip('исходное положение — контур', { x: 540, y: 1290 }, this.incPt(R, [0, 2, st.z_labial], false), win(t, CUE.naklon + 0.2, SC.s6, 0.4, 0.3), { size: 26 });
+      this.label('схема · 11, вид сбоку · кость и периодонт условно', 495, 1375, 30, ink.sub, a, 600, 0.5);
     } else if (t < SC.s8) {                                // S6-S7: force, CR zone, line of action, arm, moment
       const fA = ramp(t, SC.s6 + 0.1, SC.s6 + 0.7), zA = ramp(t, CUE.centra - 0.2, CUE.centra + 0.4);
       const { c, u } = forceArrow(C, fA, 170);
@@ -648,9 +651,9 @@ export class Film {
         const pc = tr(0, 0), pa = tr(st.apex_y, st.cr[2]); this.poseIncisor(C, 9 * tip, st.crot_tipping_y);
         this.path(pc, ink.red, 7, 0.95, [12, 8]); this.path(pa, ink.red, 7, 0.95, [12, 8]);
         this.dot(this.incPt(C, [0, st.crot_tipping_y, st.cr[2]]), ink.crot, 20, tip, true); this.dot(this.incPt(C, [0, st.crot_tipping_y, st.cr[2]]), ink.crot, 5, tip);
-        { const rp = this.incPt(C, [0, st.crot_tipping_y, st.cr[2]]); this.chip('центр вращения · условно', { x: Math.min(rp.x + 250, 720), y: rp.y + 80 }, rp, win(t, CUE.moment + 0.2, SC.s8, 0.25, 0.3), { size: 28 }); }
+        { const rp = this.incPt(C, [0, st.crot_tipping_y, st.cr[2]]); this.chip('центр вращения · условно', { x: Math.min(rp.x + 250, 720), y: rp.y - 110 }, rp, win(t, CUE.moment + 0.2, SC.s8, 0.25, 0.3), { size: 28 }); }
       }
-      this.label('схема · статика · без расчёта напряжений', 495, 1405, 30, ink.sub, fA, 600, 0.5);
+      this.label('схема · 11, вид сбоку · статика без расчёта напряжений', 495, 1375, 30, ink.sub, fA, 600, 0.5);
     } else {                                                // S8: uncompensated vs compensating
       const a = ramp(t, SC.s8 + 0.1, SC.s8 + 0.6);
       const xl = clampX(this.incPt(L, [0, -6, 0], false).x), xr = clampX(this.incPt(R, [0, -6, 0], false).x);
@@ -667,7 +670,7 @@ export class Film {
       this.arc(crr, 90, a0, a0 + s * 2.4 * a, ink.blue, 6, a * 0.55);
       this.arc(crr, 120, a0 + s * 2.6, a0 + s * 2.6 - s * 2.4 * m2, ink.blue, 9, m2);
       const ae = a0 + s * 2.6 - s * 2.4 * m2; this.chip('контрмомент', { x: Math.min(xr, 700), y: 1180 }, { x: crr.x + 120 * Math.cos(ae), y: crr.y + 120 * Math.sin(ae) }, win(t, CUE.kompensirovat + 0.4, SC.s9, 0.4, 0.3), { color: ink.blue, size: 26 });
-      this.label('как создают контрмомент — в следующих эпизодах · схема', 495, 1405, 30, ink.sub, a, 600, 0.5);
+      this.label('контрмомент — в следующих эпизодах · схема', 495, 1375, 30, ink.sub, a, 600, 0.5);
     }
   }
 
