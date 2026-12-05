@@ -46,7 +46,7 @@ export const DURATION = OUTRO_T0 + 3.0;
 
 // Scene boundaries (hard cuts only where the brief asks for a composition change)
 export const SC = {
-  s1: 0, s2: CUE.l2, s3: CUE.l3, s4: CUE.l5, s5: CUE.l6, s6: CUE.l8, s7: CUE.moment - 0.3, s8: CUE.l9,
+  s1: 0, s2: CUE.l2, s3: CUE.l3, s4: CUE.l5, s5: CUE.l6, s6: CUE.l8, s7: CUE.moment - 0.3, s8: CUE.kompensirovat - 0.3,
   s9: CUE.l10, s10: CUE.l13, s11: CUE.l14, end: OUTRO_T0,
 };
 
@@ -56,8 +56,9 @@ const K = (id, text, at, hold, color = 'white', row = 0, size = 92, dir = [0, 1]
 export const KEYWORDS = [
   K('bez', 'БЕЗ СТРАХА', CUE.bezstraha, CUE.l2 - CUE.bezstraha + 0.6, 'white', 0, 118),
   K('force', 'СИЛА', CUE.sistemu, CUE.l6 - CUE.sistemu - 0.45, 'blue', 0, 120),
+  K('err', 'ОШИБКА №1', CUE.oshibku - 0.1, CUE.korpusnoe - CUE.oshibku - 0.3, 'red', 0, 104),
   K('plan', 'ПЛАН ≠ РЕЗУЛЬТАТ', CUE.naklon - 0.1, CUE.l8 - CUE.naklon - 0.35, 'red', 0, 96),
-  K('moment', 'МОМЕНТ', CUE.moment, CUE.l9 - CUE.moment - 0.4, 'blue', 0, 120),
+  K('moment', 'МОМЕНТ', CUE.moment, CUE.kompensirovat - 0.3 - CUE.moment - 0.4, 'blue', 0, 120),
   K('root', 'КОНТРОЛЬ КОРНЯ', CUE.kornem, CUE.l10 - CUE.kornem - 0.4, 'blue', 0, 100),
   K('q3', '3 ВОПРОСА', CUE.tri, CUE.q1 - CUE.tri - 0.4, 'white', 0, 120),
   K('att', 'АТТАЧМЕНТЫ', CUE.attachmentov, CUE.l14 - CUE.attachmentov - 0.4, 'blue', 0, 112),
