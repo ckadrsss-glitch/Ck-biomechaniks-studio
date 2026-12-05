@@ -14,7 +14,7 @@ import { DURATION, FPS, OUTRO_T0, KEYWORDS, QUESTIONS, CUE, SC, clamp01, smooth,
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif';
 const A = '/outputs/ep01v3/assets/';
 const P = new URLSearchParams(location.search);
-const OPEN = (P.get('open') || 'A').toUpperCase();          // opening variant A | B | C (same voice hook)
+const OPEN = (P.get('open') || window.CK_OPEN || 'A').toUpperCase();          // opening variant A | B | C (same voice hook)
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const INK = {   // legacy semantics; blue roles brighter on graphite (config/brand.json on_graphite)
   g: { text: '#ffffff', sub: 'rgba(235,242,255,0.78)', blue: '#4AA3FF', red: '#E56B52', orange: '#FF9A3C', cr: '#FFD23C', crot: '#ffffff', chip: 'rgba(6,16,31,0.74)', chipLine: 'rgba(255,255,255,0.28)', top: '#eef2f7' },
