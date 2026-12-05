@@ -543,7 +543,25 @@ export class Film {
     return c;
   }
 
-  others(L, a) { for (const c of L.res.contacts_crown || []) this.dot(this.labPt(L, c.point), this.ink.orange, 7, a); }
+  others(L, a) {   // other shell–crown contacts: only those within 0.8 mm of the section plane (no off-plane dots inside the cut)
+    const S = L.res.section, o = S.plane_origin, n = S.plane_normal; let k = 0;
+    for (const c of L.res.contacts_crown || []) {
+      const d = Math.abs((c.point[0] - o[0]) * n[0] + (c.point[1] - o[1]) * n[1] + (c.point[2] - o[2]) * n[2]);
+      if (d < 0.8) { this.dot(this.labPt(L, c.point), this.ink.orange, 7, a); k++; }
+    }
+    return k;
+  }
+  attProfile(L, cx, cy, a, sc = 34) {   // inset: sagittal profile of the attachment (real section loop) turned so the
+    if (a <= 0.01) return; const lp = (L.res.section.att || [])[0]; if (!lp) return;   // bonding base is vertical; apical up, outward right
+    const nn = L.res.att_site.n, th = Math.atan2(nn[1], nn[2]), c = Math.cos(-th), sn = Math.sin(-th);
+    const r = lp.map(([u, v]) => [u * c - v * sn, u * sn + v * c]);
+    const A0 = Math.min(...r.map((q) => q[0])), A1 = Math.max(...r.map((q) => q[0])), B0 = Math.min(...r.map((q) => q[1])), B1 = Math.max(...r.map((q) => q[1]));
+    const P = r.map(([u, v]) => ({ x: cx + (u - (A0 + A1) / 2) * sc, y: cy - (v - (B0 + B1) / 2) * sc }));
+    const x = this.ctx, ink = this.ink, xs = cx - (A1 - A0) / 2 * sc;
+    x.save(); x.globalAlpha *= a; x.strokeStyle = ink.sub; x.lineWidth = 3; x.beginPath(); x.moveTo(xs, cy - 52); x.lineTo(xs, cy + 52); x.stroke(); x.restore();
+    this.poly(P, ink.att, ink.attLine, 3, a);
+    this.label('профиль', cx, cy + 86, 19, ink.sub, a, 600, 1);
+  }
   overlayLab(t) {
     const ink = this.ink, S = this.labSet;
     if (t < SC.s3) {   // S02
@@ -567,8 +585,10 @@ export class Film {
       const names = ['ГОРИЗОНТАЛЬНЫЙ', 'ВЕРТИКАЛЬНЫЙ', 'СКОШЕННЫЙ'];
       S.forEach((L, i) => {
         const p = this.labPt(L, L.res.att_site.point), a = win(t, SC.s3 + 0.35 + i * 0.55, SC.s4, 0.3, 0.3);
-        this.label(names[i], Math.min(Math.max(p.x, 190), 800), 1210, 25, ink.text, a, 800, 1);
-        this.dashed({ x: p.x, y: 1180 }, { x: p.x, y: p.y + 40 }, ink.chipLine, 2, a, [6, 8]);
+        const lx = Math.min(Math.max(p.x, 190), 800);
+        this.label(names[i], lx, 1210, 25, ink.text, a, 800, 1);
+        this.attProfile(L, lx, 1065, a);
+        this.dashed({ x: p.x, y: 990 }, { x: p.x, y: p.y + 40 }, ink.chipLine, 2, a, [6, 8]);
       });
       this.caption('схема · три формы и их «карманы» в капе', win(t, SC.s3 + 0.4, SC.s4, 0.3, 0.3));
     } else if (t < SC.s5) {   // S04 lab (from BEAT.s4lab)
@@ -585,7 +605,7 @@ export class Film {
       const ma = win(t, CUE.ekstruziv + 0.3, SC.s5, 0.3, 0.2);
       this.moment(L, V3(0, ct.point[1], 0), V3(1, 0, 0), L.res.statics.moment_about_axis_point[0], ma * 0.9, { color: ink.red, r: 110, w: 6, a0: 2.2, grow: ramp(t, CUE.ekstruziv + 0.3, CUE.ekstruziv + 0.8) });
       this.chip('возможен доп. момент\n(от силы на аттачменте)', { x: 270, y: 1180 }, null, ma, { size: 22, color: ink.red });
-      this.others(L, sec * 0.9); this.chip('другие контакты', { x: 250, y: 1060 }, null, sec * ramp(t, CUE.poverkh + 1.2, CUE.poverkh + 1.6), { size: 22, color: ink.orange });
+      if (this.others(L, sec * 0.9)) this.chip('другие контакты', { x: 250, y: 1060 }, null, sec * ramp(t, CUE.poverkh + 1.2, CUE.poverkh + 1.6), { size: 22, color: ink.orange });
       this.caption(sec > 0.3 ? 'схема · 12, сагиттальный срез · ×3 · STATICS (направления)\nкорпусная экструзия не гарантирована' : 'схема · 12, вид сбоку · ×3 · ILLUSTRATIVE',
         win(t, BEAT.s4lab + 0.3, SC.s5, 0.3, 0.2));
     } else if (t < SC.s6) {   // S05 lab (from BEAT.s5lab): occlusal view
@@ -615,7 +635,7 @@ export class Film {
       this.caption(sec > 0.3 ? 'схема · 13, окклюзионный срез · ×3 · STATICS · ось, не ЦС\nодна сила: момент + смещение · ротация не гарантирована' : 'схема · 13 · ×3 · ILLUSTRATIVE', win(t, BEAT.s5lab + 0.3, SC.s6, 0.3, 0.2));
     } else if (t < SC.s7) {   // S06 Pearl: two bevel orientations, same activation
       const names = ['СКОС К ДЕСНЕ', 'СКОС К РЕЖУЩЕМУ КРАЮ'];
-      const sec = win(t, CUE.rabochey + 0.6, SC.s7 + 0.1, 0.45, 0.15);
+      const sec = win(t, CUE.rabochey + 0.6, SC.s7 + 0.1, 0.45, 0.15); this.nOth = 0;
       this.veil(sec * 0.9);
       S.forEach((L, i) => {
         const ap = this.labPt(L, L.res.att_site.point);
@@ -625,10 +645,10 @@ export class Film {
         // same unit scale for both; the barely engaged contact (bev_g, 0.04 mm) is drawn faint and labelled
         const weak = L.res.contact.depth_mm < 0.1;
         this.force(L, fa * (weak ? 0.45 : 1), { grow: ramp(t, CUE.rabochey + 1.0, CUE.rabochey + 1.5), comps: fa * (weak ? 0.45 : 1) * ramp(t, CUE.napravlenie, CUE.napravlenie + 0.5), glowR: 34 });
-        this.others(L, sec * 0.9);
+        this.nOth = (this.nOth || 0) + this.others(L, sec * 0.9);
         if (weak) this.chip('контакт минимален', { x: ap.x, y: 1110 }, null, fa * ramp(t, CUE.rabochey + 1.3, CUE.rabochey + 1.7), { size: 22 });
       });
-      this.chip('оранжевые — другие контакты каппы', { x: 495, y: 1200 }, null, win(t, CUE.napravlenie + 0.4, SC.s7, 0.3, 0.15), { size: 22, color: ink.orange });
+      if (this.nOth) this.chip('оранжевые — другие контакты каппы', { x: 495, y: 1200 }, null, win(t, CUE.napravlenie + 0.4, SC.s7, 0.3, 0.15), { size: 22, color: ink.orange });
       this.caption('схема · сила по нормали к грани, без трения · ×3\nклинически (РКИ, 12): оба варианта скоса — сходно', win(t, SC.s6 + 0.3, SC.s7, 0.3, 0.15));
     } else {   // S07 Pearl split: same attachment, opposite activation
       const x = this.ctx; x.save(); x.strokeStyle = ink.chipLine; x.lineWidth = 2; x.beginPath(); x.moveTo(495, 420); x.lineTo(495, 1300); x.stroke(); x.restore();
@@ -732,8 +752,8 @@ export class Film {
     this.drawTop(1);
     this.label('КАК ВЫБРАТЬ', 540, 400, 104, INK.g.text, 1, 800, 3);
     this.label('АТТАЧМЕНТ?', 540, 518, 104, INK.g.blue, 1, 800, 3);
-    ['ГОРИЗОНТАЛЬНЫЙ', 'ВЕРТИКАЛЬНЫЙ', 'СКОШЕННЫЙ'].forEach((n, i) => { const p = this.labPt(s[i], [0, -0.3, 2.5]); this.label(n, p.x, p.y + 95, 24, INK.g.sub, 1, 800, 1); });
-    this.label('схема', 540, 1400, 24, INK.g.sub, 1, 600, 2);
+    ['ГОРИЗОНТАЛЬНЫЙ', 'ВЕРТИКАЛЬНЫЙ', 'СКОШЕННЫЙ'].forEach((n, i) => { const p = this.labPt(s[i], [0, -0.3, 2.5]); this.label(n, p.x, p.y + 95, 24, INK.g.sub, 1, 800, 1); this.attProfile(s[i], p.x, p.y + 210, 1, 34); });
+    this.label('схема', 540, 1462, 22, INK.g.sub, 1, 600, 2);
     this.label('ALIGNER SCIENCE · 02/10', 540, 1520, 40, INK.g.text, 1, 700, 6);
     { const b = this.bar.bind(this); const sx = this.ctx; sx.save(); sx.translate(45, 0); b(1555, 2, 1); sx.restore(); }
     return this.grab('image/jpeg', 0.95);
