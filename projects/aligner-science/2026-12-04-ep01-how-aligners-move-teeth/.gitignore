@@ -1,0 +1,10 @@
+# core template files (private core, re-created by: python3 -I scripts/ck_project.py restore <film>)
+*
+!.gitignore
+!docs/
+!film.json
+!docs/SCRIPT.md
+!docs/STORYBOARD.md
+!docs/MECHANICS.md
+!docs/scientific_review.md
+!docs/evidence.md

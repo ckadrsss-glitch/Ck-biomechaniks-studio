@@ -1,0 +1,61 @@
+{
+ "duration": 4.0,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 63,
+   "count": 1,
+   "from": 0,
+   "to": 0.3
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 63,
+   "count": 28,
+   "from": 0.3,
+   "to": 2.0999999999999996
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 90,
+   "count": 1,
+   "from": 2.0999999999999996,
+   "to": 4.0
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ПЛАСТИК НЕ ДВИГАЕТ ЗУБ",
+   "at": 0.35,
+   "hold": 3.4,
+   "row": -0.5,
+   "color": "white",
+   "style": "kinetic",
+   "size": 64
+  },
+  {
+   "text": "НАПРЯМУЮ.",
+   "at": 1.5,
+   "hold": 2.3,
+   "row": 0.6,
+   "color": "target",
+   "style": "underline",
+   "size": 80
+  }
+ ],
+ "labels": [
+  {
+   "text": "деформация ×6 · иллюстрация, не расчёт",
+   "x": 110,
+   "y": 330,
+   "at": 1.0,
+   "hold": 2.8,
+   "color": "white",
+   "align": "left",
+   "size": 30
+  }
+ ]
+}

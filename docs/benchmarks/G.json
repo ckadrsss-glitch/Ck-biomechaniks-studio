@@ -1,0 +1,57 @@
+{
+ "render_plates_s": 1196.4,
+ "plates": 90,
+ "aligner_qc": {
+  "vertices": 213389,
+  "faces": 426794,
+  "watertight": true,
+  "winding_consistent": true,
+  "outward_normals": true,
+  "single_shell": true,
+  "manifold_no_self_intersection": true,
+  "volume_mm3": 1034.2,
+  "inner_surface_fraction": 0.477,
+  "outer_surface_fraction": 0.511,
+  "rim_fraction": 0.013,
+  "inner_offset_mean_mm": 0.051,
+  "outer_offset_mean_mm": 0.649,
+  "wall_thickness_est_mm": 0.598,
+  "params": {
+   "thickness_mm": 0.6,
+   "clearance_mm": 0.05,
+   "pitch_mm": 0.15
+  },
+  "attachments": 0,
+  "level": "ILLUSTRATIVE (educational geometry, not a device design)",
+  "trim": "scalloped",
+  "field_surface_residual_mm": 0.031
+ },
+ "deformation": {
+  "max_overlap_mm": 0.232,
+  "exaggeration": 4.0,
+  "level": "ILLUSTRATIVE geometric fit (not FEA, not stress)"
+ },
+ "export": {
+  "file": "/home/user/Ck-biomechaniks-studio/outputs/benchmarks/G/G_aligner_seat_6s.mp4",
+  "size_mb": 8.33,
+  "duration_s": 6.0,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "video_codec": "h264",
+  "pix_fmt": "yuv420p",
+  "profile": "High",
+  "audio_codec": "aac",
+  "audio_rate": "48000",
+  "faststart": null,
+  "checks": {
+   "resolution_1080x1920": true,
+   "fps_30": true,
+   "h264": true,
+   "yuv420p": true,
+   "aac_or_silent": true,
+   "size_le_25mb": true
+  },
+  "pass": true
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-E2/plate.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ФОРМЫ АТТАЧМЕНТОВ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 60
+  },
+  {
+   "text": "композит · форма не равна движению · размеры иллюстративны",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 28
+  }
+ ],
+ "labels": [
+  {
+   "text": "вертикальный",
+   "x": 70,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 30,
+   "leader": [
+    101,
+    943
+   ]
+  },
+  {
+   "text": "скошенный",
+   "x": 110,
+   "y": 330,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "left",
+   "size": 30,
+   "leader": [
+    238,
+    909
+   ]
+  },
+  {
+   "text": "горизонтальный",
+   "x": 560,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "center",
+   "size": 30,
+   "leader": [
+    431,
+    844
+   ]
+  },
+  {
+   "text": "эллипсоидный",
+   "x": 930,
+   "y": 330,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "right",
+   "size": 30,
+   "leader": [
+    691,
+    842
+   ]
+  },
+  {
+   "text": "парный",
+   "x": 930,
+   "y": 1300,
+   "at": 0.3,
+   "hold": 30,
+   "color": "white",
+   "align": "right",
+   "size": 30,
+   "leader": [
+    919,
+    896
+   ]
+  }
+ ]
+}

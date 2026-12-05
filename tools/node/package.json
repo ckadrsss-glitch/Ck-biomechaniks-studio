@@ -1,0 +1,9 @@
+{
+  "name": "ck-studio-node-tools",
+  "private": true,
+  "description": "Pinned Node tooling for CK BIOMECHANICS STUDIO (asset decoding). Renderers do not import this.",
+  "engines": { "node": ">=18" },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.0"
+  }
+}

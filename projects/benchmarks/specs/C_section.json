@@ -1,0 +1,39 @@
+{
+ "duration": 3,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks/C/plate.png",
+   "x": 0,
+   "y": 250,
+   "w": 1080,
+   "h": 1130,
+   "feather": [
+    110,
+    120
+   ]
+  }
+ ],
+ "keywords": [
+  {
+   "text": "PDL · BONE · ROOT",
+   "at": 0.2,
+   "hold": 10,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 58
+  },
+  {
+   "text": "internal layers: modeled, approximate",
+   "at": 0.2,
+   "hold": 10,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 32
+  }
+ ]
+}

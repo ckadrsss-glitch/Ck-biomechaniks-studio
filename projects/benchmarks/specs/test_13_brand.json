@@ -1,0 +1,17 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "plates": [],
+ "outro": {
+  "start": 0.5
+ },
+ "keywords": [
+  {
+   "text": "CK BIOMECHANICS",
+   "at": 0.1,
+   "hold": 0.3,
+   "color": "white"
+  }
+ ]
+}

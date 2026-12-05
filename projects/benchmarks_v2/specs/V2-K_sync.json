@@ -1,0 +1,50 @@
+{
+ "duration": 4.4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 99,
+   "count": 1,
+   "from": 0,
+   "to": 0.6749999999999999
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 99,
+   "count": 28,
+   "from": 0.6749999999999999,
+   "to": 2.4750000000000005
+  },
+  {
+   "frames": "/outputs/benchmarks_v2/V2-I/plates_preview/%04d.png",
+   "start": 126,
+   "count": 1,
+   "from": 2.4750000000000005,
+   "to": 4.4
+  }
+ ],
+ "keywords": [
+  {
+   "text": "ЭЛАЙНЕР СОЗДАЁТ СИЛУ.",
+   "at": 0.3,
+   "hold": 3.8,
+   "row": -0.5,
+   "color": "white",
+   "style": "kinetic",
+   "size": 64
+  },
+  {
+   "text": "НО|ЧТО ДВИГАЕТ ЗУБ",
+   "at": 2.007,
+   "hold": 2.2,
+   "row": 0.8,
+   "color": "white",
+   "style": "question",
+   "size": 80
+  }
+ ],
+ "labels": []
+}

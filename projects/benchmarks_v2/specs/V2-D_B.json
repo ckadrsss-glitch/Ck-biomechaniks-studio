@@ -1,0 +1,32 @@
+{
+ "duration": 4,
+ "fps": 30,
+ "background": "graphite",
+ "top": true,
+ "plates": [
+  {
+   "src": "/outputs/benchmarks_v2/V2-D/plate_B.png"
+  }
+ ],
+ "keywords": [
+  {
+   "text": "B · МЯГКИЕ ОТРАЖЕНИЯ",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 0,
+   "style": "kinetic",
+   "size": 54
+  },
+  {
+   "text": "rough 0.14 · spec 0.32 · haze 0.10/мм · pass 0.12 · иллюстративно",
+   "at": 0.2,
+   "hold": 30,
+   "color": "white",
+   "row": 1,
+   "style": "kinetic",
+   "size": 30
+  }
+ ],
+ "labels": []
+}

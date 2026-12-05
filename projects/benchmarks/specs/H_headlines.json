@@ -1,0 +1,10 @@
+{
+  "duration": 9, "fps": 30, "background": "graphite", "top": true,
+  "plates": [],
+  "keywords": [
+    {"text": "ЭЛАЙНЕР СОЗДАЁТ СИЛУ", "at": 0.3, "hold": 2.2, "color": "white", "row": 0, "style": "kinetic", "dir": [0, 1]},
+    {"text": "НО ЧТО ДВИГАЕТ ЗУБ", "at": 1.2, "hold": 1.3, "color": "target", "row": 1, "style": "kinetic", "dir": [0, 1]},
+    {"text": "ГЕОМЕТРИЧЕСКОЕ НЕСООТВЕТСТВИЕ", "at": 3.3, "hold": 2.2, "color": "target", "row": 0, "style": "underline"},
+    {"text": "ЭЛАЙНЕР СОЗДАЁТ СИЛУ.|ЧТО ДВИГАЕТ ЗУБ", "at": 6.2, "hold": 2.3, "color": "target", "row": 0, "style": "question"}
+  ]
+}

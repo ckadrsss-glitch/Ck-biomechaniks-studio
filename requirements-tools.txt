@@ -1,0 +1,8 @@
+# CK BIOMECHANICS STUDIO — offline Python tooling (Python 3.10+, tested 3.13).
+# First block = legacy pins from legacy/ck-biomechanics-3d/requirements-tools.txt (keep identical).
+# Install: python3 -m venv .venv-ck && .venv-ck/bin/pip install -r requirements-tools.txt
+numpy==2.5.3        # BSD-3-Clause
+scipy==1.18.1       # BSD-3-Clause
+trimesh==5.2.2      # MIT
+manifold3d==3.5.5   # Apache-2.0 (boolean / volume backend for trimesh)
+pyvista==0.49.3     # MIT (pulls vtk 9.7.x, BSD-3-Clause) - QA stills + iso-surfaces for the aligner engine

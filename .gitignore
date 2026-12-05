@@ -1,0 +1,19 @@
+# environments
+.venv-ck
+.venv-blender
+.venv*/
+__pycache__/
+*.pyc
+tools/node/node_modules/
+
+# fetched third-party assets (re-created by scripts/fetch_assets.sh)
+assets/third_party/
+
+# generated outputs (reports and previews are copied to docs/benchmarks when worth keeping)
+outputs/
+
+# media
+*.mp4
+*.mov
+*.wav
+*.blend1

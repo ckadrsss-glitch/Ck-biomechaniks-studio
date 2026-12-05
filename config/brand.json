@@ -1,0 +1,105 @@
+{
+ "schema": "ck-studio/brand/v1",
+ "status": "semantic_palette.active = legacy_phase1 (owner decision Phase 1 §1.3: keep the original legacy colour semantics)",
+ "wordmark_top": "CK BIOMECHANICS",
+ "outro": "CK in a circle + BIOMECHANICS (one word) — use legacy ck-core/web/brand.js, never redraw",
+ "fonts": {
+  "primary": "Montserrat (SIL OFL 1.1) — legacy/ck-biomechanics-3d/ck-core/fonts",
+  "top_label_alt": "Inter Medium (OFL) — used in skeletal-patterns top label",
+  "light_theme_films": "Helvetica Neue / Inter (brahes-or-align-, Aligner Tracking)"
+ },
+ "backgrounds": {
+  "graphite_navy": {
+   "gradient": [
+    "#0a1730",
+    "#06101f",
+    "#02060d"
+   ],
+   "glow": "rgba(70,150,255,0.10)",
+   "source": "legacy brand.js"
+  },
+  "pearl_light": {
+   "gradient": [
+    "#f4f2ee",
+    "#e6e4df",
+    "#d4d2cd"
+   ],
+   "source": "studio_v1 proposal, aligned with cream light theme of brahes-or-align- / Aligner Tracking"
+  }
+ },
+ "logo_accent": "#2de2d0",
+ "semantic_palette": {
+  "active": "legacy_phase1",
+  "studio_v1": {
+   "note": "NOT ACTIVE (Phase 0 proposal, superseded by owner decision Phase 1 §1.3). Kept for history only.",
+   "target_force_movement": "#2DD4C8",
+   "undesired_effect": "#E56B52",
+   "anchorage_segment": "#2478C7",
+   "moment": "#F2A93B",
+   "reaction_force": "#E56B52",
+   "neutral": "#FFFFFF",
+   "metal": "#B8BEC6",
+   "centre_of_resistance": "#FFD23C",
+   "planned_ghost": "#9FE8E2"
+  },
+  "legacy_approved": {
+   "note": "docs/standard/BRAND_GUIDE.md §10 in CK-BIOMECHANICS-3D",
+   "controlled_movement": "#2478C7",
+   "reaction_force": "#FF9A3C",
+   "error_risk": "#E56B52",
+   "neutral": "#FFFFFF",
+   "metal": "steel",
+   "centre_of_resistance": "#FFD23C"
+  },
+  "legacy_phase1": {
+   "note": "Owner decision Phase 1 §1.3. Core = legacy §10 (ck-core/web/caption.js SEMANTIC, ck-visual-identity). Keys marked 'extension' are roles §10 does not name; they reuse §10 hues so that one colour never means opposite things. Legacy films are never recoloured.",
+   "target_force_movement": "#2478C7",
+   "moment": "#2478C7",
+   "anchorage_segment": "#2478C7",
+   "reaction_force": "#FF9A3C",
+   "undesired_effect": "#E56B52",
+   "neutral": "#FFFFFF",
+   "metal": "#B8BEC6",
+   "centre_of_resistance": "#FFD23C",
+   "centre_of_rotation": "#FFFFFF",
+   "planned_ghost": "#BFD9F2",
+   "contact_area": "#2478C7",
+   "anchorage_tint": "#FF9A3C",
+   "_roles": {
+    "moment": "active moment = blue (legacy skill: 'controlled movement, active moment'); a reaction moment uses reaction_force orange — shape (arc) distinguishes it from a force",
+    "anchorage_segment": "teeth of the anchorage unit stay natural enamel; their REACTION arrows are orange; anchorage_tint = optional faint orange rim (extension)",
+    "centre_of_resistance": "extension: #FFD23C was the CR shade of legacy films; always labelled approximate",
+    "centre_of_rotation": "extension: neutral white ring + cross, visibly different from the CR marker",
+    "planned_ghost": "extension: pale tint of the controlled-movement blue for planned positions",
+    "contact_area": "extension: translucent controlled-movement blue",
+    "metal": "steel is a material, not a UI colour (legacy); hex only for flat diagrams"
+   },
+   "on_graphite": {
+    "note": "Phase 1.1 §4 (owner): higher contrast of the blue roles on the graphite background, same hue family and meaning. WCAG contrast vs #06101f: #2478C7 ≈ 4.2:1 -> #4AA3FF ≈ 7.3:1. Pearl keeps #2478C7. Legacy films are not recoloured.",
+    "target_force_movement": "#4AA3FF",
+    "moment": "#4AA3FF",
+    "anchorage_segment": "#4AA3FF",
+    "contact_area": "#4AA3FF"
+   }
+  }
+ },
+ "export": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "duration_s": [
+   40,
+   60
+  ],
+  "container": "mp4",
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "max_mb": 25,
+  "compact_max_mb": 10,
+  "instagram_safe_px": {
+   "top": 200,
+   "bottom": 360,
+   "right": 150
+  }
+ }
+}

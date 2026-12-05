@@ -1,0 +1,41 @@
+{
+ "duration": 5,
+ "fps": 30,
+ "background": "graphite",
+ "plates": [],
+ "top": false,
+ "keywords": [
+  {
+   "text": "ЭЛАЙНЕР",
+   "at": 0.6,
+   "hold": 0.5,
+   "out": 0.2,
+   "color": "white",
+   "row": 0
+  },
+  {
+   "text": "СОЗДАЁТ",
+   "at": 1.5,
+   "hold": 0.5,
+   "out": 0.2,
+   "color": "white",
+   "row": 0
+  },
+  {
+   "text": "СИЛУ",
+   "at": 2.4,
+   "hold": 0.5,
+   "out": 0.2,
+   "color": "white",
+   "row": 0
+  },
+  {
+   "text": "ЗУБ",
+   "at": 3.6,
+   "hold": 0.5,
+   "out": 0.2,
+   "color": "white",
+   "row": 0
+  }
+ ]
+}
