@@ -251,11 +251,11 @@ export class Film {
     };
     const keys = [...OPEN_KEYS[OPEN] || OPEN_KEYS.A,
       { t: SC.s3 + 2.2, p: [c11.x + 32, c11.y + 2, 66], q: [c11.x * 0.7, c11.y + 1, 0], f: 30 },        // approach 11
-      { t: CUE.l4 + 1.5, p: [c11.x + 12, c11.y - 30, 40], q: [c11.x, c11.y - 1, 0], f: 30 },              // occlusal-labial: lingual step reads
-      { t: SC.s4 + 1.4, p: [c11.x + 18, c11.y - 30, 44], q: [c11.x, c11.y - 1, -0.5], f: 30 },
+      { t: CUE.l4 + 1.5, p: [c11.x + 16, c11.y - 20, 54], q: [c11.x, c11.y - 1, 0], f: 30 },              // occlusal-labial: lingual step reads
+      { t: SC.s4 + 1.4, p: [c11.x + 18, c11.y - 20, 54], q: [c11.x, c11.y - 1, -0.5], f: 30 },
       { t: CUE.vosstanovit + 0.6, p: [c11.x + 12, c11.y - 6, 38], q: [c11.x, c11.y, 0.5], f: 30 },        // macro contact
-      { t: CUE.sistemu + 0.1, p: [c11.x + 14, c11.y - 14, 52], q: [c11.x * 0.8, c11.y, -1], f: 30 },
-      { t: SC.s5, p: [c11.x * 0.3, -62, 46], q: [c11.x * 0.3, 2, -7], f: 30 }];                          // occlusal: force system in plane             // reactions read
+      { t: CUE.sistemu + 0.1, p: [c11.x + 10, c11.y - 22, 74], q: [c11.x * 0.6, c11.y + 1, -3], f: 30 },
+      { t: SC.s5, p: [c11.x * 0.3, -46, 88], q: [c11.x * 0.3, 4, -8], f: 30 }];                          // occlusal: force system in plane             // reactions read
     const dist = V3(...this.geo.incisor11_arch.distal), mid = i.clone().add(this.pt.api.clone().multiplyScalar(11)).add(V3(0, 6, 0));
     const prof = (d, l) => mid.clone().add(dist.clone().multiplyScalar(d)).add(this.pt.lab.clone().multiplyScalar(l)).toArray();
     const keys9 = [
@@ -321,7 +321,7 @@ export class Film {
     const t11m = this.t11.material; if (!this.t11Own) { this.t11.material = t11m.clone(); this.t11Own = true; }
     this.t11.material.transparent = plan > 0.01; this.t11.material.opacity = 1 - 0.88 * plan; this.t11.material.depthWrite = plan < 0.3;
     this.hlMat.opacity = 0.9 * (t >= SC.s3 ? win(t, SC.s3 + 1.0, SC.s4 + 0.4, 0.6, 0.6) : 0) + 0.5 * (t >= SC.s9 ? win(t, CUE.q1 - 0.2, CUE.q2, 0.4, 0.4) : 0);
-    this.ghost.material.opacity = 0.62 * (t >= SC.s3 && t < SC.s5 ? win(t, CUE.l4 - 0.1, CUE.deformiruetsya + 0.9, 0.7, 0.7) : 0);
+    this.ghost.material.opacity = 0.34 * (t >= SC.s3 && t < SC.s5 ? win(t, CUE.l4 - 0.1, CUE.deformiruetsya + 0.9, 0.7, 0.7) : 0);
     this.patch.material.opacity = 0.6 * (t >= SC.s4 && t < SC.s5 ? ramp(t, CUE.vosstanovit + 0.2, CUE.vosstanovit + 0.9) : 0)
       + 0.7 * (t >= SC.s9 && t < SC.s10 ? win(t, CUE.q1, CUE.l12 + 1.5, 0.4, 0.6) * (0.75 + 0.25 * Math.sin((t - CUE.q1) * 6)) : 0);
     this.patchA = this.patch.material.opacity; this.patch.visible = false;
@@ -337,7 +337,7 @@ export class Film {
     this.att.visible = ta > 0.01; this.att.scale.setScalar(1); this.att.material.opacity = 1;
     if (this.att.visible) { const c = this.pt.attC; this.att.position.copy(c.clone().multiplyScalar(1 - ta)); this.att.scale.setScalar(ta); }
     const tp = t >= SC.s10 ? ramp(t, CUE.attachmentov - 0.3, CUE.zavtra + 0.2) : 0;
-    this.pocket.visible = tp > 0.3 && t < SC.end; this.pocket.position.y = -16 * (1 - tp); this.pocket.material.userData.u.uOp.value = smooth((tp - 0.3) / 0.4);
+    this.pocket.visible = tp > 0.3 && t < SC.end; this.pocket.position.y = -3 * (1 - tp); this.pocket.material.userData.u.uOp.value = 0.6 * smooth((tp - 0.3) / 0.5);
     this.lower.visible = t < SC.s3 + 2.5;
   }
 
