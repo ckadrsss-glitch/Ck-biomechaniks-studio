@@ -706,6 +706,25 @@ export class Film {
     }
   }
 
+  // ---------- cover (1080×1920): three identical teeth with the three forms, Graphite, title, series ------------
+  renderCover() {
+    const x = this.ctx; this.pearl = false; this.ink = INK.g; this.viewDX = 0; this.viewDY = 40;
+    for (const L of Object.values(this.L)) L.root.visible = false;
+    const s = [['ret_h', -10.5], ['sel_v', 0], ['sel_b', 10.5]].map(([c, px]) => { const L = this.L[c]; this.placeLab(L, px, 0, 0); this.activate(L, 0);
+      L.shell.material.userData.u.uOp.value = 1; L.shell.visible = true; L.att.material.emissiveIntensity = 0.28; return L; });
+    this.setCam(orbit(0, [0, 4.2, 2.5], 30, -16, 122)); this.lab.background = this.bg.g; this.renderer.render(this.lab, this.camera);
+    x.clearRect(0, 0, W, H); x.drawImage(this.renderer.domElement, 0, 0, W, H);
+    let g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, 'rgba(2,6,13,0.92)'); g.addColorStop(0.7, 'rgba(2,6,13,0.55)'); g.addColorStop(1, 'rgba(2,6,13,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, 760);
+    this.drawTop(1);
+    this.label('КАК ВЫБРАТЬ', 540, 400, 104, INK.g.text, 1, 800, 3);
+    this.label('АТТАЧМЕНТ?', 540, 518, 104, INK.g.blue, 1, 800, 3);
+    ['ГОРИЗОНТАЛЬНЫЙ', 'ВЕРТИКАЛЬНЫЙ', 'СКОШЕННЫЙ'].forEach((n, i) => { const p = this.labPt(s[i], [0, -0.3, 2.5]); this.label(n, p.x, p.y + 95, 24, INK.g.sub, 1, 800, 1); });
+    this.label('ALIGNER SCIENCE · 02/10', 540, 1520, 40, INK.g.text, 1, 700, 6);
+    { const b = this.bar.bind(this); const sx = this.ctx; sx.save(); sx.translate(45, 0); b(1555, 2, 1); sx.restore(); }
+    return this.grab('image/jpeg', 0.95);
+  }
+
   // ---------- grab (frames.cjs / render.cjs) -----------------------------------------------------------------------
   grab(mime = 'image/jpeg', q = 0.92) { return this.out.toDataURL(mime, q); }
 }
