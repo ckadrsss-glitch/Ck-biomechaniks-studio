@@ -120,8 +120,9 @@ export class Film {
     const yb = (m) => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox; };
     const bu = yb(M.gingiva_upper), bl = yb(M.gingiva_lower);
     this.gU.userData.u.uFade.value.set(bu.max.y - 7.5, bu.max.y - 2.0);
-    this.gL.userData.u.uFade.value.set(-bl.min.y - 7.5, -bl.min.y - 2.0);
     lower.position.set(0, -9.5, -1.2);                         // jaw slightly open: the aligner path is free
+    const lo = -(bl.min.y + lower.position.y);                 // the fade works in WORLD height (group is offset)
+    this.gL.userData.u.uFade.value.set(lo - 7.5, lo - 2.0);
     // whole tooth 11 (x-ray of the root in scene 9)
     this.t11full = M.tooth11_full; this.t11full.material = this.enamel('#f1e8da'); this.t11full.material.transparent = true;
     this.t11full.visible = false; this.t11full.renderOrder = 10; upper.add(this.t11full);
@@ -288,7 +289,7 @@ export class Film {
     this.overlaySeries(t);
     this.drawKeywords(t);
     x.restore();
-    this.drawTop(win(t, 0, OUTRO_T0 + 0.9, 0.01, 0.9));
+    this.drawTop(win(t, -1, OUTRO_T0 + 0.9, 0.01, 0.9));   // brand line from the first frame
     if (t >= OUTRO_T0 - 0.6) { x.save(); x.globalAlpha = smooth((t - OUTRO_T0 + 0.6) / 0.6); x.drawImage(backgroundCanvas(), 0, 0); x.restore(); drawOutro(x, t - OUTRO_T0); }
   }
 
