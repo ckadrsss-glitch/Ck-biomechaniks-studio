@@ -2,7 +2,8 @@
 
 ## Productions
 - `production/space-bolton` — Space Analysis × Bolton Analysis.
-  - **v2** (current): [storyboard](production/space-bolton/v2/docs/STORYBOARD.md) · [asset audit](production/space-bolton/v2/docs/AUDIT.md) · [VO script](production/space-bolton/v2/docs/SCRIPT.md) — anatomical Z-Anatomy teeth from CK-BIOMECHANICS-3D, 16 keyframes for approval.
+  - **Final (RU, 75 s):** `production/space-bolton/v2/out/final/` — master + Instagram (≤ 25 MB), cover `out/cover_model-analysis_space-bolton.png`. Docs: [script](production/space-bolton/v2/docs/SCRIPT.md) · [QA](production/space-bolton/v2/docs/QA.md) · [storyboard](production/space-bolton/v2/docs/STORYBOARD.md) · [asset audit](production/space-bolton/v2/docs/AUDIT.md).
+  - Rebuild: `node production/space-bolton/v2/tools/audio.mjs` · `node production/space-bolton/v2/tools/render.mjs video 1 30` (F0/F1/PORT for parallel workers) · `production/space-bolton/v2/tools/encode.sh` · `node production/space-bolton/v2/tools/cover.mjs`.
   - v1 (rejected, kept for history): [storyboard](production/space-bolton/STORYBOARD.md).
 
 v2 player: `npm run preview`, then open http://localhost:5178/production/space-bolton/v2/

@@ -64,15 +64,27 @@ export const COL = {
   risk: '#E56B52',       // standard error/risk — the detected problem only
   ok: '#2de2d0',
   text: '#ffffff', mute: '#9aa6b2',
-  bg0: '#2a2f36', bg1: '#1b1f24', bg2: '#101317', // graphite (author request) — see docs/AUDIT.md
+  bg0: '#0a1730', bg1: '#06101f', bg2: '#02060d', // brand navy (brand.js) — final production
 };
 
 export const DURATION = 75;
+// Voice-over (Prince Nuri, eleven_multilingual_v2): file, start (s) on the film timeline.
+// The whole edit is cut to these starts and to the word timings in docs/SCRIPT.md.
+export const VO = [
+  { id: 'S01', file: 'assets/voice/vo1.mp3', start: 0.25 },
+  { id: 'S02a', file: 'assets/voice/vo2.mp3', start: 7.26 },
+  { id: 'S02b', file: 'assets/voice/vo3.mp3', start: 16.2 },
+  { id: 'S03', file: 'assets/voice/vo4.mp3', start: 23.59 },
+  { id: 'S04', file: 'assets/voice/vo5.mp3', start: 29.01 },
+  { id: 'S05a', file: 'assets/voice/vo6.mp3', start: 39.74 },
+  { id: 'S05b', file: 'assets/voice/vo7.mp3', start: 53.79 },
+  { id: 'S06', file: 'assets/voice/vo8.mp3', start: 62.5 },
+];
 export const SCENES = [
-  { id: '01', name: 'TRIPLE HOOK', t0: 0, t1: 7 },
-  { id: '02', name: 'SPACE ANALYSIS', t0: 7, t1: 31 },
-  { id: '03', name: 'SECOND HOOK', t0: 31, t1: 38 },
-  { id: '04', name: 'BOLTON ANALYSIS', t0: 38, t1: 57 },
-  { id: '05', name: 'CLINICAL REVEAL', t0: 57, t1: 67 },
-  { id: '06', name: 'CONCLUSION', t0: 67, t1: 74 },
+  { id: '01', name: 'TRIPLE HOOK', t0: 0, t1: 7.0 },
+  { id: '02', name: 'SPACE ANALYSIS', t0: 7.0, t1: 23.4 },
+  { id: '03', name: 'REHOOK', t0: 23.4, t1: 28.8 },
+  { id: '04', name: 'BOLTON ANALYSIS', t0: 28.8, t1: 39.7 },
+  { id: '05', name: 'CLINICAL REVEAL', t0: 39.7, t1: 62.3 },
+  { id: '06', name: 'CONCLUSION', t0: 62.3, t1: 75 },
 ];

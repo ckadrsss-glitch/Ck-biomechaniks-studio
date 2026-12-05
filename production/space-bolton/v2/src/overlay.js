@@ -1,13 +1,14 @@
 // 2D layer: brand label, kinetic typography, measuring instruments, large formulas.
 import * as THREE from 'three';
-import { drawLogo } from './brand.js';
+import { drawOutro } from './brand.js';
 import { clamp, ease, easeOut, lerp, track } from './director.js';
 
 const FONT = 'Montserrat, system-ui, sans-serif';
 const MONO = 'Montserrat, system-ui, sans-serif';
 const win = (t, a, b, fi = 0.35, fo = 0.35) => clamp((t - a) / fi) * clamp((b - t) / fo);
 const prog = (t, a, d) => easeOut((t - a) / d);
-const fmt = (v, d = 1) => (v < -0.00001 ? '−' : '') + Math.abs(v).toFixed(d);
+// Russian edition: decimal comma
+const fmt = (v, d = 1) => (v < -0.00001 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
 
 export class Overlay {
   constructor(canvas, W, H, res) { this.c = canvas; this.W = W; this.H = H; this.res = res; canvas.width = W * res; canvas.height = H * res; this.g = canvas.getContext('2d'); }
@@ -109,15 +110,26 @@ export class Overlay {
   // ------------------------------------------------------------ frame
   frame(t, s, X) {
     const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(this.res, 0, 0, this.res, 0, 0);
-    const { camera, ALL, upper, lower, NUM, COL } = X;
+    const { camera, ALL, upper, NUM, COL, effW } = X;
     const P = (v) => { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * this.W, y: (1 - p.y) / 2 * this.H }; };
     const Wt = (fdi, local) => local.clone().applyMatrix4(ALL[fdi].world);
-    const ends = (fdi) => { const t0 = ALL[fdi]; return [P(Wt(fdi, t0.mesL)), P(Wt(fdi, t0.disL))]; };
-    const SP = COL.space, PR = COL.prop, RK = COL.risk;
+    // contact (max-width) end points of a crown, following the approximal change shown on the rows
+    const ends = (fdi) => {
+      const t0 = ALL[fdi], u = t0.mesh.material.userData.u, dm = u.uMes.value, dd = u.uDis.value;
+      return [P(Wt(fdi, t0.mesL.clone().setX(t0.mesL.x + dm))), P(Wt(fdi, t0.disL.clone().setX(t0.disL.x - dd)))];
+    };
+    const SP = COL.space, PR = COL.prop, RK = COL.risk, MUTE = '#cfd6dd';
+    const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-    // scrim at the top for headline legibility
-    { const gr = g.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, 'rgba(16,18,22,0.78)'); gr.addColorStop(1, 'rgba(16,18,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, this.W, 520); }
-    this.text('CK BIOMECHANICS', 540, 96, { size: 26, weight: 600, align: 'center', tracking: 8, alpha: 0.9 * clamp((72.4 - t) / 0.4) });
+    // scrims (brand navy) for headline / caption legibility
+    { const gr = g.createLinearGradient(0, 0, 0, 520); gr.addColorStop(0, 'rgba(3,9,20,0.78)'); gr.addColorStop(1, 'rgba(3,9,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, this.W, 520); }
+    { const gr = g.createLinearGradient(0, 1380, 0, 1920); gr.addColorStop(0, 'rgba(3,9,20,0)'); gr.addColorStop(1, 'rgba(3,9,20,0.72)'); g.fillStyle = gr; g.fillRect(0, 1380, this.W, 540); }
+    this.text('CK BIOMECHANICS', 540, 96, { size: 26, weight: 600, align: 'center', tracking: 8, alpha: 0.9 * clamp((72.6 - t) / 0.4) });
+    // model disclaimer + source (measurement scenes)
+    if (t > 7.4 && t < 62.4) {
+      const a = win(t, 7.6, 62.3, 0.5, 0.4) * 0.62;
+      this.text(t > 28.8 ? 'Условная учебная модель · Bolton WA. Angle Orthod. 1958;28:113–130' : 'Условная учебная модель', 540, 1896, { size: 19, weight: 500, align: 'center', alpha: a, color: MUTE, shadow: false });
+    }
 
     // ---------- overjet: horizontal, from the labial face of 41 to the incisal edge of 11
     const ojLine = (k, col, label) => {
@@ -131,15 +143,14 @@ export class Overlay {
       if (label) this.pill((a.x + b.x) / 2, a.y + 78, label, col, { size: 24, alpha: clamp(k * 1.4) });
     };
 
-    // ================================================= 01 TRIPLE HOOK 0–7
-    this.kinetic([{ w: 'STRAIGHT' }, { w: 'TEETH' }], t, 0.35, 6.8, 540, 230, { size: 92, weight: 800 });
-    this.kinetic([{ w: '≠', c: RK }, { w: 'CORRECT' }, { w: 'OCCLUSION' }], t, 4.1, 6.8, 540, 338, { size: 80, weight: 800 });
-    if (t > 4.4 && t < 7.2) ojLine(prog(t, 4.5, 0.7) * clamp((7.2 - t) / 0.3), RK, 'OVERJET');
+    // ================================================= 01 TRIPLE HOOK 0–7  («Зубы выровнены, места достаточно…»)
+    this.kinetic([{ w: 'STRAIGHT' }, { w: 'TEETH' }], t, 0.25, 6.8, 540, 230, { size: 92, weight: 800 });
+    this.kinetic([{ w: '≠', c: RK }, { w: 'CORRECT' }, { w: 'OCCLUSION' }], t, 3.9, 6.8, 540, 338, { size: 80, weight: 800 });
+    if (t > 4.5 && t < 7.0) ojLine(prog(t, 4.6, 0.7) * clamp((7.0 - t) / 0.3), RK, 'INCREASED OVERJET');
 
-    // ================================================= 02 SPACE ANALYSIS 7–31
-    this.kinetic([{ w: 'SPACE' }, { w: 'ANALYSIS', c: SP }], t, 7.3, 11.4, 540, 230, { size: 76, weight: 800 });
-    if (t > 7.3 && t < 9.6) this.pill(540, 318, 'INITIAL MODEL', '#cfd6dd', { size: 22, alpha: win(t, 7.4, 9.6) });
-    // segments: boundaries at the midline, the mesial of 14/24 (= distal end of the anterior segments) and distal of 16/26
+    // ================================================= 02 SPACE ANALYSIS 7–23.4
+    this.kinetic([{ w: 'SPACE' }, { w: 'ANALYSIS', c: SP }], t, 7.7, 10.9, 540, 230, { size: 76, weight: 800 });
+    if (t > 7.7 && t < 9.6) this.pill(540, 318, 'INITIAL MODEL', MUTE, { size: 22, alpha: win(t, 7.8, 9.5) });
     const segS = () => {
       const t14 = upper.teeth[14], t24 = upper.teeth[24], t16 = upper.teeth[16], t26 = upper.teeth[26];
       return { r: t14.s - t14.w / 2, l: t24.s - t24.w / 2, r6: t16.s + t16.w / 2, l6: t26.s + t26.w / 2 };
@@ -151,195 +162,216 @@ export class Overlay {
       this.line(P(A), P(B), col, 3, alpha, false);
     };
     const segLabel = (sv, txt, col, alpha, inset = -15) => { const N = upper.arch.normal(sv); const p = P(upper.archPoint(sv, 1).addScaledVector(N, inset).applyMatrix4(UMw)); this.pill(p.x, p.y, txt, col, { size: 20, alpha }); };
-    if (t > 9.4 && t < 31.2) {
-      const S = segS(); const a = win(t, 9.4, 31.0, 0.4, 0.4) * (t > 15.6 && t < 25.2 ? 0 : 1);
+    const S = segS();
+    if (t > 8.8 && t < 23.4) {
+      const a = win(t, 8.8, 23.3, 0.4, 0.4) * (t > 11.0 && t < 20.2 ? clamp(Math.max(11.3 - t, t - 19.9) / 0.3) : 1);
       if (a > 0) {
-        [[0, 9.5], [-S.r, 9.9], [S.l, 10.3], [-S.r6, 10.7], [S.l6, 11.1]].forEach(([sv, t0]) => boundary(sv, a * prog(t, t0, 0.4)));
-        if (t < 27.4) {
-          segLabel(-S.r / 2, 'R · ANT', SP, a * prog(t, 9.9, 0.4), 9);
-          segLabel(S.l / 2, 'L · ANT', '#ffffff', a * prog(t, 10.3, 0.4) * 0.8, 9);
-          segLabel(-(S.r + S.r6) / 2, 'R · POST', '#ffffff', a * prog(t, 10.7, 0.4) * 0.8, -13);
-          segLabel((S.l + S.l6) / 2, 'L · POST', '#ffffff', a * prog(t, 11.1, 0.4) * 0.8, -13);
+        [[0, 8.9], [-S.r, 9.1], [S.l, 9.3], [-S.r6, 9.5], [S.l6, 9.7]].forEach(([sv, t0]) => boundary(sv, a * prog(t, t0, 0.4)));
+        if (t < 15) {
+          segLabel(-S.r / 2, 'R · ANT', SP, a * prog(t, 9.1, 0.4), 9);
+          segLabel(S.l / 2, 'L · ANT', '#ffffff', a * prog(t, 9.3, 0.4) * 0.8, 9);
+          segLabel(-(S.r + S.r6) / 2, 'R · POST', '#ffffff', a * prog(t, 9.5, 0.4) * 0.8, -13);
+          segLabel((S.l + S.l6) / 2, 'L · POST', '#ffffff', a * prog(t, 9.7, 0.4) * 0.8, -13);
         }
       }
     }
-    // available space: wire along the arch (midline → mesial of 14), then straightened to the ruler
-    const S = segS();
+    // available space: wire along the arch (midline → mesial of 14) «Измеряем доступное место в зубной дуге», then straightened to a ruler
     const wireN = 50;
-    const straighten = track([[0, 0], [14.4, 0], [16.0, 1], [24.4, 1], [25.6, 0]], t);
-    const wireOn = t > 11.8 && t < 26.4;
-    let wirePts = [];
-    if (wireOn) {
+    const straighten = track([[0, 0], [10.9, 0], [11.9, 1], [18.9, 1], [19.8, 0]], t);
+    if (t > 9.4 && t < 20.3) {
+      const wirePts = [];
       for (let i = 0; i <= wireN; i++) {
-        const f = i / wireN, sv = -S.r * f;                     // arc position (right side → negative)
-        const Aw = archW(sv, -1.2);
-        const len = S.r * f;                                      // arc length from the midline
-        const Bw = new THREE.Vector3(12 - len, -36 - 2.6, 22);    // straight ruler under the measuring row
-        wirePts.push(P(Aw.lerp(Bw, straighten)));
+        const f = i / wireN, sv = -S.r * f, len = S.r * f;
+        wirePts.push(P(archW(sv, -1.2).lerp(V3(12 - len, -38.6, 22), straighten)));
       }
-      const k = prog(t, 11.9, 1.6) * clamp((26.4 - t) / 0.4);
+      const k = prog(t, 9.5, 1.3) * clamp((20.3 - t) / 0.4);
       this.poly(wirePts, SP, 5, 1, k);
       if (k > 0.98) { this.dot(wirePts[0], SP, 7); this.dot(wirePts[wireN], SP, 7); }
-      // ruler ticks when straight
       if (straighten > 0.98) {
-        const a = clamp((t - 16.0) / 0.4) * clamp((24.4 - t) / 0.3);
-        for (let mm = 0; mm <= Math.round(S.r); mm++) {
-          const p = P(new THREE.Vector3(12 - mm, -38.6, 22)); const L = mm % 5 === 0 ? 16 : 8;
-          this.line({ x: p.x, y: p.y }, { x: p.x, y: p.y + L }, SP, 2, a * 0.85, false);
-        }
+        const a = clamp((t - 11.9) / 0.4) * clamp((18.9 - t) / 0.3);
+        for (let mm = 0; mm <= Math.round(S.r); mm++) { const p = P(V3(12 - mm, -38.6, 22)); this.line({ x: p.x, y: p.y }, { x: p.x, y: p.y + (mm % 5 === 0 ? 16 : 8) }, SP, 2, a * 0.85, false); }
       }
       const lp = wirePts[Math.floor(wireN / 2)];
-      const av = S.r; // live: equals 21.0 in the initial model
-      if (t < 14.4) this.text('AVAILABLE', lp.x - 40, lp.y + 70, { size: 30, weight: 700, color: SP, alpha: prog(t, 12.6, 0.5), align: 'center', tracking: 3 });
-      if (t > 16.0 && t < 24.4) {
-        const p0 = P(new THREE.Vector3(12, -38.6, 22)), p1 = P(new THREE.Vector3(12 - av, -38.6, 22));
-        const a = win(t, 16.1, 24.3);
+      if (t < 10.9) this.text('AVAILABLE', lp.x - 40, lp.y + 70, { size: 30, weight: 700, color: SP, alpha: prog(t, 10.0, 0.4) * clamp((10.9 - t) / 0.2), align: 'center', tracking: 3 });
+      if (t > 11.9 && t < 18.9) {
+        const p0 = P(V3(12, -38.6, 22)), p1 = P(V3(12 - S.r, -38.6, 22)), a = win(t, 11.95, 18.85);
         this.text('AVAILABLE', (p0.x + p1.x) / 2, p0.y + 64, { size: 30, weight: 700, color: SP, alpha: a, align: 'center', tracking: 3 });
-        this.text(av.toFixed(1) + ' mm', (p0.x + p1.x) / 2, p0.y + 116, { size: 52, weight: 800, color: SP, alpha: a, align: 'center' });
+        this.text(fmt(S.r) + ' mm', (p0.x + p1.x) / 2, p0.y + 116, { size: 52, weight: 800, color: SP, alpha: a, align: 'center' });
       }
     }
-    // required: callipers on 11, 12, 13 in the measuring row, then the running sum
-    if (t > 17.2 && t < 24.6) {
-      const a = clamp((24.5 - t) / 0.3);
-      [[11, 17.5], [12, 19.1], [13, 20.7]].forEach(([f, t0]) => { const [m, d] = ends(f); this.caliperH(m, d, '#ffffff', prog(t, t0, 0.55), ALL[f].md.toFixed(1), 1, a, 34, 46); });
-      const k1 = prog(t, 18.0, 0.4), k2 = prog(t, 19.6, 0.4), k3 = prog(t, 21.2, 0.4), k4 = prog(t, 22.2, 0.5);
-      const parts = [{ txt: '9.2', a: k1 }, { txt: '+ 7.0', a: k2 }, { txt: '+ 7.8', a: k3 }, { txt: '= 24.0 mm', a: k4 }];
-      let x = 540 - (this.width('9.2 + 7.0 + 7.8 = 24.0 mm', 60, 800) / 2);
+    // required: each crown measured as it leaves the arch, then the widths add up contact to contact
+    if (t > 12.1 && t < 19.0) {
+      const a = clamp((18.95 - t) / 0.3);
+      [[11, 12.15], [12, 12.85], [13, 13.55]].forEach(([f, t0]) => { const [m, d] = ends(f); this.caliperH(m, d, '#ffffff', prog(t, t0, 0.45), fmt(ALL[f].md), 1, a, 34, 46); });
+      const parts = [{ txt: '9,2', a: prog(t, 12.45, 0.35) }, { txt: '+ 7,0', a: prog(t, 13.15, 0.35) }, { txt: '+ 7,8', a: prog(t, 13.85, 0.35) }, { txt: '= 24,0 mm', a: prog(t, 14.75, 0.4) }];
+      let x = 540 - (this.width('9,2 + 7,0 + 7,8 = 24,0 mm', 60, 800) / 2);
       for (const pp of parts) { this.text(pp.txt, x, 1640, { size: 60, weight: 800, alpha: pp.a * a }); x += this.width(pp.txt + ' ', 60, 800); }
-      this.text('REQUIRED', 540, 1560, { size: 30, weight: 700, align: 'center', tracking: 4, alpha: k1 * a, color: '#dfe5ea' });
+      this.text('REQUIRED', 540, 1560, { size: 30, weight: 700, align: 'center', tracking: 4, alpha: prog(t, 12.45, 0.35) * a, color: '#dfe5ea' });
     }
-    // comparison: the row (24.0) overruns the ruler (21.0) by 3.0 mm — at the canine end
-    if (t > 22.4 && t < 24.6) {
-      const a = win(t, 22.5, 24.5, 0.3, 0.3);
-      const p21 = P(new THREE.Vector3(12 - 21, -38.6, 22)), p24 = P(new THREE.Vector3(12 - 24, -38.6, 22));
-      const top = P(new THREE.Vector3(12 - 21, -14, 22));
+    // comparison: the row (24,0) overruns the ruler (21,0) by 3,0 mm — at the canine end
+    if (t > 15.0 && t < 19.0) {
+      const a = win(t, 15.1, 18.95, 0.3, 0.3);
+      const p21 = P(V3(12 - 21, -38.6, 22)), p24 = P(V3(12 - 24, -38.6, 22)), top = P(V3(12 - 21, -24, 22));
       g.save(); g.globalAlpha = a * 0.35; g.fillStyle = RK; g.fillRect(p24.x, top.y, p21.x - p24.x, p21.y - top.y + 30); g.restore();
       this.line({ x: p21.x, y: top.y }, { x: p21.x, y: p21.y + 30 }, RK, 3, a, true, [10, 8]);
-      this.text('−3.0', (p21.x + p24.x) / 2, p21.y + 72, { size: 44, weight: 800, color: RK, align: 'center', alpha: a });
-      this.formula([{ txt: '21' }, { txt: '−' }, { txt: '24' }, { txt: '=' }, { txt: '−3 mm', c: RK }], 540, 1770, 84, a);
+      this.text('−3,0', (p21.x + p24.x) / 2, p21.y + 72, { size: 44, weight: 800, color: RK, align: 'center', alpha: a });
+      this.formula([{ txt: '21' }, { txt: '−' }, { txt: '24' }, { txt: '=' }, { txt: '−3 mm', c: RK }], 540, 1770, 84, a * prog(t, 15.3, 0.4));
     }
-    // where the 3 mm are missing: on the arch, between 12 and 14 where 13 is blocked out
-    if (t > 25.8 && t < 31.0) {
-      const a = win(t, 26.0, 30.9);
-      const s12 = upper.teeth[12], sr = S.r;
-      const pts = []; for (let i = 0; i <= 12; i++) pts.push(P(archW(-(sr - 3 + 3 * i / 12), -1.2)));
-      this.poly(pts, RK, 9, a);
-      const m = pts[6]; this.pill(m.x + 120, m.y - 10, '−3.0 mm', RK, { size: 26, alpha: a });
-    }
-    if (t > 27.4 && t < 31.0) {
-      const a = win(t, 27.5, 30.9);
-      segLabel(-S.r / 2, '−3.0', RK, a, 9); segLabel(S.l / 2, '0.0', SP, a, 9);
-      segLabel(-(S.r + S.r6) / 2, '0.0', SP, a, -13); segLabel((S.l + S.l6) / 2, '0.0', SP, a, -13);
-      this.kinetic([{ w: 'WHERE', c: SP }, { w: 'IS' }, { w: 'IT' }, { w: 'MISSING?' }], t, 27.6, 30.9, 540, 1640, { size: 64, weight: 800 });
+    // where: «…но и где именно» — the deficit sits in one segment, the other three are 0,0
+    if (t > 20.1 && t < 23.4) {
+      const a = win(t, 20.2, 23.3);
+      const pts = []; for (let i = 0; i <= 12; i++) pts.push(P(archW(-(S.r - 3 + 3 * i / 12), -1.2)));
+      this.poly(pts, RK, 9, a, prog(t, 20.2, 0.5));
+      const m = pts[6]; this.pill(m.x + 120, m.y - 10, '−3,0 mm', RK, { size: 26, alpha: a * prog(t, 20.5, 0.3) });
+      segLabel(-S.r / 2, '−3,0', RK, a * prog(t, 20.4, 0.3), 9); segLabel(S.l / 2, '0,0', SP, a * prog(t, 20.7, 0.3), 9);
+      segLabel(-(S.r + S.r6) / 2, '0,0', SP, a * prog(t, 20.9, 0.3), -13); segLabel((S.l + S.l6) / 2, '0,0', SP, a * prog(t, 21.1, 0.3), -13);
+      this.kinetic([{ w: 'NOT' }, { w: 'ONLY' }, { w: 'HOW' }, { w: 'MUCH —' }], t, 20.15, 23.3, 540, 1590, { size: 50, weight: 700, color: '#dfe5ea' });
+      this.kinetic([{ w: 'BUT' }, { w: 'WHERE', c: SP }], t, 21.95, 23.3, 540, 1700, { size: 80, weight: 800 });
     }
 
-    // ================================================= 03 SECOND HOOK 31–38
-    if (t > 31.0 && t < 33.8) {
-      const a = win(t, 31.1, 33.7, 0.3, 0.3);
+    // ================================================= 03 REHOOK 23.4–28.8  («Допустим, мы создали необходимое пространство…»)
+    if (t > 23.8 && t < 26.4) {
+      const a = win(t, 23.9, 26.3, 0.3, 0.3);
       const v = upper.teeth[14].s - upper.teeth[14].w / 2 - NUM.segReq; const zero = Math.abs(v) < 0.05;
       this.text('SPACE DISCREPANCY', 540, 1560, { size: 34, weight: 700, align: 'center', tracking: 4, alpha: a });
       this.text('= ' + (zero ? '0' : fmt(v)) + ' mm', 540, 1680, { size: 110, weight: 800, align: 'center', color: zero ? SP : RK, alpha: a });
     }
-    if (t > 34.8 && t < 38.0) ojLine(prog(t, 35.0, 0.6) * clamp((38.0 - t) / 0.3), RK, 'OVERJET');
-    this.kinetic([{ w: 'ENOUGH' }, { w: 'SPACE.', c: SP }], t, 34.6, 37.9, 540, 230, { size: 84, weight: 800 });
-    this.kinetic([{ w: 'SAME' }, { w: 'PROBLEM', c: RK }], t, 35.8, 37.9, 540, 338, { size: 84, weight: 800 });
+    if (t > 27.1 && t < 29.0) ojLine(prog(t, 27.2, 0.6) * clamp((29.0 - t) / 0.3), RK, 'INCREASED OVERJET');
+    this.kinetic([{ w: 'ENOUGH' }, { w: 'SPACE.', c: SP }], t, 26.85, 28.85, 540, 230, { size: 84, weight: 800 });
+    this.kinetic([{ w: 'SAME' }, { w: 'PROBLEM.', c: RK }], t, 27.35, 28.85, 540, 338, { size: 84, weight: 800 });
 
-    // ================================================= 04 BOLTON 38–57
-    this.kinetic([{ w: 'BOLTON' }, { w: 'ANALYSIS', c: PR }], t, 38.3, 41.6, 540, 230, { size: 76, weight: 800 });
-    if (t > 39.9 && t < 42.4) { const [m, d] = ends(11); this.caliperH(m, d, PR, prog(t, 40.0, 0.7), '9.2 mm', 1, clamp((42.4 - t) / 0.3), 56, 90); this.text('MAX. MESIODISTAL WIDTH', 540, 1640, { size: 32, weight: 700, align: 'center', tracking: 3, alpha: win(t, 40.3, 42.3), color: '#e7ecf0' }); }
-    const bolt = (f, t0, alpha, size = 26) => { const [m, d] = ends(f); const up = Math.floor(f / 10) <= 2; this.caliperH(m, d, PR, prog(t, t0, 0.45), ALL[f].md.toFixed(1), up ? 1 : -1, alpha, size, 26); };
-    if (t > 42.4 && t < 51.6) {
-      const a = clamp((51.5 - t) / 0.3);
-      [11, 12, 21, 13, 22, 23].forEach((f, i) => bolt(f, i === 0 ? 42.4 : 42.7 + (i - 1) * 0.42, a));
-      [41, 31, 42, 32, 43, 33].forEach((f, i) => bolt(f, 45.4 + i * 0.4, a));
-    }
-    // sums
-    const sumBar = (fdis, y, label, value, col, alpha) => {
+    // ================================================= 04 BOLTON 28.8–39.7
+    this.kinetic([{ w: 'BOLTON' }, { w: 'ANALYSIS', c: PR }], t, 29.1, 32.3, 540, 230, { size: 76, weight: 800 });
+    if (t > 30.1 && t < 31.4) { const [m, d] = ends(11); this.caliperH(m, d, PR, prog(t, 30.2, 0.6), '9,2 mm', 1, clamp((31.35 - t) / 0.3), 56, 140); this.text('MAX. MESIODISTAL WIDTH', 540, 1640, { size: 32, weight: 700, align: 'center', tracking: 3, alpha: win(t, 30.4, 31.3), color: '#e7ecf0' }); }
+    // sequential highlight: one crown at a time (calliper + value), then it hands over to the next
+    const bolt = (f, t0, size = 26, hold = 0.42) => { if (t < t0 || t > t0 + hold + 0.35) return; const [m, d] = ends(f); const up = Math.floor(f / 10) <= 2; this.caliperH(m, d, PR, prog(t, t0, 0.3), fmt(ALL[f].md), up ? 1 : -1, clamp((t0 + hold + 0.3 - t) / 0.3), size, 26); };
+    [12, 21, 13, 22, 23].forEach((f, i) => bolt(f, 31.8 + i * 0.27));
+    [41, 31, 42, 32, 43, 33].forEach((f, i) => bolt(f, 32.95 + i * 0.25));
+    const rowTop = () => P(V3(0, 16.2, 46)).y, rowBot = () => P(V3(0, -16.2, 46)).y;
+    const sumBar = (fdis, y, label, value, col, alpha, below) => {
+      if (alpha <= 0) return;
       const xs = fdis.flatMap((f) => ends(f).map((p) => p.x)); const x0 = Math.min(...xs), x1 = Math.max(...xs);
       this.line({ x: x0, y }, { x: x1, y }, col, 5, alpha); this.line({ x: x0, y: y - 14 }, { x: x0, y: y + 14 }, col, 4, alpha); this.line({ x: x1, y: y - 14 }, { x: x1, y: y + 14 }, col, 4, alpha);
-      this.text(label + '  ' + value, (x0 + x1) / 2, y + (y < 960 ? -30 : 60), { size: 40, weight: 800, color: col, align: 'center', alpha });
+      this.text(label + '  ' + value, (x0 + x1) / 2, y + (below ? 56 : -28), { size: 40, weight: 800, color: col, align: 'center', alpha });
     };
-    if (t > 48.0 && t < 51.6) {
-      const a = win(t, 48.1, 51.5);
-      sumBar([13, 12, 11, 21, 22, 23], 330, 'Σ UPPER 6', '48.0 mm', PR, a);
-      sumBar([43, 42, 41, 31, 32, 33], 1395, 'Σ LOWER 6', '35.0 mm', PR, a);
+    const U6 = [13, 12, 11, 21, 22, 23], L6 = [43, 42, 41, 31, 32, 33];
+    if (t > 34.8 && t < 37.2) {
+      const a = win(t, 34.9, 37.1);
+      sumBar(U6, rowTop(), 'Σ UPPER 6', '48,0 mm', PR, a);
+      sumBar(L6, rowBot(), 'Σ LOWER 6', '35,0 mm', PR, a * prog(t, 35.1, 0.3), true);
     }
-    if (t > 48.6 && t < 51.8) {
-      const a = win(t, 48.8, 51.7);
-      this.text('ANTERIOR RATIO', 540, 1560, { size: 34, weight: 800, align: 'center', tracking: 4, color: PR, alpha: a });
-      this.formula([{ frac: ['LOWER 6', 'UPPER 6'] }, { txt: '× 100%' }], 540, 1650, 56, a, prog(t, 48.8, 0.8));
-      this.text('mean  77.2 %', 540, 1830, { size: 46, weight: 800, align: 'center', alpha: a * prog(t, 49.6, 0.5), color: PR });
+    if (t > 34.9 && t < 37.3) {
+      const a = win(t, 35.0, 37.2);
+      this.text('ANTERIOR RATIO', 540, 1500, { size: 34, weight: 800, align: 'center', tracking: 4, color: PR, alpha: a });
+      this.formula([{ frac: ['LOWER 6', 'UPPER 6'] }, { txt: '× 100 %' }], 540, 1590, 56, a, prog(t, 35.0, 0.7));
+      this.text('mean  77,2 %', 540, 1780, { size: 50, weight: 800, align: 'center', alpha: a * prog(t, 35.7, 0.4), color: PR });
+      this.text('Bolton, 1958', 540, 1826, { size: 22, weight: 600, align: 'center', alpha: a * prog(t, 35.9, 0.4) * 0.8, color: MUTE });
     }
-    if (t > 51.5 && t < 57.0) {
-      const a = clamp((56.9 - t) / 0.3);
-      [14, 15, 16, 24, 25, 26, 44, 45, 46, 34, 35, 36].forEach((f, i) => bolt(f, 52.4 + (i % 3) * 0.5, a, 22));
+    if (t > 38.2 && t < 40.5) {
+      const a = win(t, 38.3, 40.4);
+      const U12 = [16, 15, 14, ...U6, 24, 25, 26], L12 = [46, 45, 44, ...L6, 34, 35, 36];
+      sumBar(U12, rowTop(), 'Σ UPPER 12', '96,0 mm', PR, a);
+      sumBar(L12, rowBot(), 'Σ LOWER 12', '86,0 mm', PR, a, true);
     }
-    if (t > 53.6 && t < 57.0) {
-      const a = win(t, 53.8, 56.9);
-      this.text('OVERALL RATIO', 540, 1560, { size: 34, weight: 800, align: 'center', tracking: 4, color: PR, alpha: a });
-      this.formula([{ frac: ['LOWER 12', 'UPPER 12'] }, { txt: '× 100%' }], 540, 1650, 56, a, prog(t, 53.8, 0.8));
-      this.text('mean  91.3 %', 540, 1830, { size: 46, weight: 800, align: 'center', alpha: a * prog(t, 54.6, 0.5), color: PR });
-      this.text('to the first molars', 540, 1880, { size: 26, weight: 600, align: 'center', alpha: a * 0.8, color: '#cfd6dd' });
+    if (t > 37.6 && t < 40.6) {
+      const a = win(t, 37.7, 40.5);
+      this.text('OVERALL RATIO', 540, 1500, { size: 34, weight: 800, align: 'center', tracking: 4, color: PR, alpha: a });
+      this.formula([{ frac: ['LOWER 12', 'UPPER 12'] }, { txt: '× 100 %' }], 540, 1590, 56, a, prog(t, 37.7, 0.7));
+      this.text('mean  91,3 %', 540, 1780, { size: 50, weight: 800, align: 'center', alpha: a * prog(t, 38.4, 0.4), color: PR });
+      this.text('first molar to first molar · Bolton, 1958', 540, 1826, { size: 22, weight: 600, align: 'center', alpha: a * 0.8, color: MUTE });
     }
 
-    // ================================================= 05 REVEAL 57–66
-    if (t > 57.6 && t < 61.0) {
-      const a = win(t, 57.8, 60.9);
-      this.formula([{ frac: ['35.0', '48.0'] }, { txt: '× 100 =' }, { txt: NUM.antRatio.toFixed(1) + '%', c: RK }], 540, 1620, 70, a, prog(t, 57.8, 1.0));
-      this.text('mean 77.2 %', 540, 1840, { size: 38, weight: 700, align: 'center', alpha: a * prog(t, 58.8, 0.4), color: '#cfd6dd' });
+    // ================================================= 05 CLINICAL REVEAL 39.7–62.3
+    // «…верхних передних зубов составляет 48 миллиметров, нижних — 35»
+    if (t > 42.8 && t < 52.6) {
+      const a = clamp((52.5 - t) / 0.35);
+      sumBar(U6, rowTop(), 'Σ UPPER 6', '48 mm', PR, a * prog(t, 42.95, 0.35));
+      sumBar(L6, rowBot(), 'Σ LOWER 6', '35 mm', PR, a * prog(t, 44.55, 0.35), true);
     }
-    // relative disproportion: the lower six define an expected upper six of 45.34 mm; the real 48.0 overruns it at both canines
-    if (t > 60.6 && t < 62.2) {
-      const a = win(t, 60.7, 62.1);
-      const half = NUM.idealUpper6 / 2, y = BOLT_Y_UP;
-      const pL = P(new THREE.Vector3(-half, y, 46)), pR = P(new THREE.Vector3(half, y, 46));
-      const qL = P(new THREE.Vector3(-NUM.upper6 / 2, y, 46)), qR = P(new THREE.Vector3(NUM.upper6 / 2, y, 46));
-      const top = P(new THREE.Vector3(0, 13, 46)).y;
-      g.save(); g.globalAlpha = a * 0.33; g.fillStyle = RK; g.fillRect(qL.x, top, pL.x - qL.x, pL.y - top); g.fillRect(pR.x, top, qR.x - pR.x, pR.y - top); g.restore();
+    // «Получаем 72,9 процента вместо референсных 77,2»
+    if (t > 46.3 && t < 52.6) {
+      const a = clamp((52.5 - t) / 0.35) * prog(t, 46.4, 0.4);
+      this.formula([{ frac: ['35', '48'] }, { txt: '× 100 %' }], 540, 1480, 46, a);
+      const k1 = prog(t, 46.95, 0.4), k2 = prog(t, 50.55, 0.4);
+      const w1 = this.width('72,9 %', 132, 800), wv = this.width('vs', 46, 700), w2 = this.width('77,2 %', 96, 800);
+      const tot = w1 + (wv + w2 + 60) * k2, x0 = 540 - tot / 2;
+      this.text('72,9 %', x0, 1720, { size: 132, weight: 800, color: RK, alpha: a * k1 });
+      if (k2 > 0) { this.text('vs', x0 + w1 + 24, 1710, { size: 46, weight: 700, color: MUTE, alpha: a * k2 }); this.text('77,2 %', x0 + w1 + wv + 52, 1714, { size: 96, weight: 800, color: PR, alpha: a * k2 }); }
+      this.text('mean (Bolton, 1958) — a population reference, not an individual target', 540, 1800, { size: 22, weight: 600, align: 'center', color: MUTE, alpha: a * prog(t, 50.9, 0.4) });
+    }
+    // two alternative calculations of the same discrepancy
+    const BY = 3.2;
+    if (t > 52.3 && t < 55.7) {
+      const a = win(t, 52.4, 55.6);
+      const half = NUM.idealUpper6 / 2;
+      const pL = P(V3(-half, BY, 46)), pR = P(V3(half, BY, 46)), qL = P(V3(-NUM.upper6 / 2, BY, 46)), qR = P(V3(NUM.upper6 / 2, BY, 46));
+      const top = P(V3(0, 15, 46)).y;
+      g.save(); g.globalAlpha = a * 0.3; g.fillStyle = RK; g.fillRect(qL.x, top, pL.x - qL.x, pL.y - top); g.fillRect(pR.x, top, qR.x - pR.x, pR.y - top); g.restore();
       this.line({ x: pL.x, y: top }, pL, RK, 3, a, true, [9, 7]); this.line({ x: pR.x, y: top }, pR, RK, 3, a, true, [9, 7]);
+      const b = a * prog(t, 53.3, 0.4), hl = NUM.idealLower6 / 2;
+      const lL = P(V3(-hl, -BY, 46)), lR = P(V3(hl, -BY, 46)), bot = P(V3(0, -14.5, 46)).y;
+      this.line({ x: lL.x, y: bot }, lL, SP, 3, b, true, [9, 7]); this.line({ x: lR.x, y: bot }, lR, SP, 3, b, true, [9, 7]);
+      this.text('UPPER · RELATIVE EXCESS', 540, 1470, { size: 26, weight: 800, align: 'center', tracking: 3, color: RK, alpha: a });
+      this.formula([{ txt: '48' }, { txt: '−' }, { txt: '35 / 0,772' }, { txt: '=' }, { txt: '2,66 mm', c: RK }], 540, 1530, 54, a, prog(t, 52.4, 0.7));
+      this.text('LOWER · RELATIVE DEFICIENCY', 540, 1660, { size: 26, weight: 800, align: 'center', tracking: 3, color: SP, alpha: b });
+      this.formula([{ txt: '48 × 0,772' }, { txt: '−' }, { txt: '35' }, { txt: '=' }, { txt: '2,06 mm', c: SP }], 540, 1720, 54, b, prog(t, 53.3, 0.7));
+      this.text('one discrepancy · two ways to express it', 540, 1830, { size: 24, weight: 600, align: 'center', color: MUTE, alpha: a * prog(t, 54.0, 0.4) });
     }
-    if (t > 60.6 && t < 62.4) {
-      const a = win(t, 60.7, 62.3);
-      this.formula([{ txt: '48' }, { txt: '−' }, { frac: ['35', '0.772'] }, { txt: '=' }, { txt: NUM.upperExcess.toFixed(2) + ' mm', c: RK }], 540, 1620, 66, a, prog(t, 60.7, 0.8));
-      this.text('relative excess of the upper anterior teeth', 540, 1840, { size: 30, weight: 600, align: 'center', alpha: a * 0.9, color: '#e3e8ec' });
+    // option A — IPR on the upper anteriors (approximal surfaces only; red = removed enamel)
+    if (t > 55.5 && t < 57.9) {
+      const a = win(t, 55.6, 57.8, 0.3, 0.3);
+      this.pill(540, 300, 'OPTION A', SP, { size: 24, alpha: a });
+      this.text('IPR · UPPER ANTERIORS', 540, 392, { size: 44, weight: 800, align: 'center', alpha: a, tracking: 1 });
+      this.text('approximal enamel reduction', 540, 440, { size: 26, weight: 600, align: 'center', alpha: a * 0.9, color: '#e3e8ec' });
+      this.text('2,66 mm = calculated discrepancy, not an IPR prescription', 540, 1800, { size: 24, weight: 600, align: 'center', alpha: a * prog(t, 56.2, 0.4), color: MUTE });
     }
-    // IPR distributed over several contacts (never one tooth/one contact)
-    if (t > 61.8 && t < 64.4) {
-      const a = win(t, 61.9, 64.3);
-      const k = clamp((t - 61.7) / 1.3);
-      const contacts = [[13, 'd'], [13, 'm'], [12, 'm'], [11, 'm'], [22, 'm'], [23, 'm'], [23, 'd']];
-      for (const [f, w] of contacts) {
-        const t0 = ALL[f]; const p = Wt(f, w === 'd' ? t0.disL : t0.mesL); const pp = P(p);
-        g.save(); g.globalAlpha = a * (1 - k * 0.7); g.fillStyle = RK; g.shadowColor = RK; g.shadowBlur = 10; g.fillRect(pp.x - 2.5, pp.y - 70 + k * 120, 5, 70); g.restore();
-      }
-      this.text('IPR · UPPER', 540, 1580, { size: 34, weight: 800, align: 'center', tracking: 3, color: SP, alpha: a });
-      this.text('Σ −2.66 mm', 540, 1680, { size: 76, weight: 800, align: 'center', alpha: a });
-      this.text('distributed over several contacts', 540, 1740, { size: 30, weight: 600, align: 'center', alpha: a * 0.9, color: '#dfe5ea' });
+    if (t > 57.35 && t < 58.3) { const a = win(t, 57.45, 58.2, 0.15, 0.25); this.text('OR', 540, 980, { size: 120, weight: 800, align: 'center', base: 'middle', alpha: a, glow: 'rgba(3,9,20,0.9)' }); }
+    // option B — restorations on the lower anteriors (translucent material on the approximal surfaces)
+    if (t > 57.8 && t < 60.3) {
+      const a = win(t, 57.9, 60.2, 0.3, 0.3);
+      this.pill(540, 1450, 'OPTION B', SP, { size: 24, alpha: a });
+      this.text('RESTORATIONS · LOWER ANTERIORS', 540, 1545, { size: 40, weight: 800, align: 'center', alpha: a, tracking: 1 });
+      this.text('approximal build-ups · calculated deficiency 2,06 mm', 540, 1595, { size: 26, weight: 600, align: 'center', alpha: a * 0.9, color: '#e3e8ec' });
     }
-    if (t > 64.3 && t < 66.4) {
-      const a = win(t, 64.4, 66.3);
-      this.text('OR  RESTORATIONS · LOWER', 540, 1580, { size: 34, weight: 800, align: 'center', tracking: 3, color: SP, alpha: a });
-      this.text('Σ +2.06 mm', 540, 1680, { size: 76, weight: 800, align: 'center', alpha: a });
-      this.text('48 × 0.772 = 37.06 mm', 540, 1740, { size: 30, weight: 600, align: 'center', alpha: a * 0.9, color: '#dfe5ea' });
-    }
-    if (t > 62.0 && t < 66.6) {
-      const a = win(t, 62.1, 66.5);
-      const words = ['tooth morphology', 'esthetics', 'incisor position', 'enamel', 'full records'];
-      this.text('Options, not prescriptions. The choice depends on', 540, 1820, { size: 24, weight: 600, align: 'center', alpha: a * 0.9, color: '#cfd6dd' });
-      this.text(words.join(' · '), 540, 1856, { size: 24, weight: 700, align: 'center', alpha: a, color: '#ffffff' });
-    }
-
-    // ================================================= 06 CONCLUSION 66–75
-    if (t > 68.6 && t < 71.2) { ojLine(prog(t, 68.9, 0.6) * clamp((71.2 - t) / 0.3), SP, 'OVERJET'); this.pill(540, 1720, 'ILLUSTRATIVE OUTCOME', '#cfd6dd', { size: 22, alpha: win(t, 68.8, 71.1) }); }
-    this.kinetic([{ w: 'SPACE', c: SP }, { w: '+' }, { w: 'PROPORTION', c: PR }], t, 66.4, 70.2, 540, 230, { size: 70, weight: 800 });
-    this.kinetic([{ w: 'DIAGNOSE' }, { w: 'BEFORE' }, { w: 'YOU' }, { w: 'MOVE.' }], t, 70.3, 72.6, 540, 1640, { size: 72, weight: 800, stagger: 0.14 });
-    if (t >= 72.0) { // brand outro (timings of brand.js drawOutro) on this film's graphite background; logo drawn by brand.js
-      const u = t - 72.0, e = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-      g.save(); g.globalAlpha = e(u / 0.9); const gr = g.createRadialGradient(540, 860, 0, 540, 960, 1300); gr.addColorStop(0, COL.bg0); gr.addColorStop(0.5, COL.bg1); gr.addColorStop(1, COL.bg2); g.fillStyle = gr; g.fillRect(0, 0, this.W, this.H); g.restore();
-      drawLogo(g, 540, this.H * 0.455, { circleA: e((u - 0.55) / 0.8), wordA: e((u - 1.15) / 0.8) });
+    // «Выбор зависит от клинической ситуации»
+    if (t > 59.6 && t < 62.4) {
+      const a = win(t, 59.7, 62.3);
+      this.kinetic([{ w: 'THE' }, { w: 'CHOICE', c: SP }, { w: 'DEPENDS' }, { w: 'ON' }], t, 59.65, 62.3, 540, 1600, { size: 62, weight: 800 });
+      this.kinetic([{ w: 'THE' }, { w: 'CLINICAL' }, { w: 'SITUATION' }], t, 60.5, 62.3, 540, 1690, { size: 62, weight: 800 });
+      this.text('morphology · esthetics · enamel · incisor position · full records', 540, 1780, { size: 24, weight: 600, align: 'center', alpha: a * prog(t, 61.0, 0.4), color: MUTE });
     }
 
-    if (!X.render) this.text(`v2 · ${t.toFixed(2)}s`, 1050, 1900, { size: 18, weight: 600, align: 'right', alpha: 0.5 });
+    // ================================================= 06 CONCLUSION 62.3–75
+    this.kinetic([{ w: 'SPACE', c: SP }, { w: '→' }, { w: 'HOW' }, { w: 'MUCH' }], t, 62.6, 69.9, 540, 230, { size: 66, weight: 800 });
+    this.kinetic([{ w: 'BOLTON', c: PR }, { w: '→' }, { w: 'HOW' }, { w: 'WELL' }, { w: 'SIZES' }, { w: 'MATCH' }], t, 65.85, 69.9, 540, 320, { size: 50, weight: 800 });
+    if (t > 62.6 && t < 64.6) this.pill(540, 1600, 'INITIAL MODEL', MUTE, { size: 22, alpha: win(t, 62.7, 64.5) });
+    if (t > 64.6 && t < 70.0) {
+      const a = win(t, 64.7, 69.9);
+      this.pill(540, 1600, 'ILLUSTRATIVE OUTCOME', SP, { size: 22, alpha: a });
+      this.text('one possible result of comprehensive orthodontic planning', 540, 1668, { size: 24, weight: 600, align: 'center', alpha: a * 0.9, color: '#e3e8ec' });
+      this.text('the Bolton correction alone does not guarantee a normal overjet', 540, 1706, { size: 22, weight: 600, align: 'center', alpha: a * 0.8, color: MUTE });
+    }
+    if (t > 67.3 && t < 70.0) ojLine(prog(t, 67.4, 0.6) * clamp((70.0 - t) / 0.3), SP, 'OVERJET');
+    this.kinetic([{ w: 'DIAGNOSE' }], t, 70.0, 72.7, 540, 1580, { size: 96, weight: 800 });
+    this.kinetic([{ w: 'BEFORE' }, { w: 'YOU' }, { w: 'MOVE.', c: SP }], t, 70.35, 72.7, 540, 1690, { size: 80, weight: 800, stagger: 0.14 });
+    // brand outro (brand.js): content dissolves into the unchanged navy background, CK circle, then BIOMECHANICS
+    if (t >= 72.4) drawOutro(g, (t - 72.4) * (3.0 / 2.6), { w: this.W, h: this.H });
+
+    if (!X.render) this.text(`final · ${t.toFixed(2)}s`, 1050, 1900, { size: 18, weight: 600, align: 'right', alpha: 0.5 });
+  }
+
+  // cover: clean model frame + title (rendered with ?cover=1)
+  cover() {
+    const g = this.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.c.width, this.c.height); g.setTransform(this.res, 0, 0, this.res, 0, 0);
+    { const gr = g.createLinearGradient(0, 0, 0, 760); gr.addColorStop(0, 'rgba(3,9,20,0.92)'); gr.addColorStop(1, 'rgba(3,9,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, this.W, 760); }
+    { const gr = g.createLinearGradient(0, 1180, 0, 1920); gr.addColorStop(0, 'rgba(3,9,20,0)'); gr.addColorStop(1, 'rgba(3,9,20,0.9)'); g.fillStyle = gr; g.fillRect(0, 1180, this.W, 740); }
+    this.text('CK BIOMECHANICS', 540, 96, { size: 26, weight: 600, align: 'center', tracking: 8, alpha: 0.9 });
+    this.text('MODEL ANALYSIS', 540, 300, { size: 58, weight: 700, align: 'center', tracking: 10, color: '#dfe5ea' });
+    const w1 = this.width('SPACE', 104, 800), w2 = this.width('&', 104, 800), w3 = this.width('BOLTON', 104, 800), sp = 34, tot = w1 + w2 + w3 + 2 * sp;
+    let x = 540 - tot / 2;
+    this.text('SPACE', x, 450, { size: 104, weight: 800, color: '#2de2d0' }); x += w1 + sp;
+    this.text('&', x, 450, { size: 104, weight: 800 }); x += w2 + sp;
+    this.text('BOLTON', x, 450, { size: 104, weight: 800, color: '#ff9a3c' });
+    this.text('сколько места нужно · насколько размеры соответствуют', 540, 535, { size: 28, weight: 600, align: 'center', color: '#cfd6dd' });
   }
 }
-const BOLT_Y_UP = 3.2;

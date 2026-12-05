@@ -1,2 +1,5 @@
 node_modules/
 production/**/out/frames/
+production/**/out/check/
+production/**/out/*.log
+production/**/build/

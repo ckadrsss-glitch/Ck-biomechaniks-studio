@@ -1,0 +1,41 @@
+{
+  "duration": 75,
+  "voice": [
+    {
+      "file": "assets/voice/vo1.mp3",
+      "start": 0.25
+    },
+    {
+      "file": "assets/voice/vo2.mp3",
+      "start": 7.26
+    },
+    {
+      "file": "assets/voice/vo3.mp3",
+      "start": 16.2
+    },
+    {
+      "file": "assets/voice/vo4.mp3",
+      "start": 23.59
+    },
+    {
+      "file": "assets/voice/vo5.mp3",
+      "start": 29.01
+    },
+    {
+      "file": "assets/voice/vo6.mp3",
+      "start": 39.74
+    },
+    {
+      "file": "assets/voice/vo7.mp3",
+      "start": 53.79
+    },
+    {
+      "file": "assets/voice/vo8.mp3",
+      "start": 62.5
+    }
+  ],
+  "music": "build/music.wav",
+  "sfx": "build/sfx.wav",
+  "build": "build",
+  "out": "assets/audio"
+}

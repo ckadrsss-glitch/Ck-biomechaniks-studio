@@ -14,35 +14,42 @@ const fps = Number(process.argv[4] || 30);
 const only = process.env.TIMES ? process.env.TIMES.split(',').map(Number) : null;
 
 export const KEYFRAMES = [
-  [0.6, 'K01 hook macro crowding'], [6.0, 'K02 hook lateral overjet'], [10.8, 'K03 space segments'], [13.6, 'K04 space wire on arch'],
-  [21.0, 'K05 space exploded callipers'], [23.4, 'K06 space minus3'], [28.6, 'K07 space where missing'], [36.6, 'K08 second hook'],
-  [40.9, 'K09 bolton macro 11'], [50.4, 'K10 bolton rows anterior ratio'], [55.6, 'K11 bolton overall'], [61.5, 'K12 reveal excess'],
-  [63.4, 'K13 IPR'], [65.6, 'K14 restorations'], [69.8, 'K15 outcome'], [74.5, 'K16 logo'],
+  [0.0, 'F00 first frame'], [0.8, 'F01 hook aligning'], [5.8, 'F02 hook overjet'], [9.6, 'F03 space segments'], [10.6, 'F04 wire on arch'],
+  [13.9, 'F05 measuring 13'], [16.4, 'F06 minus3'], [21.5, 'F07 where'], [25.0, 'F08 discrepancy'], [28.2, 'F09 rehook overjet'],
+  [30.9, 'F10 bolton macro'], [33.6, 'F11 bolton sequential'], [36.2, 'F12 anterior ratio'], [39.2, 'F13 overall ratio'],
+  [45.5, 'F14 sums'], [51.6, 'F15 729 vs 772'], [54.6, 'F16 calculations'], [56.9, 'F17 IPR'], [59.1, 'F18 restorations'],
+  [61.3, 'F19 choice'], [63.8, 'F20 initial again'], [68.6, 'F21 outcome'], [71.5, 'F22 diagnose'], [74.6, 'F23 logo'],
 ];
 
-const srv = await serve(5179);
+const PORT = Number(process.env.PORT || 5179);
+const srv = await serve(PORT);
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: Math.round(1080 * res), height: Math.round(1920 * res) }, deviceScaleFactor: 1 });
 page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
 page.on('pageerror', (e) => console.log('pageerror:', e.message));
-await page.goto(`http://localhost:5179/production/space-bolton/v2/?render=1&res=${res}`);
+await page.goto(`http://localhost:${PORT}/production/space-bolton/v2/?render=1&res=${res}`);
 await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
 const shot = async (t, file) => { await page.evaluate((t) => window.renderAt(t), t); await page.screenshot({ path: file }); };
 
 if (mode === 'keyframes') {
-  const dir = path.join(OUT, 'keyframes'); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(OUT, process.env.KDIR || 'keyframes'); fs.mkdirSync(dir, { recursive: true });
   const list = only ? KEYFRAMES.filter(([t]) => only.includes(t)) : KEYFRAMES;
   for (const [t, name] of list) {
     const f = path.join(dir, `${t.toFixed(1).padStart(4, '0')}s_${name.replace(/\s+/g, '-')}.png`);
     const t0 = Date.now(); await shot(t, f); console.log(f, Date.now() - t0, 'ms');
   }
 } else {
-  const dir = path.join(OUT, 'frames'); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  // frame range worker: F0..F1 (env), JPEG q95 → out/frames/f#####.jpg (encode with tools/encode.sh)
+  const dir = path.join(OUT, 'frames'); fs.mkdirSync(dir, { recursive: true });
   const dur = await page.evaluate(() => window.DURATION); const n = Math.round(dur * fps);
+  const f0 = Number(process.env.F0 || 0), f1 = Math.min(n, Number(process.env.F1 || n));
   const t0 = Date.now();
-  for (let i = 0; i < n; i++) { await shot(i / fps, path.join(dir, `f${String(i).padStart(5, '0')}.png`)); if (i % 100 === 0) console.log(i, '/', n, ((Date.now() - t0) / 1000).toFixed(0) + 's'); }
-  const mp4 = path.join(OUT, `space-bolton_preview_${Math.round(1080 * res)}x${Math.round(1920 * res)}.mp4`);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f%05d.png'), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', mp4]);
-  console.log('wrote', mp4);
+  for (let i = f0; i < f1; i++) {
+    const file = path.join(dir, `f${String(i).padStart(5, '0')}.jpg`);
+    if (fs.existsSync(file) && !process.env.FORCE) continue;
+    await page.evaluate((t) => window.renderAt(t), i / fps);
+    await page.screenshot({ path: file, type: 'jpeg', quality: 95 });
+    if (i % 50 === 0) console.log(i, '/', f1, ((Date.now() - t0) / 1000).toFixed(0) + 's');
+  }
 }
 await browser.close(); srv.close();
