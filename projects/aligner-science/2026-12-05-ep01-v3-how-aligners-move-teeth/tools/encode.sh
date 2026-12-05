@@ -7,7 +7,7 @@ O=outputs/ep01v3; mkdir -p $O/animatic $O/tests; T=$(mktemp -d)
 enc() { # frames_dir start_frame n_frames out [audio]
   local a=(-f lavfi -i anullsrc=r=48000:cl=stereo)
   [ -n "${5:-}" ] && a=(-ss "$(echo "$2/30" | bc -l)" -i "$5")
-  ffmpeg -loglevel error -y -framerate 30 -start_number "$2" -i "$1/%05d.jpg" -frames:v "$3" -c:v libx264 -preset slow -b:v 2600k -pass 1 -passlogfile $T/p -an -f mp4 /dev/null
+  ffmpeg -loglevel error -y -framerate 30 -start_number "$2" -i "$1/%05d.jpg" -frames:v "$3" -c:v libx264 -preset slow -b:v 2600k -pix_fmt yuv420p -profile:v high -pass 1 -passlogfile $T/p -an -f mp4 /dev/null
   ffmpeg -loglevel error -y -framerate 30 -start_number "$2" -i "$1/%05d.jpg" "${a[@]}" -frames:v "$3" -c:v libx264 -preset slow -b:v 2600k -pass 2 -passlogfile $T/p \
     -pix_fmt yuv420p -profile:v high -c:a aac -b:a 160k -ar 48000 -shortest -movflags +faststart "$4"
 }
