@@ -1,0 +1,49 @@
+{
+ "film": "../../projects/aligner-science/2026-12-06-ep03-staging",
+ "stage": "pre",
+ "date": "2026-12-06",
+ "passed": false,
+ "tags": [
+  "aligner",
+  "aligners",
+  "anchorage",
+  "elastics",
+  "staging"
+ ],
+ "rules_checked": [],
+ "gates": {
+  "science": {
+   "passed": false,
+   "errors": [
+    "scientific_review.md: no claims in the \"Утверждения\" table",
+    "scientific_review.md: section \"Как проверялись источники\" is empty",
+    "scientific_review.md: section \"Ограничения\" is empty"
+   ]
+  },
+  "biomechanics": {
+   "passed": true,
+   "errors": []
+  },
+  "anatomy": {
+   "passed": false,
+   "errors": [
+    "geometry report docs/qa/geometry_report.json: check 'distalization overlap33: no new crown overlap between neighbours': evidence file None not found (relative to the report); check 'distalization overlap50: no new crown overlap between neighbours': evidence file None not found (relative to the report); check 'incisor retraction: no contact loss into overlap with the distalized canines': evidence file None not found (relative to the report); check 'Class II elastic clears teeth + aligner outside the cut-outs (signed)': evidence file None not found (relative to the report); check 'elastic on 13: distal + extrusive (occlusal) components': evidence file None not found (relative to the report); check 'elastic on 46: mesial + extrusive (occlusal) components': evidence file None not found (relative to the report)"
+   ]
+  },
+  "appliances": {
+   "passed": false,
+   "errors": [
+    "appliance 'aligner': no passing geometry report lists it in \"appliances\"",
+    "appliance 'elastics': no passing geometry report lists it in \"appliances\""
+   ]
+  },
+  "retention": {
+   "passed": true,
+   "errors": []
+  },
+  "qa": {
+   "passed": true,
+   "errors": []
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "source": "scripts/ep03_geometry.py → outputs/ep03/assets/geometry.json",
+ "checks": [
+  {
+   "name": "distalization overlap33: no new crown overlap between neighbours",
+   "pass": true,
+   "method": "computed",
+   "max_extra_overlap_mm": 0.044
+  },
+  {
+   "name": "distalization overlap50: no new crown overlap between neighbours",
+   "pass": true,
+   "method": "computed",
+   "max_extra_overlap_mm": 0.044
+  },
+  {
+   "name": "incisor retraction: no contact loss into overlap with the distalized canines",
+   "pass": true,
+   "method": "computed",
+   "retraction_mm": 2.0,
+   "residual_space_mm": 1.24
+  },
+  {
+   "name": "Class II elastic clears teeth + aligner outside the cut-outs (signed)",
+   "pass": true,
+   "method": "computed",
+   "min_clearance_mm": 0.9,
+   "aligner_outer_mm": 0.65,
+   "length_mm": 26.72,
+   "max_deflection_mm": 5.46
+  },
+  {
+   "name": "elastic on 13: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal_along_arch": 0.789,
+   "vertical_y": -0.185
+  },
+  {
+   "name": "elastic on 46: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "vertical_y": 0.185,
+   "anterior_z": 0.957
+  }
+ ],
+ "buttons": {
+  "13": {
+   "surface": [
+    -20.4753,
+    5.1724,
+    -2.8434
+   ],
+   "n": [
+    -0.7552,
+    -0.4643,
+    0.4626
+   ],
+   "neck": [
+    -21.1928,
+    4.7313,
+    -2.404
+   ]
+  },
+  "46": {
+   "surface": [
+    -27.0871,
+    -1.1562,
+    -27.8233
+   ],
+   "n": [
+    -0.0456,
+    0.9849,
+    -0.167
+   ],
+   "neck": [
+    -27.1304,
+    -0.2205,
+    -27.9819
+   ]
+  }
+ },
+ "elastic": {
+  "upper": [
+   -21.1928,
+   4.7313,
+   -2.404
+  ],
+  "lower": [
+   -27.1304,
+   -0.2205,
+   -27.9819
+  ],
+  "dir_on_upper": [
+   -0.2222,
+   -0.1853,
+   -0.9572
+  ],
+  "dir_on_lower": [
+   0.2222,
+   0.1853,
+   0.9572
+  ],
+  "length_mm": 26.72,
+  "upper_components": {
+   "distal_along_arch": 0.789,
+   "vertical_y": -0.185
+  },
+  "lower_components": {
+   "vertical_y": 0.185,
+   "anterior_z": 0.957
+  }
+ },
+ "cutout_radius_mm": 2.3,
+ "incisor_retraction_mm": 2.0
+}
