@@ -51,6 +51,7 @@ def scan(d=1.0):                       # x-ray / digital mode: shimmer
 def chime(fs=(523.25, 659.25, 783.99, 1046.5), d=2.6):
     t = t_(d); return sum(0.18 * np.sin(2 * np.pi * f * t) * env(len(t), 0.003, 0.9) * (0.8 ** i) for i, f in enumerate(fs))
 
+FX = C["dopoln"] - 0.25   # fox cameo (src/film.js foxT): teleport in, hook on 13, stretch, snap on 46, teleport out
 # every SFX tied to a visual event of src/timeline.js (scene cuts on line onsets, tooth activations, stage steps, elastic)
 ev = [(0.5, tick(1300)), (0.82, tick(1400)), (1.14, tick(1500)), (1.46, tick(1600)), (1.78, tick(1700)),
       (2.3, sweep(0.6, 300, 900)), (C["posled"] - 0.05, pop(880)), (C["oporu"] - 0.05, pop(660)),
@@ -62,7 +63,8 @@ ev = [(0.5, tick(1300)), (0.82, tick(1400)), (1.14, tick(1500)), (1.46, tick(160
       (C["l7"] - 0.3, whoosh(0.5, 300, 2400)), (C["perekr"] - 0.05, pop(880)), (C["tridtsat"] - 0.05, tick(1500)), (C["pyatdesyat"] - 0.05, tick(1700)),
       (C["l8"] - 0.3, whoosh(0.6, 2500, 300)), (C["poocheredno"], click(1800)), (C["gruppy"], click(2000)), (C["frog"] - 0.05, pop(990)),
       (C["l9"] - 0.4, hit(52, 1.2)), (C["l10"] - 0.3, whoosh(0.5, 300, 2500)), (C["dopoln"] - 0.6, tick(1600)), (C["dopoln"] - 0.05, pop(740)),
-      (C["mezhchel"], stretch(0.7)), (C["mezhchel"] + 0.7, click(1500)), (C["elastiki"] - 0.05, pop(880)),
+      (FX, whoosh(0.22, 600, 4200)), (FX + 0.02, tick(2600)), (FX + 0.56, click(1900)), (FX + 0.6, stretch(0.6)),
+      (FX + 1.24, click(1500)), (FX + 1.28, tick(1100)), (FX + 1.70, whoosh(0.2, 4200, 700)), (FX + 1.72, tick(2900)), (C["elastiki"] - 0.05, pop(880)),
       (C["reaktiv"] - 0.25, hit(64, 0.9)), (C["reaktiv"] - 0.05, pop(520)),
       (C["l12"] - 0.3, whoosh(0.6, 2500, 300)), (C["tri"] - 0.05, pop(660)), (C["q1"] - 0.05, tick(1300)), (C["q2"] - 0.05, tick(1500)), (C["q3"] - 0.05, tick(1700)),
       (C["l13"] - 0.3, hit(48, 1.4)), (C["ankorazh"] - 0.05, pop(990)), (OUTRO + 0.2, chime())]
@@ -83,14 +85,14 @@ for k in range(int(DUR / L) + 1):
 bed = lp(bed, 1800) * 0.05 * (0.8 + 0.4 * (t > C["l10"])) * np.minimum(1, t / 0.4) * np.clip((DUR - t) / 1.5, 0, 1)
 
 def w(p, x):
-    x = x / max(1e-9, np.abs(x).max()) * 0.9 if p.name == "sfx.wav" else x
+    x = x / max(1e-9, np.abs(x).max()) * 0.9 if p.name == "sfx_v2.wav" else x
     wavfile.write(p, SR, np.repeat((x[:, None] * 32767).clip(-32767, 32767).astype(np.int16), 2, 1))
-w(O / "sfx.wav", sfx * 0.9); w(O / "bed.wav", bed)
+w(O / "sfx_v2.wav", sfx * 0.9); w(O / "bed.wav", bed)
 fc = ("[0:a]apad=whole_dur={d},highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120[vo];"
       "[vo]asplit=2[vo1][vo2];"
       "[1:a]volume=0.55[sf];[2:a]volume=1.0[bd];[sf][bd]amix=inputs=2:normalize=0[mus];"
       "[mus][vo2]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=300[duck];"
       "[vo1][duck]amix=inputs=2:normalize=0,highpass=f=60,loudnorm=I=-14.8:TP=-1.5:LRA=9,atrim=0:{d}[o]").format(d=round(DUR, 3))
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(V / "voice_placed.wav"), "-i", str(O / "sfx.wav"), "-i", str(O / "bed.wav"),
-                "-filter_complex", fc, "-map", "[o]", "-ar", "48000", str(O / "mix.wav")], check=True)
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(V / "voice_placed.wav"), "-i", str(O / "sfx_v2.wav"), "-i", str(O / "bed.wav"),
+                "-filter_complex", fc, "-map", "[o]", "-ar", "48000", str(O / "mix_v2.wav")], check=True)
 print("mix", round(DUR, 3), "s")

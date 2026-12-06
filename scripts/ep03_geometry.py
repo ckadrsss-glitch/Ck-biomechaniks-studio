@@ -171,26 +171,36 @@ for n in (13, 46):
     org = fp(t.axis_point(0.42 * t.cej_y_mm)); bu = fv(f["buccal"]); bu /= np.linalg.norm(bu)
     rel = TM[n].vertices - org; along = rel @ bu; perp = np.linalg.norm(rel - along[:, None] * bu, axis=1)
     cand = np.where(perp < 0.9)[0]; k = cand[np.argmax(along[cand])]
-    p = TM[n].vertices[k]; nn = TM[n].vertex_normals[cand[perp[cand] < 0.9]][:].mean(0); nn = nn / np.linalg.norm(nn)
+    p = TM[n].vertices[k]; loc = np.linalg.norm(TM[n].vertices - p, axis=1) < 1.3                # local surface normal only
+    nn = TM[n].vertex_normals[loc].mean(0); nn = nn / np.linalg.norm(nn)
     nn = nn if nn @ bu > 0 else -nn
-    base_c = trimesh.creation.cylinder(radius=1.05, height=1.6, sections=40)
-    head = trimesh.creation.cylinder(radius=1.55, height=0.4, sections=40); head.apply_translation([0, 0, 0.75])
-    rim = trimesh.creation.torus(major_radius=1.42, minor_radius=0.2, major_sections=48, minor_sections=12); rim.apply_translation([0, 0, 0.75])
+    base_c = trimesh.creation.cylinder(radius=1.05, height=2.0, sections=40)
+    head = trimesh.creation.cylinder(radius=1.55, height=0.4, sections=40); head.apply_translation([0, 0, 1.0])
+    rim = trimesh.creation.torus(major_radius=1.42, minor_radius=0.2, major_sections=48, minor_sections=12); rim.apply_translation([0, 0, 1.0])
     b = trimesh.util.concatenate([base_c, head, rim])
-    b.apply_translation([0, 0, 0.6])                                    # base 0.2 mm into the enamel, head at 1.15–1.55 mm
+    b.apply_translation([0, 0, 0.8])                                    # base 0.2 mm into the enamel, head at 1.6–2.0 mm
     Tm = trimesh.geometry.align_vectors([0, 0, 1], nn); Tm[:3, 3] = p; b.apply_transform(Tm)
     out[f"button_{n}"] = b
-    BTN[n] = {"surface": p, "n": nn, "neck": p + nn * 0.95}
+    BTN[n] = {"surface": p, "n": nn, "neck": p + nn * 1.1}
 info["buttons"] = {str(n): {k: r4(v) for k, v in d.items()} for n, d in BTN.items()}
 CUT_R = 2.3
 info["cutout_radius_mm"] = CUT_R
 
-# ---- elastic: neck 13 -> neck 46, clearance along its length -------------------------------------------------------
+# ---- elastic: closed latex ring (1/4", the "fox" size of the CK elastics series) stretched between the button necks --
+# The ring wraps each button neck under its head (two branches between the buttons), its centre line keeps the
+# aligner's outer surface + the tube radius + 0.1 mm from every crown outside the cut-outs. Unstretched: torus,
+# lumen 6.35 mm; stretched: tube radius from volume conservation.
+R_LUM, R_TUBE0 = 6.35 / 2, 0.38
+HOOK = {n: BTN[n]["surface"] + BTN[n]["n"] * 1.05 for n in (13, 46)}  # under the head (1.6 mm)
+R_NECK = 1.05
 a, b = BTN[13]["neck"], BTN[46]["neck"]
 L = float(np.linalg.norm(b - a))
 thick = AL.AlignerParams().thickness_mm + AL.AlignerParams().clearance_mm
-NEED = thick + 0.25
-P = np.linspace(0, 1, 90)[:, None] * (b - a) + a                       # the stretched elastic rests on the aligner where it
+perim0 = 2 * np.pi * (R_LUM + R_TUBE0)
+R_TUBE = R_TUBE0 * np.sqrt(perim0 / (2 * L + 2 * np.pi * (R_NECK + 0.3)))
+R_WRAP = R_NECK + R_TUBE + 0.03
+NEED = thick + R_TUBE + 0.12
+P = np.linspace(0, 1, 90)[:, None] * (HOOK[46] - HOOK[13]) + HOOK[13]
 alln = np.vstack([TM[n].vertex_normals for n in IDX])
 
 
@@ -199,47 +209,114 @@ def signed(Q):   # signed distance to the dentition (nearest vertex + its outwar
     return np.einsum("ij,ij->i", Q - allv[j[:, 0]], nn), nn
 
 
-def push(P):
+def push(P, need=NEED):
     s, nn = signed(P[1:-1])
-    P[1:-1] += nn * np.clip(NEED - s, 0, None)[:, None]
+    P[1:-1] += nn * np.clip(need - s, 0, None)[:, None]
 
 
-Pline = P.copy()                                                         # a stretched elastic over the premolar bulge:
-mid = 0.5 * (a + b); ctr = np.mean([C[n] for n in IDX if n < 30], axis=0)  # lateral (buccal) bow sin(pi s) * h, minimal h
+a0, b0 = HOOK[13], HOOK[46]
+Pline = P.copy()                                                         # stretched over the premolar bulge:
+mid = 0.5 * (a0 + b0); ctr = np.mean([C[n] for n in IDX if n < 30], axis=0)  # lateral (buccal) bow sin(pi s) * h, minimal h
 ob = mid - ctr; ob[1] = 0; ob /= np.linalg.norm(ob)
-sv = np.linspace(0, 1, len(P)); far0 = (np.linalg.norm(Pline - a, axis=1) > 4.5) & (np.linalg.norm(Pline - b, axis=1) > 4.5)
+sv = np.linspace(0, 1, len(P)); far0 = (np.linalg.norm(Pline - a0, axis=1) > 4.5) & (np.linalg.norm(Pline - b0, axis=1) > 4.5)
 lo, hi = 0.0, 8.0
 for _ in range(25):
     h = 0.5 * (lo + hi); Q = Pline + np.sin(np.pi * sv)[:, None] ** 0.6 * h * ob
-    if signed(Q[far0])[0].min() > NEED: hi = h
+    if signed(Q[far0])[0].min() > NEED + 0.9: hi = h
     else: lo = h
 P = Pline + np.sin(np.pi * sv)[:, None] ** 0.6 * hi * ob
 info["elastic_bow_mm"] = round(hi, 2)
 for _ in range(200):                                                    # near the buttons it rests on the aligner surface
-    push(P); P[1:-1] = 0.85 * P[1:-1] + 0.075 * (P[:-2] + P[2:])
-for _ in range(20): push(P)
-cl = KD.query(P[8:-8])[0]
-far = (np.linalg.norm(P - a, axis=1) > CUT_R) & (np.linalg.norm(P - b, axis=1) > CUT_R)
-sg = signed(P[far])[0]
-check("Class II elastic clears teeth + aligner outside the cut-outs (signed)", sg.min() > thick + 0.1,
-      min_clearance_mm=round(float(sg.min()), 3), aligner_outer_mm=thick, length_mm=round(L, 2),
-      max_deflection_mm=round(float(np.max(np.linalg.norm(P - (np.linspace(0, 1, 90)[:, None] * (b - a) + a), axis=1))), 2))
-segs = [trimesh.creation.cylinder(radius=0.32, segment=[P[k], P[k + 1]], sections=14) for k in range(len(P) - 1)]
-segs += [trimesh.creation.icosphere(1, radius=0.32).apply_translation(P[k]) for k in range(1, len(P) - 1)]
-tube = trimesh.util.concatenate(segs)
-loops = []
-for n in (13, 46):
-    tor = trimesh.creation.torus(major_radius=1.25, minor_radius=0.3, major_sections=40, minor_sections=10)
-    Tm = trimesh.geometry.align_vectors([0, 0, 1], BTN[n]["n"]); Tm[:3, 3] = BTN[n]["neck"]; tor.apply_transform(Tm); loops.append(tor)
-elastic = trimesh.util.concatenate([tube, *loops])
+    push(P, NEED + 0.9); P[1:-1] = 0.85 * P[1:-1] + 0.075 * (P[:-2] + P[2:])
+for _ in range(20): push(P, NEED + 0.9)
+# two branches: offset +-h along the surface tangent S = T x n_out (keeps their distance to the crowns)
+T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+_, NO = signed(P); NO[0], NO[-1] = BTN[13]["n"], BTN[46]["n"]
+NO -= np.einsum("ij,ij->i", NO, T)[:, None] * T; NO /= np.linalg.norm(NO, axis=1)[:, None]
+S = np.cross(T, NO); S /= np.linalg.norm(S, axis=1)[:, None]
+for k in range(1, len(S)):
+    if S[k] @ S[k - 1] < 0: S[k] = -S[k]
+dl = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; dl0, dl1 = dl, dl[-1] - dl
+HW = 0.62 + (R_WRAP - 0.62) * np.maximum(np.exp(-dl0 / 3.0), np.exp(-dl1 / 3.0))
+
+
+def band(P, S, T, HW, n=24):
+    """closed centre line: branch +S (0->1), wrap round the far hook, branch -S (1->0), wrap round the near hook"""
+    A = P + HW[:, None] * S; B = P - HW[:, None] * S
+    def wrap(c, s, t_out, r):
+        th = np.linspace(0, np.pi, n)[1:-1]
+        return c + r * (np.cos(th)[:, None] * s + np.sin(th)[:, None] * t_out)
+    return np.vstack([A, wrap(P[-1], S[-1], T[-1], HW[-1]), B[::-1], wrap(P[0], -S[0], -T[0], HW[0])])
+
+
+# in the cut-outs the ring lies in the button plane (perpendicular to the button axis), at the hook height
+for n_, k_ in ((13, 0), (46, -1)):
+    nb = BTN[n_]["n"]
+    for k in (range(0, 12) if k_ == 0 else range(len(P) - 12, len(P))):
+        wgt = np.exp(-min(dl0[k], dl1[k]) / 1.2)
+        h = (P[k] - BTN[n_]["surface"]) @ nb
+        P[k] -= wgt * (h - 1.05) * nb if np.linalg.norm(P[k] - HOOK[n_]) < CUT_R else 0 * nb
+T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
+for n_, k_ in ((13, 0), (46, -1)):
+    nb = BTN[n_]["n"]
+    for k in (range(0, 6) if k_ == 0 else range(len(P) - 6, len(P))):
+        T[k] -= (T[k] @ nb) * nb; T[k] /= np.linalg.norm(T[k])
+    S[k_] = np.cross(T[k_], nb); S[k_] /= np.linalg.norm(S[k_])
+_, NO = signed(P); NO[0], NO[-1] = BTN[13]["n"], BTN[46]["n"]
+NO -= np.einsum("ij,ij->i", NO, T)[:, None] * T; NO /= np.linalg.norm(NO, axis=1)[:, None]
+S = np.cross(T, NO); S /= np.linalg.norm(S, axis=1)[:, None]
+for k in range(1, len(S)):
+    if S[k] @ S[k - 1] < 0: S[k] = -S[k]
+
+
+ring = band(P, S, T, HW)
+for _ in range(30):     # in the cut-outs the ring rests on the enamel (not in it) and stays under the button heads
+    for n_ in (13, 46):
+        m = np.linalg.norm(ring - HOOK[n_], axis=1) < CUT_R
+        sd, nn_ = signed(ring[m]); ring[m] += nn_ * np.clip(R_TUBE + 0.08 - sd, 0, None)[:, None]
+        h = (ring[m] - BTN[n_]["surface"]) @ BTN[n_]["n"]; ring[m] -= np.clip(h - (1.6 - R_TUBE - 0.03), 0, None)[:, None] * BTN[n_]["n"]
+        v = ring[m] - BTN[n_]["surface"]; ax = v @ BTN[n_]["n"]; rv = v - np.outer(ax, BTN[n_]["n"]); rr = np.linalg.norm(rv, axis=1)
+        ring[m] += rv / np.maximum(rr, 1e-6)[:, None] * np.clip(R_NECK + R_TUBE + 0.02 - rr, 0, None)[:, None]
+far = (np.linalg.norm(ring - a0, axis=1) > CUT_R) & (np.linalg.norm(ring - b0, axis=1) > CUT_R)
+sg = signed(ring)[0]
+check("Class II elastic ring clears teeth + aligner outside the cut-outs (signed, tube surface)", (sg[far] - R_TUBE).min() > thick + 0.05
+      and (sg - R_TUBE).min() > 0.05, min_tube_to_crown_mm=round(float((sg[far] - R_TUBE).min()), 3), aligner_outer_mm=thick,
+      min_tube_to_enamel_in_cutouts_mm=round(float((sg - R_TUBE).min()), 3), tube_radius_mm=round(float(R_TUBE), 3), length_mm=round(L, 2),
+      evidence="geometry_evidence.json")
+def radial(n):
+    v = ring - BTN[n]["surface"]; v -= np.outer(v @ BTN[n]["n"], BTN[n]["n"]); return float(np.linalg.norm(v, axis=1).min())
+hd = min(radial(n) for n in (13, 46))
+lift = [float(((ring - BTN[n]["surface"]) @ BTN[n]["n"])[np.linalg.norm(ring - HOOK[n], axis=1) < R_WRAP + 0.05].max()) for n in (13, 46)]
+check("elastic ring sits on the button necks under the heads (wraps both posts)", max(lift) + R_TUBE < 1.6 and hd > R_NECK + R_TUBE - 0.03, min_centre_from_post_axis_mm=round(hd, 3), post_radius_mm=R_NECK,
+      max_top_of_tube_above_enamel_mm=round(max(lift) + R_TUBE, 3), button_head_from_mm=1.6, evidence="geometry_evidence.json")
+curve = trimesh.load_path(np.vstack([ring, ring[:1]]))  # noqa: F841  (sanity: closed polyline)
+tv = []; tf = []; NR = 14
+Tn = np.roll(ring, -1, 0) - np.roll(ring, 1, 0); Tn /= np.linalg.norm(Tn, axis=1)[:, None]
+ref = np.cross(Tn, np.roll(Tn, -1, 0)); ref[np.linalg.norm(ref, axis=1) < 1e-6] = [0, 1, 0]
+for k, (c, t) in enumerate(zip(ring, Tn)):
+    u = np.cross(t, NO[min(k, len(NO) - 1)] if k < len(P) else [0, 1, 0]);
+    u = u if np.linalg.norm(u) > 1e-6 else np.cross(t, [0, 1, 0]); u /= np.linalg.norm(u); w = np.cross(t, u)
+    for j in range(NR):
+        ph = 2 * np.pi * j / NR; tv.append(c + R_TUBE * (np.cos(ph) * u + np.sin(ph) * w))
+M = len(ring)
+for k in range(M):
+    for j in range(NR):
+        a1, b1 = k * NR + j, k * NR + (j + 1) % NR; c1, d1 = ((k + 1) % M) * NR + j, ((k + 1) % M) * NR + (j + 1) % NR
+        tf += [[a1, c1, b1], [b1, c1, d1]]
+elastic = trimesh.Trimesh(np.array(tv), np.array(tf), process=False)
+info["elastic_ring"] = {"P": r4(P), "S": r4(S), "T": r4(T), "HW": r4(HW), "hook13": r4(HOOK[13]), "hook46": r4(HOOK[46]),
+                        "ring": r4(ring), "r_tube": round(float(R_TUBE), 3), "r_tube0": R_TUBE0, "r_lumen": R_LUM, "r_wrap": round(float(R_WRAP), 3),
+                        "note": "1/4 in latex ring (CK elastics series 'fox' size); schematic"}
+a, b = HOOK[13], HOOK[46]
+P = P  # centre line kept for the path field
 ua = b - a; ub = a - b                                                  # line of action between the attachment points (Wang 2025, Fig. 7)
 info["elastic_path"] = r4(P[::3])
 u = ua / np.linalg.norm(ua); ul = ub / np.linalg.norm(ub)
 info["elastic"] = {"upper": r4(a), "lower": r4(b), "dir_on_upper": r4(u), "dir_on_lower": r4(ul), "length_mm": round(float(L), 2),
                    "upper_components": {"distal_along_arch": round(float(u @ DIST[13]), 3), "vertical_y": round(float(u[1]), 3)},
                    "lower_components": {"vertical_y": round(float(ul[1]), 3), "anterior_z": round(float(ul[2]), 3)}}
-check("elastic on 13: distal + extrusive (occlusal) components", (u @ DIST[13]) > 0 and u[1] < 0, **info["elastic"]["upper_components"])
-check("elastic on 46: mesial + extrusive (occlusal) components", ul[2] > 0 and ul[1] > 0, **info["elastic"]["lower_components"])
+check("elastic on 13: distal + extrusive (occlusal) components", (u @ DIST[13]) > 0 and u[1] < 0, **info["elastic"]["upper_components"], evidence="geometry_evidence.json")
+check("elastic on 46: mesial + extrusive (occlusal) components", ul[2] > 0 and ul[1] > 0, **info["elastic"]["lower_components"], evidence="geometry_evidence.json")
 
 # ---- whole-arch aligners on the actual teeth (passive), skinned ------------------------------------------------------
 params = AL.AlignerParams()

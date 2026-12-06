@@ -11,6 +11,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BRAND, backgroundCanvas, drawOutro } from '/legacy/ck-biomechanics-3d/ck-core/web/brand.js';
 import { TOP } from '/legacy/ck-biomechanics-3d/ck-core/web/caption.js';
 import { keywordState, fitFontPx } from '/legacy/ck-biomechanics-3d/ck-core/web/kinetic.js';
+import { makeFox, poseFox } from './fox.js';
 import { DURATION, FPS, OUTRO_T0, KEYWORDS, QUESTIONS, CUE, SC, PLAY, NST, clamp01, smooth, easeInOut, easeOut, lerp, ramp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif';
@@ -83,8 +84,17 @@ export class Film {
     for (const [n, d] of Object.entries(geo.teeth)) this.P[n] = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, V3(...v)]));
     this.DIST = Object.fromEntries(Object.entries(geo.distal_dir).map(([n, v]) => [n, V3(...v)]));
     this.I = [this.makeInst(byName(a0), byName(l0), true), this.makeInst(byName(a1), byName(l1), false)];
-    const em = byName(el).elastic; em.material = new THREE.MeshPhysicalMaterial({ color: '#d9bf96', roughness: 0.55, clearcoat: 0.4, envMap: this.env, envMapIntensity: 0.6, transparent: true, opacity: 1 });
-    em.castShadow = true; this.I[0].group.add(em); this.elastic = em;
+    // latex ring: matte, light beige, slightly translucent (no metal, no gloss)
+    this.latex = new THREE.MeshPhysicalMaterial({ color: '#e6cfa3', roughness: 0.62, metalness: 0, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color('#fff1d6'),
+      envMap: this.env, envMapIntensity: 0.45, transparent: true, opacity: 0.9, emissive: new THREE.Color('#3a2a14'), emissiveIntensity: 0.25 });
+    const em = byName(el).elastic; em.material = this.latex; em.castShadow = true; this.I[0].group.add(em); this.elastic = em;
+    this.band = new THREE.Mesh(new THREE.BufferGeometry(), this.latex); this.band.castShadow = true; this.band.visible = false; this.I[0].group.add(this.band);
+    const R0 = geo.elastic_ring.r_lumen + geo.elastic_ring.r_tube0;
+    this.torus = new THREE.Mesh(new THREE.TorusGeometry(R0, geo.elastic_ring.r_tube0, 18, 72), this.latex); this.torus.visible = false; this.I[0].group.add(this.torus);
+    const ER = geo.elastic_ring; this.ER = { P: ER.P.map((v) => V3(...v)), S: ER.S.map((v) => V3(...v)), T: ER.T.map((v) => V3(...v)), HW: ER.HW, rw: ER.r_wrap, r: ER.r_tube, r0: ER.r_tube0, R0 };
+    this.ER.NO = this.ER.P.map((_, k) => this.ER.T[k].clone().cross(this.ER.S[k]).normalize());      // outward (S = T x NO)
+    if (this.ER.NO[45].x > 0) this.ER.NO.forEach((v) => v.negate());                                     // right side: buccal = -X
+    this.fox = makeFox(); this.fox.root.visible = false; this.fox.root.traverse((m) => { if (m.isMesh) m.castShadow = false; }); S.add(this.fox.root);
     this.lights(S);
     const CY = 'В КАКОЙ ПОСЛЕДОВАТЕЛЬНОСТИ? абвгдежзийклмнопрстуфхцчшщъыьэюя ABC 0123 →';
     await Promise.all([...[600, 700, 800].map((w) => document.fonts.load(`${w} 60px Montserrat`, CY)), document.fonts.load('500 28px Inter', 'CK BIOMECHANICS')]);
@@ -226,12 +236,74 @@ export class Film {
     for (const q of sides) [7, 6, 5, 4, 3].slice(0, upto).forEach((k, i) => { const n = q * 10 + k; this.setOff(I, n, this.distOff(n, this.frac(stageOf, i, gap))); });
   }
 
+  // ---------- S06 cameo: the CK fox fits the Class II elastic (13 -> 46), ~1.85 s, then teleports out ------------------
+  foxT() { const t0 = CUE.dopoln - 0.25; return { in: t0, pop: t0 + 0.18, hop: t0 + 0.48, hook: t0 + 0.56, pull: t0 + 1.16, snap: t0 + 1.24, out: t0 + 1.70, gone: t0 + 1.84 }; }
+  ringBand(sEnd, end, rWrapEnd = 0.7) {   // closed centre line of the ring from hook 13 along the cleared path to `end`
+    const E = this.ER, N = E.P.length, f = Math.max(0, Math.min(1, sEnd)) * (N - 1), k1 = Math.floor(f);
+    const P = E.P.slice(0, k1 + 1).map((v) => v.clone()), S = E.S.slice(0, k1 + 1).map((v) => v.clone()), T = E.T.slice(0, k1 + 1).map((v) => v.clone());
+    P.push(end.clone()); const te = end.clone().sub(P[P.length - 2]); if (te.length() < 1e-3) te.copy(T[T.length - 1]); te.normalize();
+    T.push(te); S.push(te.clone().cross(E.NO[Math.min(N - 1, k1 + 1)]).normalize().multiplyScalar(-1));
+    if (S[S.length - 1].dot(S[S.length - 2]) < 0) S[S.length - 1].negate();
+    const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + P[i].distanceTo(P[i - 1])); const Lt = d[d.length - 1];
+    const hw = d.map((x) => 0.62 + (E.rw - 0.62) * Math.exp(-x / 3) + (rWrapEnd - 0.62) * Math.exp(-(Lt - x) / 1.2));
+    const A = P.map((p, i) => p.clone().addScaledVector(S[i], hw[i])), B = P.map((p, i) => p.clone().addScaledVector(S[i], -hw[i]));
+    const wrap = (c, sv, tv, r) => { const o = []; for (let j = 1; j < 12; j++) { const th = Math.PI * j / 12; o.push(c.clone().addScaledVector(sv, r * Math.cos(th)).addScaledVector(tv, r * Math.sin(th))); } return o; };
+    const pts = [...A, ...wrap(P[P.length - 1], S[S.length - 1], T[T.length - 1], hw[hw.length - 1]), ...B.reverse(), ...wrap(P[0], S[0].clone().negate(), T[0].clone().negate(), hw[0])];
+    const perim0 = 2 * Math.PI * E.R0, perim = 2 * Lt + Math.PI * (hw[0] + hw[hw.length - 1]);
+    return { pts, r: Math.max(E.r, E.r0 * Math.sqrt(Math.min(1, perim0 / perim))) };
+  }
+  setBand(b) { this.band.geometry.dispose(); this.band.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(b.pts, true, 'catmullrom', 0.5), 260, b.r, 12, true); this.band.visible = true; }
+  foxMouthTo(target) { const F = this.fox; F.root.updateMatrixWorld(true); const m = F.head.localToWorld(F.mouthLocal.clone()); F.root.position.add(target.clone().sub(m)); F.root.updateMatrixWorld(true); }
+  foxAnchors() {
+    const E = this.ER, N = E.P.length, D = (k) => E.NO[k].clone().multiplyScalar(2.0).add(V3(0, -1.6, 2.4));
+    const m13 = E.P[0].clone().add(D(0)), m46 = E.P[N - 1].clone().add(D(N - 1));
+    return { m13, m46, PP: m13.clone().add(V3(-1, -7, 9)), OUT: m46.clone().add(V3(0, -2.6, 5.5)) };
+  }
+  teleport(t, t0, P, big = 1) {   // brand flash: short white-blue burst + compact particles + thin ring, local (~0.3 s)
+    const k = (t - t0) / 0.3; if (k < 0 || k > 1) return; const x = this.ctx, q = this.wp(this.I[0], P), e = 1 - Math.pow(1 - k, 3);
+    x.save(); x.globalCompositeOperation = 'lighter';
+    const r = 95 * big * (0.35 + 0.65 * e), g = x.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+    g.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - k)})`); g.addColorStop(0.35, `rgba(170,220,255,${0.55 * (1 - k)})`); g.addColorStop(1, 'rgba(111,208,255,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(q.x, q.y, r, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = `rgba(168,236,255,${0.85 * (1 - k)})`; x.lineWidth = 4 * (1 - k) + 1; x.beginPath(); x.ellipse(q.x, q.y, (30 + 90 * e) * big, (14 + 40 * e) * big, 0, 0, Math.PI * 2); x.stroke();
+    for (let i = 0; i < 18; i++) { const h = (n) => { const v = Math.sin((i + 1) * n * 127.1 + t0 * 3.7) * 43758.5453; return v - Math.floor(v); };
+      const a = h(1.7) * Math.PI * 2, d = (25 + 105 * h(2.3)) * e * big, rr = (3 + 5 * h(3.1)) * (1 - 0.6 * k);
+      x.fillStyle = i % 3 ? `rgba(174,230,255,${1 - k})` : `rgba(255,255,255,${1 - k})`; x.beginPath(); x.arc(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d * 0.7 - 20 * k * k, rr, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+  }
+  foxCameo(t) {
+    const T = this.foxT(), E = this.ER, N = E.P.length, F = this.fox, FS = 13;
+    if (t < T.in) return;
+    if (t >= T.gone) { this.elastic.visible = true; return; }
+    const D = (k) => E.NO[k].clone().multiplyScalar(2.0).add(V3(0, -1.6, 2.4));           // mouth beside the band end, not over the hook
+    const at = (s) => { const f = s * (N - 1), k = Math.min(N - 2, Math.floor(f)), u = f - k; return E.P[k].clone().lerp(E.P[k + 1], u); };
+    const { m13, m46, PP } = this.foxAnchors();
+    const p = { x: 0, z: 0, ry: Math.PI, pitch: 0 }; let mouth, sc = 1;
+    if (t < T.pop) { sc = 0.35 + 0.65 * Math.min(1.12, easeOut(ramp(t, T.in, T.pop)) * 1.12); mouth = PP; p.legTuck = 0.6; p.pitch = -0.3; }
+    else if (t < T.hop) { const k = ramp(t, T.pop, T.hop), e = easeInOut(k); mouth = PP.clone().lerp(m13, e).add(V3(0, 3.5 * Math.sin(Math.PI * k), 0)); p.legTuck = Math.sin(Math.PI * k); p.pitch = lerp(-0.3, -0.45, e); }
+    else if (t < T.hook) { mouth = m13.clone().add(V3(0, 0.4 * Math.sin(Math.PI * ramp(t, T.hop, T.hook)), 0)); p.pitch = -0.45; p.hp = 0.2; }
+    else if (t < T.pull) { const s = easeInOut(ramp(t, T.hook, T.pull)), k = Math.min(N - 1, Math.round(s * (N - 1))); mouth = at(s).add(D(k)); p.run = 0.8; p.phase = s * 3; p.pitch = lerp(-0.45, 0.05, s); }
+    else if (t < T.snap) { mouth = m46.clone().add(V3(0, -0.4, 0.4).multiplyScalar(Math.sin(Math.PI * ramp(t, T.pull, T.snap)))); p.pitch = 0.05; p.hp = -0.2; }
+    else { const k = ramp(t, T.snap, T.out); mouth = m46.clone().add(V3(0, -0.3, 1.6 * easeOut(Math.min(1, k * 2.5)))); p.pitch = 0;
+      p.hp = 0.28 * Math.sin(Math.PI * 4 * Math.min(1, k * 1.6)) * (k < 0.62 ? 1 : 0); p.hy = -0.75 * Math.sin(Math.PI * Math.min(1, Math.max(0, (k - 0.55) / 0.45)));
+      if (t > T.out) sc = 1 - easeOut(ramp(t, T.out, T.gone - 0.02)); }
+    F.root.visible = sc > 0.02; poseFox(F, p, t); F.root.scale.setScalar(FS * Math.max(0.02, sc)); F.root.position.set(0, 0, 0); this.foxMouthTo(mouth);
+    const mw = mouth.clone();
+    if (t < T.hook - 0.04) {   // unstretched ring held in the mouth, facing the camera
+      this.torus.visible = true; this.torus.position.copy(mw).add(V3(0, -E.R0 * 0.85, 0)); { const c = this.cam(t).p; this.torus.lookAt(c[0], c[1], c[2]); } this.torus.scale.setScalar(Math.max(0.02, sc));
+    } else if (t < T.snap) {   // hooked on 13, stretched by the fox along the cleared path
+      const s = t < T.hook ? 0 : easeInOut(ramp(t, T.hook, T.pull)); this.setBand(this.ringBand(s, mw, 0.7));
+    } else if (t < T.snap + 0.06) {   // released: the far loop drops onto the 46 neck
+      const k = ramp(t, T.snap, T.snap + 0.06); this.setBand(this.ringBand(1, mw.clone().lerp(E.P[N - 1], k), lerp(0.7, E.rw, k)));
+    } else this.elastic.visible = true;
+  }
+
   // ---------- update ---------------------------------------------------------------------------------------------
   update(t) {
     const [I, J] = this.I, B = '#3d8fe8', O = '#e08a2e';
     this.resetInst(I); this.resetInst(J); J.group.visible = false;
     this.jaw(I, true, true); this.jaw(J, true, true);
-    this.alOp(I, 1, 0); this.elastic.visible = false; this.view = 'arch';
+    this.alOp(I, 1, 0); this.elastic.visible = false; this.band.visible = false; this.torus.visible = false; this.fox.root.visible = false; this.view = 'arch';
     if (t < SC.s2) {                                   // S01: aligner on, 3/4 -> occlusal; sequential highlight + vectors
       this.jaw(I, true, false);
       this.alOp(I, 1 - 0.55 * ramp(t, 2.6, 4.0), 0);
@@ -279,8 +351,7 @@ export class Film {
       for (const n of [17, 16, 15]) { this.setOff(I, n, this.distOff(n, k)); this.tint(I, n, B, 0.45 * win(t, SC.s6, SC.s7, 0.4, 0.3)); }
       const bt = ramp(t, CUE.dopoln - 0.6, CUE.dopoln - 0.1);
       if (bt > 0) for (const n of [13, 46]) { const B0 = this.geo.buttons[n]; I.btn[n].visible = true; I.cut[n === 13 ? 0 : 1].set(...B0.surface, this.geo.cutout_radius_mm * bt); }
-      const ea = ramp(t, CUE.mezhchel, CUE.mezhchel + 0.45);
-      this.elastic.visible = ea > 0.01; this.elastic.material.opacity = ea;
+      this.foxCameo(t);
       this.tint(I, 46, O, 0.35 * ramp(t, CUE.reaktiv - 0.6, CUE.reaktiv)); for (const n of [31, 32, 41, 42]) this.tint(I, n, O, 0.3 * ramp(t, CUE.reaktiv - 0.4, CUE.reaktiv + 0.2));
     } else if (t < SC.s8) {                            // S07: three questions on the occlusal arch
       this.jaw(I, true, false); this.alOp(I, 0.35, 0);
@@ -556,6 +627,7 @@ export class Film {
         const c = a * ramp(t, CUE.elastiki + 0.5, CUE.elastiki + 0.9);
         this.dashed(q0, this.wp(I, h), ink.blue, 4, c, [10, 8]); this.dashed(q0, this.wp(I, v), ink.blue, 4, c, [10, 8]);
         this.chip(lab, { x: qt.x, y: ly }, qt, c, { size: 22, color: ink.blue }); };
+      { const T = this.foxT(), A = this.foxAnchors(); this.teleport(t, T.in, A.PP); this.teleport(t, T.out, A.OUT, 0.8); }
       const fa = win(t, CUE.elastiki, SC.s7, 0.3, 0.3);
       vec(E.upper, E.dir_on_upper, fa, '13: дистально + экструзия', 360);
       vec(E.lower, E.dir_on_lower, fa, '46: мезиально + экструзия', 1120);
