@@ -2,6 +2,7 @@
 // helpers they use), copied verbatim, unchanged (appearance, proportions, materials). Source: the owner's own repository
 // ckadrsss-glitch/rabbit-ck, read-only. Only this module wrapper (import / export) is new.
 import * as THREE from 'three';
+const TAU = Math.PI * 2;   // rabbit-ck part4.html line 82
 const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 const lerp = (a, b, k) => a + (b - a) * k;
 const seg = (t, a, b) => clamp((t - a) / (b - a));

@@ -85,8 +85,8 @@ export class Film {
     this.DIST = Object.fromEntries(Object.entries(geo.distal_dir).map(([n, v]) => [n, V3(...v)]));
     this.I = [this.makeInst(byName(a0), byName(l0), true), this.makeInst(byName(a1), byName(l1), false)];
     // latex ring: matte, light beige, slightly translucent (no metal, no gloss)
-    this.latex = new THREE.MeshPhysicalMaterial({ color: '#e6cfa3', roughness: 0.62, metalness: 0, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color('#fff1d6'),
-      envMap: this.env, envMapIntensity: 0.45, transparent: true, opacity: 0.9, emissive: new THREE.Color('#3a2a14'), emissiveIntensity: 0.25 });
+    this.latex = new THREE.MeshPhysicalMaterial({ color: '#d9b47c', roughness: 0.66, metalness: 0, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color('#fff1d6'),
+      envMap: this.env, envMapIntensity: 0.45, transparent: true, opacity: 0.94, emissive: new THREE.Color('#4a3216'), emissiveIntensity: 0.3 });
     const em = byName(el).elastic; em.material = this.latex; em.castShadow = true; this.I[0].group.add(em); this.elastic = em;
     this.band = new THREE.Mesh(new THREE.BufferGeometry(), this.latex); this.band.castShadow = true; this.band.visible = false; this.I[0].group.add(this.band);
     const R0 = geo.elastic_ring.r_lumen + geo.elastic_ring.r_tube0;
@@ -257,7 +257,7 @@ export class Film {
   foxAnchors() {
     const E = this.ER, N = E.P.length, D = (k) => E.NO[k].clone().multiplyScalar(2.0).add(V3(0, -1.6, 2.4));
     const m13 = E.P[0].clone().add(D(0)), m46 = E.P[N - 1].clone().add(D(N - 1));
-    return { m13, m46, PP: m13.clone().add(V3(-1, -7, 9)), OUT: m46.clone().add(V3(0, -2.6, 5.5)) };
+    return { m13, m46, PP: m13.clone().add(V3(-2, -8, -3)), OUT: m46.clone().add(V3(0, -2.6, 5.5)) };
   }
   teleport(t, t0, P, big = 1) {   // brand flash: short white-blue burst + compact particles + thin ring, local (~0.3 s)
     const k = (t - t0) / 0.3; if (k < 0 || k > 1) return; const x = this.ctx, q = this.wp(this.I[0], P), e = 1 - Math.pow(1 - k, 3);
