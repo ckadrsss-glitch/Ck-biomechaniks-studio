@@ -383,7 +383,7 @@ export class Film {
     const b13 = this.geo.buttons[13].surface, b46 = this.geo.buttons[46].surface, LAT = [0, 1, 2].map((i) => 0.5 * (b13[i] + b46[i]) + (i === 0 ? 4 : 0));
     const M17 = c([17, 16]), M13 = [b13[0] - 3, b13[1] + 1, b13[2]], M46 = [b46[0] - 3, b46[1] - 1, b46[2]], LI = c([31, 41, 32, 42]);
     let k;   // ALT: new paths, macros and framings (first frame = macro on 17 from distal-buccal, below)
-    if (t < SC.s2) k = [orbit(0, M17, 118, -34, 58), orbit(1.6, M17, 96, -46, 74), orbit(3.2, c([15, 16, 14]), 38, -66, 170), orbit(4.6, U, 0, -89.5, 300, 30, up), orbit(SC.s2, U, 0, -89.5, 292, 30, up)];
+    if (t < SC.s2) k = [orbit(0, M17, 100, -14, 92), orbit(1.6, M17, 88, -36, 104), orbit(3.2, c([15, 16, 14]), 38, -66, 170), orbit(4.6, U, 0, -89.5, 300, 30, up), orbit(SC.s2, U, 0, -89.5, 292, 30, up)];
     else if (t < SC.s2b) k = [orbit(SC.s2, U, -18, -72, 250, 30, up), orbit(SC.s2b, U, 14, -76, 226, 30, up)];
     else if (t < SC.s3) k = [orbit(SC.s2b, [0, U[1], U[2]], 0, -89.5, 395, 30, up), orbit(SC.s3, [0, U[1], U[2]], 0, -89.5, 380, 30, up)];
     else if (t < CUE.sedmye - 0.9) k = [orbit(SC.s3, M17, 70, -52, 70, 30, up), orbit(CUE.sedmye - 0.9, M17, 52, -60, 96, 30, up)];
@@ -513,7 +513,7 @@ export class Film {
       if ('letterSpacing' in x) x.letterSpacing = `${s.tracking}px`;
       x.textAlign = 'left'; x.fillStyle = this.ink[k.color] || this.ink.text;
       x.shadowColor = this.pearl ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.9)'; x.shadowBlur = 14;
-      const X = 84 - 1.6 * s.drift, Y = 1452 + k.row * 112, wd = x.measureText(k.text).width;
+      const X = 84 - 1.6 * s.drift, Y = 1492 + k.row * 112, wd = x.measureText(k.text).width;
       x.fillText(k.text, X, Y);
       x.shadowBlur = 0; x.fillStyle = k.color === 'red' ? this.ink.red : this.ink.blue; x.fillRect(X, Y + 22, Math.min(wd, 820) * clamp01(s.alpha * 1.2), 7);
       x.restore();
@@ -542,19 +542,19 @@ export class Film {
     let g = x.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, `rgba(2,6,13,${0.92 * topA})`); g.addColorStop(0.6, `rgba(2,6,13,${0.55 * topA})`); g.addColorStop(1, 'rgba(2,6,13,0)');
     x.fillStyle = g; x.fillRect(0, 0, W, 720);
     let kw = 0; for (const k of KEYWORDS) { const s = keywordState(k, t); if (s) kw = Math.max(kw, s.alpha); }
-    if (kw > 0) { x.save(); x.translate(420, 1420); x.scale(1, 0.42); g = x.createRadialGradient(0, 0, 0, 0, 0, 640);
+    if (kw > 0) { x.save(); x.translate(420, 1462); x.scale(1, 0.42); g = x.createRadialGradient(0, 0, 0, 0, 0, 640);
       g.addColorStop(0, `rgba(2,6,13,${0.8 * kw})`); g.addColorStop(0.55, `rgba(2,6,13,${0.5 * kw})`); g.addColorStop(1, 'rgba(2,6,13,0)');
       x.fillStyle = g; x.fillRect(-640, -640, 1280, 1280); x.restore(); }
   }
   overlaySeries(t) {
     const ink = this.ink;
     if (t < SC.s2 + 0.4) {   // S01 title from the first frame + series identity on "третья"
-      const a = win(t, 0.15, SC.s2 + 0.3, 0.35, 0.45), e = easeOut((t - 0.15) / 0.8);
+      const a = win(t, -1, SC.s2 + 0.3, 0.35, 0.45), e = easeOut((t + 0.35) / 0.8);
       const dx = -40 * (1 - e);
       this.label('В КАКОЙ', 84 + dx, 300, 76, ink.text, a, 800, 3, 'left');
       this.label('ПОСЛЕДОВАТЕЛЬНОСТИ?', 84 + dx * 1.4, 384, fitFontPx(this.ctx, 'ПОСЛЕДОВАТЕЛЬНОСТИ?', 76, (q) => `800 ${q}px ${F}`, 3, 860), ink.text, a, 800, 3, 'left');
-      { const xx = this.ctx; xx.save(); xx.globalAlpha *= a; xx.fillStyle = ink.blue; xx.fillRect(84, 410, 120 * easeOut((t - 0.4) / 0.6), 8); xx.restore(); }
-      this.label('STAGING', 84 + dx * 0.6, 500, 92, ink.blue, a * ramp(t, 0.5, 1.0), 800, 8, 'left');
+      { const xx = this.ctx; xx.save(); xx.globalAlpha *= a; xx.fillStyle = ink.blue; xx.fillRect(84, 410, 120 * easeOut((t + 0.4) / 0.6), 8); xx.restore(); }
+      this.label('STAGING', 84 + dx * 0.6, 500, 92, ink.blue, a, 800, 8, 'left');
       const b = a * ramp(t, CUE.tretya - 0.2, CUE.tretya + 0.4);
       this.label('ALIGNER SCIENCE · 03/10', 84, 566, 32, ink.sub, b, 700, 6, 'left');
       { const xx = this.ctx; xx.save(); xx.translate(84 - 181, 0); this.bar(590, 3, b); xx.restore(); }
@@ -662,10 +662,8 @@ export class Film {
       { const T = this.foxT(), E = this.ER, N = E.P.length, ma = win(t, T.gone + 0.3, CUE.l11 + 0.2, 0.25, 0.3);
         const h13 = this.wp(I, E.P[0]), h46 = this.wp(I, E.P[N - 1]), m13 = t < CUE.vinty - 0.3;
         this.glow(m13 ? h13 : h46, ink.blue, 60, ma * 0.55);
-        this.chip(m13 ? 'точка фиксации: кнопка 13
-в вырезе капы' : 'точка фиксации: кнопка 46
-в вырезе капы', { x: 495, y: 1250 }, m13 ? h13 : h46, ma, { size: 24, color: ink.blue });
-        this.chip('кольцо растянуто → натяжение', { x: 495, y: 1340 }, null, ma * ramp(t, T.gone + 0.6, T.gone + 1.0), { size: 22 }); }
+        this.chip(m13 ? 'точка фиксации: кнопка 13\nв вырезе капы' : 'точка фиксации: кнопка 46\nв вырезе капы', { x: 495, y: 1250 }, m13 ? h13 : h46, ma, { size: 24, color: ink.blue });
+        this.chip('кольцо растянуто → натяжение', { x: 495, y: 430 }, null, ma * ramp(t, T.gone + 0.6, T.gone + 1.0), { size: 22 }); }
       this.chip('или мини-винты — в 04/10', { x: 495, y: 300 }, null, win(t, CUE.vinty, CUE.l11 + 0.2, 0.3, 0.3), { size: 24 });
       const rx = win(t, CUE.l11 + 0.3, SC.s7, 0.3, 0.3);
       this.react(I, this.P[46].crown_c.clone().addScaledVector(this.P[46].buccal, 2), V3(0, 0, 1), rx, 0.9, 9);
@@ -690,15 +688,15 @@ export class Film {
 
   // S04 timeline panel: rows 7..3, bars of 12 stages, playhead; overlap bracket + notes
   timeline(t, st, a) {
-    if (a <= 0.01) return; const x = this.ctx, ink = this.ink, X0 = 170, X1 = 930, sc = (X1 - X0) / 60, Y0 = 990, RH = 58;
+    if (a <= 0.01) return; const x = this.ctx, ink = this.ink, X0 = 170, X1 = 930, sc = (X1 - X0) / 60, Y0 = 950, RH = 58;
     x.save(); x.globalAlpha *= a;
     x.fillStyle = 'rgba(4,10,20,0.84)'; x.beginPath(); x.roundRect(X0 - 110, Y0 - 104, X1 - X0 + 150, 5 * RH + 150, 22); x.fill();
     x.strokeStyle = 'rgba(74,163,255,0.35)'; x.lineWidth = 2; x.stroke();
     for (let s = 0; s <= 60; s += 6) { x.strokeStyle = s % 12 ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.16)'; x.beginPath(); x.moveTo(X0 + s * sc, Y0); x.lineTo(X0 + s * sc, Y0 + 5 * RH); x.stroke(); }
     x.restore();
     const head = st.mode === 'seq' ? (t < CUE.neobyaz ? 'БЕЗ ПЕРЕКРЫТИЯ' : 'ПЕРЕКРЫТИЕ ЭТАПОВ') : st.mode === 'o33' ? 'ПЕРЕКРЫТИЕ 33 %' : 'ПЕРЕКРЫТИЕ 50 %';
-    this.label(head, X0 - 90, Y0 - 56, 36, st.mode === 'seq' ? ink.text : ink.blue, a, 800, 2, 'left');
-    this.label(st.mode === 'seq' ? '12 этапов на зуб' : `следующий зуб — через ${Math.round(st.gap)} этапов`, X1 + 20, Y0 - 56, 25, ink.sub, a, 600, 1, 'right');
+    this.label(head, X0 - 90, Y0 - 56, 33, st.mode === 'seq' ? ink.text : ink.blue, a, 800, 2, 'left');
+    this.label(st.mode === 'seq' ? '12 этапов на зуб' : `следующий зуб — через ${Math.round(st.gap)} этапов`, X1 + 20, Y0 - 56, 21, ink.sub, a, 600, 1, 'right');
     if (st.mode !== 'seq') this.label(`этап ${Math.max(1, Math.ceil(st.stage))}`, X1 + 20, Y0 + 5 * RH + 36, 24, ink.text, a, 700, 1, 'right');
     [7, 6, 5, 4, 3].forEach((k, i) => {
       const y = Y0 + i * RH, s0 = i * st.gap, f = this.frac(st.stage, i, st.gap), x0 = X0 + s0 * sc, w = NST * sc;
@@ -719,8 +717,8 @@ export class Film {
       x.save(); x.globalAlpha *= a; x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.moveTo(px, Y0 - 6); x.lineTo(px, Y0 + 5 * RH); x.stroke(); x.restore();
     }
     const n33 = st.mode === 'o33' ? a * ramp(t, CUE.tridtsat, CUE.tridtsat + 0.4) : 0, n50 = st.mode === 'o50' ? a * ramp(t, CUE.pyatdesyat, CUE.pyatdesyat + 0.4) : 0;
-    this.chip('17 прошёл ≈ 67 % цифрового плана, когда стартует 16\n33 % — один из вариантов CK BIOMECHANICS', { x: 495, y: 820 }, null, n33, { size: 22 });
-    this.chip('17 на половине плана, когда стартует 16\n50 % — V-pattern (консенсус Wang 2025)', { x: 495, y: 820 }, null, n50, { size: 22 });
+    this.chip('17 прошёл ≈ 67 % цифрового плана, когда стартует 16\n33 % — один из вариантов CK BIOMECHANICS', { x: 495, y: 780 }, null, n33, { size: 22 });
+    this.chip('17 на половине плана, когда стартует 16\n50 % — V-pattern (консенсус Wang 2025)', { x: 495, y: 780 }, null, n50, { size: 22 });
   }
   miniTL(st, a) {   // S07: two rows (17, 16), 33 % — when does the next tooth join?
     const x = this.ctx, ink = this.ink, X0 = 250, sc = 30, Y0 = 1295;

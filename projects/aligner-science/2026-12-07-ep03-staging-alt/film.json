@@ -1,5 +1,5 @@
 {
- "title": "STAGING — последовательность перемещений (ALIGNER SCIENCE 03/10)",
+ "title": "STAGING — ALTERNATIVE EDIT (ALIGNER SCIENCE 03/10, монтажная версия EP03 v2)",
  "topics": [
   "aligners",
   "staging",
@@ -44,7 +44,8 @@
  },
  "duration_s": 74.33,
  "outro_t0": 71.33,
- "status": "экспорт готов",
+ "status": "в производстве",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
- "geometry": "scripts/ep03_geometry.py"
+ "geometry": "scripts/ep03_geometry.py",
+ "alt_of": "projects/aligner-science/2026-12-06-ep03-staging (v2, outputs/ep03/export/ep03_instagram_final_v2.mp4)"
 }
