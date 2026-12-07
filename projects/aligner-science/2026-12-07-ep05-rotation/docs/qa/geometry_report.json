@@ -1,0 +1,162 @@
+{
+ "film": "projects/aligner-science/2026-12-07-ep05-rotation",
+ "tool": "scripts/ep05_geometry.py",
+ "appliances": [
+  "aligner",
+  "attachments",
+  "buttons",
+  "power_chain"
+ ],
+ "checks": [
+  {
+   "name": "15 rotated 12 deg (initial) adds <= 0.12 mm to the rest contacts with 14 / 16",
+   "pass": true,
+   "method": "computed",
+   "rest": {
+    "14": 0.408,
+    "16": 0.049
+   },
+   "initial": {
+    "14": 0.263,
+    "16": 0.155
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S04: planned derotation path (12 -> 0 deg) tightens the 14/15 contact beyond the initial contact (obstacle)",
+   "pass": true,
+   "method": "computed",
+   "initial_contact_mm": 0.263,
+   "max_added_mm": 0.145,
+   "stop_at_deg": 6.5,
+   "threshold_mm": 0.05,
+   "note": "contact tightening relative to the initial contact; schematic",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S04 variant A: limited IPR on 14 distal frees the whole path (no tighter than the initial contact)",
+   "pass": true,
+   "method": "computed",
+   "ipr_depth_mm": 0.45,
+   "note": "value is geometric for this model only - never a prescription; not shown on screen",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S04 variant B: 14 moved mesially in a separate stage frees the path and does not touch 13",
+   "pass": true,
+   "method": "computed",
+   "shift_mm": 0.15000000000000002,
+   "rest_14_13_mm": -0.184,
+   "after_14_13_mm": -0.036,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S02: per unit activation the rounded premolar section gives a smaller geometric moment than the incisor (schematic)",
+   "pass": true,
+   "method": "computed",
+   "moments": {
+    "inc11": 1.1273,
+    "can13": 0.5501,
+    "pm15": 0.197,
+    "pm15_noatt": 0.197,
+    "pm15_att": 1.0112
+   },
+   "arms": {
+    "inc11": [
+     2.745,
+     1.538
+    ],
+    "can13": [
+     1.447,
+     1.166
+    ],
+    "pm15": [
+     0.934,
+     2.507
+    ],
+    "pm15_noatt": [
+     0.934,
+     2.507
+    ],
+    "pm15_att": [
+     2.886,
+     2.507
+    ]
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: moment sign of the contacts = derotation direction (-deg about the apical axis) with and without the attachment",
+   "pass": true,
+   "method": "computed",
+   "M_noatt": -0.19703,
+   "M_att": -1.01119,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: the vertical attachment adds working surface -> larger geometric moment for the same activation (this model only)",
+   "pass": true,
+   "method": "computed",
+   "ratio": 5.13,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "power chain body clears 15 / 16 crowns and the gingiva between the buttons",
+   "pass": true,
+   "method": "computed",
+   "min_to_crown_mm": 0.117,
+   "min_to_gingiva_mm": 2.245,
+   "stretch_ratio": 1.264,
+   "L_mm": 8.85,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "chain links sit on the button necks between the pad and the head",
+   "pass": true,
+   "method": "computed",
+   "chain_z": [
+    0.49,
+    1.11
+   ],
+   "pad_top": 0.21,
+   "head_bottom": 1.3,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "power chain on 15: moment about the long axis has the derotation sign (-deg about apical)",
+   "pass": true,
+   "method": "computed",
+   "M15_per_unit_force": -4.653,
+   "arm15_mm": 4.722,
+   "distal_component": 0.945,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "aligner window: installed aligner clears buttons and chain",
+   "pass": true,
+   "method": "computed",
+   "min_dist_mm": 0.427,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "aligner window: removal / insertion along the occlusal axis never meets the chain or the buttons",
+   "pass": true,
+   "method": "computed",
+   "vertices_blocked": 0,
+   "window_y_low": 0.37,
+   "note": "window open to the gingival margin between the buttons",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S09: 12 shown 1.0 mm apical (needs extrusion) adds <= 0.15 mm to the contacts with 11 / 13",
+   "pass": true,
+   "method": "computed",
+   "added": {
+    "11": 0.094,
+    "13": 0.109
+   },
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true
+}
