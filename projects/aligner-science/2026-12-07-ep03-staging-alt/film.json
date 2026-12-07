@@ -1,0 +1,50 @@
+{
+ "title": "STAGING — последовательность перемещений (ALIGNER SCIENCE 03/10)",
+ "topics": [
+  "aligners",
+  "staging",
+  "anchorage",
+  "elastics"
+ ],
+ "appliances": [
+  "aligner",
+  "elastics"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ],
+ "topic": "Staging: какие зубы активны, какие дают опору и когда подключать следующие",
+ "teeth": [
+  17,
+  16,
+  15,
+  14,
+  13,
+  12,
+  11,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  31,
+  32,
+  41,
+  42,
+  46
+ ],
+ "studio": {
+  "series": "aligner-science",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py"
+ },
+ "duration_s": 74.33,
+ "outro_t0": 71.33,
+ "status": "экспорт готов",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "geometry": "scripts/ep03_geometry.py"
+}

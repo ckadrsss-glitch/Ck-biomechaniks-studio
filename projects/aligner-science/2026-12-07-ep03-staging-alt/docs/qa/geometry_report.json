@@ -1,0 +1,70 @@
+{
+ "film": "projects/aligner-science/2026-12-06-ep03-staging",
+ "tool": "scripts/ep03_geometry.py",
+ "appliances": [
+  "aligner",
+  "elastics"
+ ],
+ "checks": [
+  {
+   "name": "distalization overlap33: no new crown overlap between neighbours",
+   "pass": true,
+   "method": "computed",
+   "max_extra_overlap_mm": 0.044,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "distalization overlap50: no new crown overlap between neighbours",
+   "pass": true,
+   "method": "computed",
+   "max_extra_overlap_mm": 0.044,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "incisor retraction: no contact loss into overlap with the distalized canines",
+   "pass": true,
+   "method": "computed",
+   "retraction_mm": 2.0,
+   "residual_space_mm": 1.24,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class II elastic ring clears teeth + aligner outside the cut-outs (signed, tube surface)",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 1.094,
+   "aligner_outer_mm": 0.65,
+   "min_tube_to_enamel_in_cutouts_mm": 0.08,
+   "tube_radius_mm": 0.226,
+   "length_mm": 27.23,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "elastic ring sits on the button necks under the heads (wraps both posts)",
+   "pass": true,
+   "method": "computed",
+   "min_centre_from_post_axis_mm": 1.296,
+   "post_radius_mm": 1.05,
+   "max_top_of_tube_above_enamel_mm": 1.57,
+   "button_head_from_mm": 1.6,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "elastic on 13: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal_along_arch": 0.797,
+   "vertical_y": -0.212,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "elastic on 46: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "vertical_y": 0.212,
+   "anterior_z": 0.947,
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true
+}
