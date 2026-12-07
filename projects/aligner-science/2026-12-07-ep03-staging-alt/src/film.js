@@ -385,7 +385,7 @@ export class Film {
     let k;   // ALT: new paths, macros and framings (first frame = macro on 17 from distal-buccal, below)
     if (t < SC.s2) k = [orbit(0, M17, 100, -14, 92), orbit(1.6, M17, 88, -36, 104), orbit(3.2, c([15, 16, 14]), 38, -66, 170), orbit(4.6, U, 0, -89.5, 300, 30, up), orbit(SC.s2, U, 0, -89.5, 292, 30, up)];
     else if (t < SC.s2b) k = [orbit(SC.s2, U, -18, -72, 250, 30, up), orbit(SC.s2b, U, 14, -76, 226, 30, up)];
-    else if (t < SC.s3) k = [orbit(SC.s2b, [0, U[1], U[2]], 0, -89.5, 395, 30, up), orbit(SC.s3, [0, U[1], U[2]], 0, -89.5, 380, 30, up)];
+    else if (t < SC.s3) k = [orbit(SC.s2b, [0, U[1], U[2] - 6], 0, -62, 470, 30, up), orbit(SC.s3, [0, U[1], U[2] - 6], 0, -66, 450, 30, up)];
     else if (t < CUE.sedmye - 0.9) k = [orbit(SC.s3, M17, 70, -52, 70, 30, up), orbit(CUE.sedmye - 0.9, M17, 52, -60, 96, 30, up)];
     else if (t < SC.s4 + 1.1) k = [orbit(CUE.sedmye - 0.9, U, 24, -70, 232, 30, up), orbit(CUE.klyki, U, 8, -78, 226, 30, up), orbit(SC.s4 + 1.1, U, -10, -80, 220, 30, up)];
     else if (t < SC.s5 + 0.25) k = [orbit(SC.s4 + 1.1, RB, 14, -78, 236, 30, [1, 0, 0]), orbit(SC.s5 + 0.25, RB, -6, -84, 226, 30, [1, 0, 0])];
@@ -394,7 +394,7 @@ export class Film {
       k = [orbit(SC.s6, LAT, 62, -10, 190), orbit(T.in - 0.2, LAT, 58, -12, 150), orbit(T.hook, LAT, 54, -14, 126), orbit(T.gone, LAT, 56, -12, 130),
         orbit(T.gone + 0.35, M13, 64, -8, 46), orbit(CUE.elastiki + 1.0, M13, 72, -6, 44), orbit(CUE.vinty - 0.1, M46, 96, -12, 46), orbit(CUE.l11 + 0.1, M46, 100, -10, 50),
         orbit(CUE.l11 + 0.9, LAT, 92, -4, 168), orbit(SC.s7, LAT, 96, -3, 164)]; }
-    else if (t < SC.s8) k = [orbit(SC.s7, U, 16, -78, 262, 30, up), orbit(SC.s8, U, -8, -82, 254, 30, up)];
+    else if (t < SC.s8) k = [orbit(SC.s7, U, 34, -58, 214, 30, up), orbit(SC.s8, U, 22, -62, 204, 30, up)];
     else k = [orbit(SC.s8, M46, 104, -10, 52), orbit(SC.s8 + 1.6, LAT, 100, -6, 150), orbit(SC.end, LAT, 112, -8, 172)];
     return camAt(k, t);
   }
@@ -413,7 +413,7 @@ export class Film {
     t = Math.min(Math.max(t, 0), DURATION - 1e-6);
     this.pearl = false; this.ink = INK.g;
     const occl = (t >= 3.4 && t < SC.s2b) || (t >= SC.s3 && t < SC.s4 + 1.1);
-    this.viewDY = t >= SC.s4 + 1.1 && t < SC.s5 + 0.25 ? 330 : t >= SC.s7 && t < SC.s8 ? 420 : t >= SC.s2b && t < SC.s3 ? 120
+    this.viewDY = t >= SC.s4 + 1.1 && t < SC.s5 + 0.25 ? 330 : t >= SC.s7 && t < SC.s8 ? 470 : t >= SC.s2b && t < SC.s3 ? 40
       : t >= SC.s3 && t < CUE.sedmye - 0.9 ? 60 : occl ? (t < SC.s2 ? 60 - 70 * ramp(t, 3.4, 4.6) : 300) : t < 3.4 ? 60 : 40;
     this.update(t); this.setCam(this.cam(t)); this.scene.background = this.bg.g; this.renderer.render(this.scene, this.camera);
     const x = this.ctx; x.clearRect(0, 0, W, H); x.drawImage(this.renderer.domElement, 0, 0, W, H);
