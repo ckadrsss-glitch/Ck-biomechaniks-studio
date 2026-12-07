@@ -44,7 +44,7 @@
  },
  "duration_s": 74.33,
  "outro_t0": 71.33,
- "status": "в производстве",
+ "status": "экспорт готов",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
  "geometry": "scripts/ep03_geometry.py",
  "alt_of": "projects/aligner-science/2026-12-06-ep03-staging (v2, outputs/ep03/export/ep03_instagram_final_v2.mp4)"
