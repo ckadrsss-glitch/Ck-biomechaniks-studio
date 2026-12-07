@@ -3,9 +3,9 @@
  "tool": "scripts/ep05_geometry.py",
  "appliances": [
   "aligner",
-  "attachments",
-  "buttons",
-  "power_chain"
+  "attachment",
+  "button",
+  "power chain"
  ],
  "checks": [
   {
