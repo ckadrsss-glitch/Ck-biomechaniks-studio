@@ -1,0 +1,154 @@
+{
+ "film": "projects/aligner-science/2026-12-07-ep04-anchorage",
+ "tool": "scripts/ep04_geometry.py",
+ "appliances": [
+  "aligner",
+  "elastics",
+  "miniscrew"
+ ],
+ "checks": [
+  {
+   "name": "mini-screw (1.4 x 8 mm, schematic) between 15 and 16 does not touch the roots",
+   "pass": true,
+   "method": "computed",
+   "min_body_to_root_surface_mm": 1.857,
+   "entry_above_cej_mm": 9.0,
+   "axis_tilt_apical_deg": 60,
+   "design": "Guo 2024 FEM: buccal 15/16",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c2 ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 0.834,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.233,
+   "length_mm": 26.51,
+   "min_tube_to_tooth_at_pc_mm": 0.85,
+   "min_tube_to_tooth_at_button_mm": 0.08,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c2 ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.03,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class II on 13: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.763,
+   "vertical_y": -0.338,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class II on 46: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "anterior_z": 0.914,
+   "vertical_y": 0.338,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c3 ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 1.701,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.216,
+   "length_mm": 31.33,
+   "min_tube_to_tooth_at_pc_mm": 0.849,
+   "min_tube_to_tooth_at_button_mm": 0.931,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c3 ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.094,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class III on 43: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.869,
+   "vertical_y": 0.309,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class III on 16: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "anterior_z": 0.831,
+   "vertical_y": -0.309,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 1.656,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.256,
+   "length_mm": 21.75,
+   "min_tube_to_tooth_at_screw_mm": 2.046,
+   "min_tube_to_tooth_at_pc_mm": 0.828,
+   "min_tube_to_gingiva_mm": 1.596,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.03,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct: traction on 13 toward the screw = distal + intrusive (apical) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.854,
+   "apical_y": 0.304,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "indirect: rigid connector clears teeth + aligner and gingiva between the screw and the 14 button",
+   "pass": true,
+   "method": "computed",
+   "min_to_crown_mm": 1.784,
+   "min_to_gingiva_mm": 1.069,
+   "wire_d_mm": 0.7,
+   "design": "Guo 2024 FEM: screw 15/16 -> button 14",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S09: 13 rotated about its long axis (display) adds no overlap with 12 and 14",
+   "pass": true,
+   "method": "computed",
+   "rest_contact_mm": 0.774,
+   "max_penetration_mm": 0.692,
+   "rotation_deg": 16,
+   "tried": {
+    "-16": 0.6,
+    "-14": 0.64,
+    "-12": 0.66,
+    "-10": 0.68,
+    "-8": 0.7,
+    "8": 0.77,
+    "10": 0.77,
+    "12": 0.73,
+    "14": 0.72,
+    "16": 0.69
+   },
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true
+}

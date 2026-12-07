@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CK BIOMECHANICS — ALIGNER SCIENCE 04 — ANCHORAGE</title>
+<script type="importmap">{ "imports": { "three": "/legacy/ck-biomechanics-3d/ck-core/vendor/three/three.module.js", "three/addons/": "/legacy/ck-biomechanics-3d/ck-core/vendor/three/addons/" } }</script>
+<style>
+  @font-face { font-family: Montserrat; src: url(/legacy/ck-biomechanics-3d/ck-core/fonts/montserrat-latin.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: Montserrat; src: url(/legacy/ck-biomechanics-3d/ck-core/fonts/montserrat-cyrillic-wght-normal.woff2) format('woff2'); font-weight: 100 900; font-display: block; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116, U+2192; }
+  @font-face { font-family: Inter; src: url(/legacy/ck-biomechanics-3d/ck-core/fonts/inter-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: block; }
+  html, body { margin: 0; background: #111214; color: #eaf1ff; font-family: Montserrat, sans-serif; }
+  #stage canvas { height: min(92vh, 177.78vw); display: block; margin: 8px auto; border-radius: 12px; }
+  #ui { text-align: center; } button { font: 600 13px Montserrat; padding: 8px 12px; }
+  body.render #stage canvas { height: 1920px; width: 1080px; margin: 0; border-radius: 0; } body.render #ui { display: none; }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="ui"><button id="play">Play / Pause</button> <input id="scrub" type="range" min="0" max="1000" value="0" style="width:60%"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

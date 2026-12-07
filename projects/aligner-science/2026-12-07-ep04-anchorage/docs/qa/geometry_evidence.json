@@ -1,0 +1,399 @@
+{
+ "source": "scripts/ep04_geometry.py → outputs/ep04/assets/geometry.json",
+ "checks": [
+  {
+   "name": "mini-screw (1.4 x 8 mm, schematic) between 15 and 16 does not touch the roots",
+   "pass": true,
+   "method": "computed",
+   "min_body_to_root_surface_mm": 1.857,
+   "entry_above_cej_mm": 9.0,
+   "axis_tilt_apical_deg": 60,
+   "design": "Guo 2024 FEM: buccal 15/16",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c2 ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 0.834,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.233,
+   "length_mm": 26.51,
+   "min_tube_to_tooth_at_pc_mm": 0.85,
+   "min_tube_to_tooth_at_button_mm": 0.08,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c2 ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.03,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class II on 13: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.763,
+   "vertical_y": -0.338,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class II on 46: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "anterior_z": 0.914,
+   "vertical_y": 0.338,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c3 ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 1.701,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.216,
+   "length_mm": 31.33,
+   "min_tube_to_tooth_at_pc_mm": 0.849,
+   "min_tube_to_tooth_at_button_mm": 0.931,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "c3 ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.094,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class III on 43: distal + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.869,
+   "vertical_y": 0.309,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "Class III on 16: mesial + extrusive (occlusal) components",
+   "pass": true,
+   "method": "computed",
+   "anterior_z": 0.831,
+   "vertical_y": -0.309,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct ring clears teeth + aligner (and gingiva) outside the anchors",
+   "pass": true,
+   "method": "computed",
+   "min_tube_to_crown_mm": 1.656,
+   "aligner_outer_mm": 0.65,
+   "tube_radius_mm": 0.256,
+   "length_mm": 21.75,
+   "min_tube_to_tooth_at_screw_mm": 2.046,
+   "min_tube_to_tooth_at_pc_mm": 0.828,
+   "min_tube_to_gingiva_mm": 1.596,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct ring wraps both anchors under the heads / lips",
+   "pass": true,
+   "method": "computed",
+   "max_tube_top_minus_head_mm": -0.03,
+   "min_radial_gap_mm": 0.02,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "direct: traction on 13 toward the screw = distal + intrusive (apical) components",
+   "pass": true,
+   "method": "computed",
+   "distal": 0.854,
+   "apical_y": 0.304,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "indirect: rigid connector clears teeth + aligner and gingiva between the screw and the 14 button",
+   "pass": true,
+   "method": "computed",
+   "min_to_crown_mm": 1.784,
+   "min_to_gingiva_mm": 1.069,
+   "wire_d_mm": 0.7,
+   "design": "Guo 2024 FEM: screw 15/16 -> button 14",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S09: 13 rotated about its long axis (display) adds no overlap with 12 and 14",
+   "pass": true,
+   "method": "computed",
+   "rest_contact_mm": 0.774,
+   "max_penetration_mm": 0.692,
+   "rotation_deg": 16,
+   "tried": {
+    "-16": 0.6,
+    "-14": 0.64,
+    "-12": 0.66,
+    "-10": 0.68,
+    "-8": 0.7,
+    "8": 0.77,
+    "10": 0.77,
+    "12": 0.73,
+    "14": 0.72,
+    "16": 0.69
+   },
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "screw": {
+  "entry": [
+   -29.4897,
+   16.3545,
+   -23.1868
+  ],
+  "axis_out": [
+   -0.4506,
+   -0.8659,
+   0.2172
+  ],
+  "len_mm": 8.0,
+  "d_mm": 1.4,
+  "head": [
+   -30.6162,
+   14.1898,
+   -22.6437
+  ],
+  "neck": [
+   -30.2107,
+   14.9691,
+   -22.8392
+  ],
+  "tip": [
+   -25.8846,
+   23.2815,
+   -24.9246
+  ],
+  "root_clear_mm": 1.857,
+  "note": "schematic 1.4 x 8 mm; Guo 2024 design"
+ },
+ "anchors": {
+  "b46": {
+   "kind": "button",
+   "tooth": 46,
+   "surface": [
+    -27.0871,
+    -1.1562,
+    -27.8233
+   ],
+   "n": [
+    -0.8303,
+    0.5199,
+    -0.2006
+   ],
+   "post": 1.05,
+   "top": 1.6,
+   "hook_h": 1.05
+  },
+  "b16": {
+   "kind": "button",
+   "tooth": 16,
+   "surface": [
+    -29.5606,
+    1.7258,
+    -29.4385
+   ],
+   "n": [
+    -0.9466,
+    -0.0189,
+    -0.3217
+   ],
+   "post": 1.05,
+   "top": 1.6,
+   "hook_h": 1.05
+  },
+  "b14": {
+   "kind": "button",
+   "tooth": 14,
+   "surface": [
+    -24.5962,
+    3.6886,
+    -10.7958
+   ],
+   "n": [
+    -0.9588,
+    0.0694,
+    0.2754
+   ],
+   "post": 1.05,
+   "top": 1.6,
+   "hook_h": 1.05
+  },
+  "pc13": {
+   "kind": "pc",
+   "tooth": 13,
+   "surface": [
+    -21.5722,
+    8.3101,
+    -3.9688
+   ],
+   "n": [
+    -0.9335,
+    0.1088,
+    0.3416
+   ],
+   "post": 0.42,
+   "top": 0.76,
+   "hook_h": 0.45
+  },
+  "pc43": {
+   "kind": "pc",
+   "tooth": 43,
+   "surface": [
+    -15.6314,
+    -7.8746,
+    -3.846
+   ],
+   "n": [
+    -0.9482,
+    -0.2342,
+    0.2147
+   ],
+   "post": 0.42,
+   "top": 0.76,
+   "hook_h": 0.45
+  },
+  "screw": {
+   "kind": "screw",
+   "tooth": null,
+   "surface": [
+    -29.4897,
+    16.3545,
+    -23.1868
+   ],
+   "n": [
+    -0.4506,
+    -0.8659,
+    0.2172
+   ],
+   "post": 0.75,
+   "top": 2.0,
+   "hook_h": 1.6
+  }
+ },
+ "rings": {
+  "c2": {
+   "A": "pc13",
+   "B": "b46",
+   "hookA": [
+    -21.9923,
+    8.3591,
+    -3.8151
+   ],
+   "hookB": [
+    -27.9589,
+    -0.6102,
+    -28.0339
+   ],
+   "dirA": [
+    -0.2251,
+    -0.3384,
+    -0.9137
+   ],
+   "dirB": [
+    0.2251,
+    0.3384,
+    0.9137
+   ],
+   "r_tube": 0.233,
+   "length_mm": 26.51
+  },
+  "c3": {
+   "A": "pc43",
+   "B": "b16",
+   "hookA": [
+    -16.0581,
+    -7.98,
+    -3.7494
+   ],
+   "hookB": [
+    -30.5545,
+    1.7059,
+    -29.7763
+   ],
+   "dirA": [
+    -0.4628,
+    0.3092,
+    -0.8308
+   ],
+   "dirB": [
+    0.4628,
+    -0.3092,
+    0.8308
+   ],
+   "r_tube": 0.216,
+   "length_mm": 31.33
+  },
+  "direct": {
+   "A": "screw",
+   "B": "pc13",
+   "hookA": [
+    -30.2107,
+    14.9691,
+    -22.8392
+   ],
+   "hookB": [
+    -21.9923,
+    8.3591,
+    -3.8151
+   ],
+   "dirA": [
+    0.3778,
+    -0.3039,
+    0.8746
+   ],
+   "dirB": [
+    -0.3778,
+    0.3039,
+    -0.8746
+   ],
+   "r_tube": 0.256,
+   "length_mm": 21.75
+  }
+ },
+ "connector": {
+  "r": 0.35,
+  "screw_end": [
+   -30.2107,
+   14.9691,
+   -22.8392
+  ],
+  "tooth_end": [
+   -26.3221,
+   3.8135,
+   -10.3001
+  ]
+ },
+ "rot13": {
+  "deg": 16,
+  "axis": [
+   0.1592,
+   0.914,
+   -0.3731
+  ],
+  "center": [
+   -17.8711,
+   4.4053,
+   -4.4482
+  ],
+  "attachment": [
+   -20.47,
+   5.8809,
+   -2.8431
+  ],
+  "att_n": [
+   -0.8409,
+   0.0269,
+   0.5406
+  ]
+ },
+ "direct_moment_arm_to_crown_c_mm": 5.31
+}
