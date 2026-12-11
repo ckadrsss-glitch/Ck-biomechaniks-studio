@@ -1,0 +1,19 @@
+{
+  "case": "MARPE individual digital planning — real case (anonymised files, local only)",
+  "inputs": {
+    "maxilla_scan": "case_local/input/maxilla_pre.stl",
+    "appliance_cad": "case_local/input/marpe_project.stl",
+    "cbct_coronal": "case_local/input/IMG_6197.jpeg",
+    "cbct_sagittal": "case_local/input/IMG_6198.jpeg",
+    "clinical_photo_after": "case_local/input/IMG_6199.jpeg"
+  },
+  "cad_components": { "0": "embedded maxilla model (registration target)", "1-4": "mini-screws", "5-6": "frame halves", "7": "expansion screw", "8-9": "debris, excluded" },
+  "registration": { "method": "FPFH-RANSAC + point-to-plane ICP", "scale": "none (rigid)", "direction": "appliance moved into the scan frame" },
+  "cbct_pixels": {
+    "coronal": { "screw_L": { "tip": [52, 108], "head": [82, 175] }, "screw_R": { "tip": [243, 105], "head": [203, 165] }, "entry_L": [77, 140] },
+    "sagittal": { "screw": { "tip": [101, 66], "head": [140, 138] }, "soft_tissue_contour": [135, 105], "bone_lower_edge": [121, 86], "nasal_floor_approx": [[62, 60], [262, 62]] }
+  },
+  "photo": { "incisor_midline_px": [430, 328], "diastema_centre_px": [430, 278], "size": [870, 580] },
+  "voice": { "voice": "Prince Nuri (ElevenLabs gJEfHTTiifXEDmO687lC)", "model": "eleven_multilingual_v2", "takes": 1, "credits": 406, "tempo_change": "none" },
+  "evidence_levels": { "scan, CAD, CBCT, photo": "REAL CASE", "T-zone": "ILLUSTRATIVE (orientation)", "bone section": "ILLUSTRATIVE", "expansion": "ILLUSTRATIVE (principle, no FEM, no numbers)" }
+}

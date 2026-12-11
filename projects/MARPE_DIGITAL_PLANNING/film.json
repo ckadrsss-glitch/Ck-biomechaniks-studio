@@ -1,0 +1,11 @@
+{
+  "title": "MARPE: от анатомии к аппарату",
+  "series": "clinical-cases",
+  "topics": ["marpe", "palatal mini-screws", "cbct planning", "digital workflow"],
+  "duration_s": 63.45,
+  "outro_t0": 60.45,
+  "renderer": "three.js (legacy ck-core render.cjs, --root studio)",
+  "voice": "Prince Nuri, eleven_multilingual_v2, 1 take 47.0 s, no tempo change",
+  "status": "final rendered (see docs/QA.md)",
+  "final": "outputs/marpe/CK_MARPE_DIGITAL_PLANNING_FINAL.mp4"
+}
