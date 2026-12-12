@@ -1,0 +1,60 @@
+{
+ "title": "EXTRUSION — как экструдировать зуб (ALIGNER SCIENCE 06/10)",
+ "topics": [
+  "aligners",
+  "extrusion",
+  "attachments",
+  "anchorage",
+  "bootstrap elastic"
+ ],
+ "appliances": [
+  "aligner",
+  "attachment",
+  "button",
+  "elastic"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ],
+ "topic": "Экструзия верхнего латерального резца на элайнерах: рабочая поверхность горизонтального аттачмента, Groody 2023, система сил и корень, опора, off-tracking, bootstrap (кнопки + эластик)",
+ "teeth": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46
+ ],
+ "studio": {
+  "series": "aligner-science",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py"
+ },
+ "duration_s": 76.61,
+ "outro_t0": 73.61,
+ "status": "рендер",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "geometry": "scripts/ep06_geometry.py"
+}

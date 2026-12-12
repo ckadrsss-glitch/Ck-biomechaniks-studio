@@ -1,0 +1,126 @@
+{
+ "film": "projects/aligner-science/2026-12-12-ep06-extrusion",
+ "tool": "scripts/ep06_geometry.py",
+ "appliances": [
+  "aligner",
+  "attachment",
+  "button",
+  "elastic"
+ ],
+ "checks": [
+  {
+   "name": "12 shown 1.0 mm apical adds <= 0.15 mm to the contacts with 11 / 13",
+   "pass": true,
+   "method": "computed",
+   "added": {
+    "11": 0.094,
+    "13": 0.109
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "12 shown 1.25 mm apical adds <= 0.15 mm to the contacts with 11 / 13",
+   "pass": true,
+   "method": "computed",
+   "added": {
+    "11": 0.114,
+    "13": 0.144
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "every design has a gingival-facing (apically oriented) working surface: normal within 45 deg of the tooth axis",
+   "pass": true,
+   "method": "computed",
+   "angles": {
+    "H": 16.4,
+    "HIB": 16.4,
+    "HGB": 12.1
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S02: bare crown (rigid pocket, no clearance): contacts only on convex / undercut zones, local force mostly NOT along the axis",
+   "pass": true,
+   "method": "computed",
+   "axial_share": 0.298,
+   "W": 0.1261,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S02/S03: H and HIB: the pocket loads the flat gingival face, local force close to the axis (extrusive)",
+   "pass": true,
+   "method": "computed",
+   "att_axial": {
+    "H": 0.841,
+    "HIB": 0.841,
+    "HGB": 0.332
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: HGB: the working face is the bevel - local normal more inclined (extrusive + lingual), still an extrusive component",
+   "pass": true,
+   "method": "computed",
+   "HGB": 0.332,
+   "note": "local contact normal only; the whole-tooth force system depends on plastic geometry, activation, deformation and other contacts",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "CR zone lies inside the embedded root (between crest and apex)",
+   "pass": true,
+   "method": "computed",
+   "s_crest": 13.24,
+   "s_apex": 29.54,
+   "Le": 16.3,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S05: extrusive force at the labial attachment passes labial of the CR zone -> lever arm > 0 and a tipping moment",
+   "pass": true,
+   "method": "computed",
+   "d_mm": 3.03,
+   "crown_tip": "lingual (palatal)",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bootstrap elastic: strands clear the aligner outer surface (planned 12 + thickness) away from the buttons",
+   "pass": true,
+   "method": "computed",
+   "min_mm": 0.065,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bootstrap elastic: strands never pass through the actual 12 crown or the neighbours 11 / 13",
+   "pass": true,
+   "method": "computed",
+   "min_to_12_mm": 0.387,
+   "min_to_neighbours_mm": 8.64,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bootstrap: the resultant elastic force on 12 is extrusive (occlusal along the tooth axis)",
+   "pass": true,
+   "method": "computed",
+   "extrusive": 1.887,
+   "labio_lingual": 0.004,
+   "mesio_distal": -0.0,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "aligner windows: installed aligner clears both buttons",
+   "pass": true,
+   "method": "computed",
+   "min_dist_mm": 0.809,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "aligner windows: removal along the occlusal axis never meets the buttons (elastic removed first)",
+   "pass": true,
+   "method": "computed",
+   "vertices_blocked": 0,
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true
+}
