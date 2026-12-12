@@ -54,7 +54,7 @@
  },
  "duration_s": 76.61,
  "outro_t0": 73.61,
- "status": "рендер",
+ "status": "экспорт готов",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
  "geometry": "scripts/ep06_geometry.py"
 }
