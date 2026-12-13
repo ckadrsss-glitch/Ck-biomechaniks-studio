@@ -1,0 +1,127 @@
+{
+ "checks": [
+  {
+   "name": "arms collinear without preactivation (heading change 0)",
+   "pass": true,
+   "value": 6.106664988409952e-13
+  },
+  {
+   "name": "arms at the same height",
+   "pass": true,
+   "value": -2.616958968914774e-13
+  },
+  {
+   "name": "total height = spec.height (top bar centreline above arm)",
+   "pass": true,
+   "value": 7.000000000000005
+  },
+  {
+   "name": "lower bar at height - barGap",
+   "pass": true,
+   "value": 4.9999999999999964
+  },
+  {
+   "name": "leg centreline spacing = legGap",
+   "pass": true,
+   "value": 0.5999999999999872
+  },
+  {
+   "name": "T-bar overall width (centreline) = width",
+   "pass": true,
+   "value": 9.99995728096449
+  },
+  {
+   "name": "formed loop: no self-intersection (centreline gap > wire thickness)",
+   "pass": true,
+   "value": {
+    "d": 0.6020345927652163,
+    "si": 14.293988747316702,
+    "sj": 44.38133569096934
+   }
+  },
+  {
+   "name": "preactivation: angle between arms (deg)",
+   "pass": true,
+   "value": -89.99999999999909
+  },
+  {
+   "name": "preactivated loop: no self-intersection",
+   "pass": true,
+   "value": {
+    "d": 0.8000561991762758,
+    "si": 18.19234931476671,
+    "sj": 40.28305919698343
+   }
+  },
+  {
+   "name": "installed, activation 0 mm: solved (residual)",
+   "pass": true,
+   "value": {
+    "e": {
+     "la": 0,
+     "lp": 0,
+     "dA": 0,
+     "dP": 0
+    },
+    "legBaseGap": 0.581,
+    "clearance": 0.574
+   }
+  },
+  {
+   "name": "installed, activation 1 mm: solved (residual)",
+   "pass": true,
+   "value": {
+    "e": {
+     "la": 0.0039,
+     "lp": -0.0039,
+     "dA": 0.2518,
+     "dP": 0.2518
+    },
+    "legBaseGap": 1.582,
+    "clearance": 0.576
+   }
+  },
+  {
+   "name": "installed, activation 2 mm: solved (residual)",
+   "pass": true,
+   "value": {
+    "e": {
+     "la": 0.0061,
+     "lp": -0.0061,
+     "dA": 0.5119,
+     "dP": 0.5119
+    },
+    "legBaseGap": 2.582,
+    "clearance": 0.576
+   }
+  },
+  {
+   "name": "installed, activation 3 mm: solved (residual)",
+   "pass": true,
+   "value": {
+    "e": {
+     "la": 0.0077,
+     "lp": -0.0077,
+     "dA": 0.7915,
+     "dP": 0.7915
+    },
+    "legBaseGap": 3.582,
+    "clearance": 0.576
+   }
+  },
+  {
+   "name": "installed, activation 4 mm: solved (residual)",
+   "pass": true,
+   "value": {
+    "e": {
+     "la": 0.0091,
+     "lp": -0.0091,
+     "dA": 1.111,
+     "dP": 1.111
+    },
+    "legBaseGap": 4.583,
+    "clearance": 0.576
+   }
+  }
+ ]
+}

@@ -1,0 +1,957 @@
+{
+ "bench": {
+  "frames": 280,
+  "worst": null,
+  "hits": [],
+  "cutContact": [
+   14.55,
+   14.6,
+   14.65,
+   14.7
+  ]
+ },
+ "clinic": {
+  "frames": 97,
+  "hits": [],
+  "slot": [
+   {
+    "t": 19.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 19.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 19.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.9,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.1,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.2,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.3,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.4,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.5,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.6,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.7,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.8,
+    "samples": 43,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.9,
+    "samples": 43,
+    "excess_mm": 0
+   }
+  ],
+  "tube": [
+   {
+    "t": 19.7,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 19.8,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 19.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 20,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.1,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.2,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.4,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.5,
+    "samples": 63,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 20.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 21.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 22.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 23.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 24.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 25.9,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.1,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.2,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.3,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.4,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.5,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.6,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.7,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.8,
+    "samples": 64,
+    "excess_mm": 0
+   },
+   {
+    "t": 26.9,
+    "samples": 64,
+    "excess_mm": 0
+   }
+  ],
+  "teeth": [
+   {
+    "t": 21.9,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.1,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.2,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.3,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.4,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.5,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.6,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.7,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.8,
+    "canine_in_15": 0
+   },
+   {
+    "t": 22.9,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.1,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.2,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.3,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.4,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.5,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.6,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.7,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.8,
+    "canine_in_15": 0
+   },
+   {
+    "t": 23.9,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.1,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.2,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.3,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.4,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.5,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.6,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.7,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.8,
+    "canine_in_15": 0
+   },
+   {
+    "t": 24.9,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.1,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.2,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.3,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.4,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.5,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.6,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.7,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.8,
+    "canine_in_15": 0
+   },
+   {
+    "t": 25.9,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.1,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.2,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.3,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.4,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.5,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.6,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.7,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.8,
+    "canine_in_15": 0
+   },
+   {
+    "t": 26.9,
+    "canine_in_15": 0
+   }
+  ]
+ }
+}

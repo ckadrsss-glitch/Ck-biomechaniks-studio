@@ -1,0 +1,259 @@
+{
+ "duration": 30,
+ "outro": 27,
+ "sections": {
+  "hook": [
+   0,
+   3
+  ],
+  "material": [
+   3,
+   5
+  ],
+  "bending": [
+   5,
+   15
+  ],
+  "final": [
+   15,
+   17
+  ],
+  "install": [
+   17,
+   21
+  ],
+  "biomech": [
+   21,
+   27
+  ],
+  "outro": [
+   27,
+   30
+  ]
+ },
+ "cues": [
+  {
+   "t": 0.35,
+   "kind": "shimmer"
+  },
+  {
+   "t": 1.1,
+   "kind": "slide"
+  },
+  {
+   "t": 2.4,
+   "kind": "grip"
+  },
+  {
+   "t": 5.2,
+   "kind": "bend",
+   "dur": 0.6200000000000001,
+   "big": 0
+  },
+  {
+   "t": 5.94,
+   "kind": "release"
+  },
+  {
+   "t": 6.41,
+   "kind": "grip"
+  },
+  {
+   "t": 6.47,
+   "kind": "bend",
+   "dur": 0.5,
+   "big": 0
+  },
+  {
+   "t": 7.09,
+   "kind": "release"
+  },
+  {
+   "t": 7.2,
+   "kind": "swap"
+  },
+  {
+   "t": 7.71,
+   "kind": "grip"
+  },
+  {
+   "t": 7.77,
+   "kind": "bend",
+   "dur": 0.6200000000000001,
+   "big": 1
+  },
+  {
+   "t": 8.5,
+   "kind": "swap"
+  },
+  {
+   "t": 8.51,
+   "kind": "release"
+  },
+  {
+   "t": 9.01,
+   "kind": "grip"
+  },
+  {
+   "t": 9.07,
+   "kind": "bend",
+   "dur": 0.4399999999999995,
+   "big": 0
+  },
+  {
+   "t": 9.63,
+   "kind": "release"
+  },
+  {
+   "t": 9.91,
+   "kind": "grip"
+  },
+  {
+   "t": 9.97,
+   "kind": "bend",
+   "dur": 0.4399999999999995,
+   "big": 0
+  },
+  {
+   "t": 10.5,
+   "kind": "swap"
+  },
+  {
+   "t": 10.53,
+   "kind": "release"
+  },
+  {
+   "t": 11.01,
+   "kind": "grip"
+  },
+  {
+   "t": 11.07,
+   "kind": "bend",
+   "dur": 0.6199999999999992,
+   "big": 1
+  },
+  {
+   "t": 11.75,
+   "kind": "swap"
+  },
+  {
+   "t": 11.81,
+   "kind": "release"
+  },
+  {
+   "t": 12.148,
+   "kind": "grip"
+  },
+  {
+   "t": 12.192,
+   "kind": "bend",
+   "dur": 0.16000000000000014,
+   "big": false
+  },
+  {
+   "t": 12.424,
+   "kind": "release"
+  },
+  {
+   "t": 12.698,
+   "kind": "grip"
+  },
+  {
+   "t": 12.742,
+   "kind": "bend",
+   "dur": 0.16000000000000014,
+   "big": false
+  },
+  {
+   "t": 12.974,
+   "kind": "release"
+  },
+  {
+   "t": 13.248,
+   "kind": "grip"
+  },
+  {
+   "t": 13.292,
+   "kind": "bend",
+   "dur": 0.16000000000000014,
+   "big": false
+  },
+  {
+   "t": 13.524,
+   "kind": "release"
+  },
+  {
+   "t": 13.798,
+   "kind": "grip"
+  },
+  {
+   "t": 13.842,
+   "kind": "bend",
+   "dur": 0.16000000000000014,
+   "big": false
+  },
+  {
+   "t": 13.97,
+   "kind": "swap"
+  },
+  {
+   "t": 14.074,
+   "kind": "release"
+  },
+  {
+   "t": 14.48,
+   "kind": "cutgrip"
+  },
+  {
+   "t": 14.69,
+   "kind": "snap"
+  },
+  {
+   "t": 15.05,
+   "kind": "offcut"
+  },
+  {
+   "t": 15.05,
+   "kind": "whoosh"
+  },
+  {
+   "t": 17,
+   "kind": "whoosh"
+  },
+  {
+   "t": 18.3,
+   "kind": "tubeslide",
+   "dur": 0.6000000000000014
+  },
+  {
+   "t": 19.62,
+   "kind": "slot"
+  },
+  {
+   "t": 19.8,
+   "kind": "pull",
+   "dur": 0.75
+  },
+  {
+   "t": 20.6,
+   "kind": "cinch",
+   "dur": 0.3999999999999986
+  },
+  {
+   "t": 21.3,
+   "kind": "hit"
+  },
+  {
+   "t": 21.9,
+   "kind": "sweep"
+  },
+  {
+   "t": 24.2,
+   "kind": "sweepUp"
+  },
+  {
+   "t": 27,
+   "kind": "outro"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{"kind": "appliance", "appliances": ["wire", "bracket", "tube"], "pass": true,
+ "checks": [
+  {"name": "wire never inside a plier beak during fabrication (281 bench frames, 0.05 s step; cutter blades excluded only at the cut instant)", "method": "computed", "value": 0, "limit": "0 penetrating probes", "pass": true, "evidence": "qa_geometry.json"},
+  {"name": "wire never inside a tooth, bracket, tube or ligature during installation and biomechanics (97 frames)", "method": "computed", "value": 0, "limit": "0 penetrating probes", "pass": true, "evidence": "qa_geometry.json"},
+  {"name": "wire centreline inside the 0.018 canine slot and the auxiliary tube lumen after engagement", "method": "computed", "value": 0.0, "limit": "excess <= 0 mm", "pass": true, "evidence": "qa_geometry.json"},
+  {"name": "canine does not enter 15 during movement", "method": "computed", "value": 0, "limit": "0 vertices", "pass": true, "evidence": "qa_geometry.json"},
+  {"name": "loop geometry: width 10, height 7, no self-intersection formed / preactivated / installed 0-4 mm", "method": "computed", "pass": true, "evidence": "selftest.json"},
+  {"name": "exported frames: shape, typography, outro", "method": "visual", "pass": true, "evidence": "export_contact_sheet.jpg"}
+ ]}
