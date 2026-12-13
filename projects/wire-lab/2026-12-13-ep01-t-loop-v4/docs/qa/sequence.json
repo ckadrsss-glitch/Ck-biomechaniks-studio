@@ -1,0 +1,43 @@
+{
+ "limit_mm": 0.4818,
+ "holdEnd": [
+  "F6",
+  "F5",
+  "P2"
+ ],
+ "results": [
+  {
+   "order": "F1 → F2 → F3 → F4 → F5 → F6",
+   "feasible": false,
+   "fail": {
+    "bend": "F4",
+    "deg": 135,
+    "d": 0.012,
+    "si": 15.1,
+    "sj": 43.29
+   },
+   "minClearance": 0.012,
+   "at": "F4 135°"
+  },
+  {
+   "order": "F1 → F2 → F3 → F6 → F5 → F4",
+   "feasible": true,
+   "fail": null,
+   "minClearance": 0.6,
+   "at": "F4 180°"
+  },
+  {
+   "order": "F1 → F6 → F2 → F5 → F3 → F4",
+   "feasible": false,
+   "fail": {
+    "bend": "F5",
+    "deg": -86.2,
+    "d": 0.405,
+    "si": 0,
+    "sj": 52.79
+   },
+   "minClearance": 0.405,
+   "at": "F5 -86.2°"
+  }
+ ]
+}

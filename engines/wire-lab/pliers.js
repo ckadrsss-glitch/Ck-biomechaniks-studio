@@ -147,7 +147,9 @@ export function loopPlier(env, { a, rStep = 0.78, side = 1 } = {}) {
  *  step's other end (x = -w) is a gauge: a corner placed against it leaves exactly w mm of straight wire to the edge.
  *  The wire plane (z = 0) sits in the middle of step `sel` (default 5 mm). Both beaks carry the same steps (mirror pair).
  *  P.steps[i] = { w, z0, z1 } (local z range of each step, for labels and highlighting). */
-export function nancePlier(env, { a, edgeR = 0.18, steps = [3, 4, 5, 6], stepH = 1.2, sel = 2, stepSide = 1, t = 1.15, relief = 30 } = {}) {
+export function nancePlier(env, { a, edgeR = 0.18, steps = [3, 4, 5, 6], stepH = 1.2, sel = 2, stepSide = 1, t = 1.15, relief = 30, thick = null } = {}) {
+  // thick[i]: beak thickness at step i (tip -> base); default: uniform t. A slimmer tip reaches between close wires.
+  const th = (i) => (thick ? thick[i] : t);
   const P = new Plier('Nance loop-forming plier', env);
   // step levels: step `sel` centred on z = 0, narrower steps toward the tip (+z), wider toward the joint (-z)
   const lv = steps.map((w, i) => ({ w, z0: (sel - i) * stepH - stepH / 2, z1: (sel - i) * stepH + stepH / 2 }));
@@ -161,10 +163,11 @@ export function nancePlier(env, { a, edgeR = 0.18, steps = [3, 4, 5, 6], stepH =
   for (const side of [stepSide, -stepSide]) {
     const zs = [], ss = [];
     const body = (z, w, hy) => { zs.push(z); ss.push(sec(w, hy, side)); };
-    for (let i = 0; i <= 8; i++) { const u = i / 8, z = lerp(zJ, zBase - 0.6, u); body(z, lerp(4.2, lv[lv.length - 1].w + 0.4, Math.pow(u, 0.8)), lerp(1.5, t / 2 + 0.05, u)); }
-    for (let i = lv.length - 1; i >= 0; i--) { const L = lv[i]; body(L.z0 + (i === lv.length - 1 ? 0 : eps), L.w, t / 2); body(L.z1 - eps, L.w, t / 2); }
+    for (let i = 0; i <= 8; i++) { const u = i / 8, z = lerp(zJ, zBase - 0.6, u); body(z, lerp(4.2, lv[lv.length - 1].w + 0.4, Math.pow(u, 0.8)), lerp(1.5, th(lv.length - 1) / 2 + 0.05, u)); }
+    for (let i = lv.length - 1; i >= 0; i--) { const L = lv[i]; body(L.z0 + (i === lv.length - 1 ? 0 : eps), L.w, th(i) / 2); body(L.z1 - eps, L.w, th(i) / 2); }
     P.addJaw(side, loft(ss, zs), P.mat.beak);
   }
+  lv.forEach((L, i) => { L.t = th(i); });
   P.kind = 'nance'; P.relief = relief; P.steps = lv; P.stepSide = stepSide; P.fulcrumR = edgeR + a; P.edgeR = edgeR;
   return P.build(3.1);
 }
