@@ -1,0 +1,48 @@
+{
+ "title": "WIRE LAB EP01 V5 — T-LOOP: BEND IT · ACTIVATE IT · CONTROL IT (scientifically validated biomechanics)",
+ "topics": [
+  "wire",
+  "t-loop",
+  "space-closure",
+  "preactivation",
+  "pliers",
+  "neutral-position",
+  "force-system",
+  "m-f-ratio",
+  "segmental-mechanics"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json",
+  "docs/qa/qa_geometry_v5.json"
+ ],
+ "teeth": [
+  12,
+  13,
+  15,
+  16
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "engines/wire-lab"
+ },
+ "duration_s": 55.0,
+ "outro_t0": 52.5,
+ "voice": "none (author brief: music + ASMR only)",
+ "status": "v5 exported: outputs/wire-lab/CK_WIRE_LAB_EP01_T_LOOP_V5_FINAL.mp4 (not in git); v4/v3/v2 kept in their own folders",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "previous_version": "projects/wire-lab/2026-12-13-ep01-t-loop-v4",
+ "evidence": {
+  "fabrication": "ILLUSTRATIVE",
+  "installed_shapes_and_force_directions": "STATICS (planar elastica, EI = 1, no material constants)",
+  "tooth_movement": "ILLUSTRATIVE",
+  "cr": "CONDITIONAL"
+ }
+}

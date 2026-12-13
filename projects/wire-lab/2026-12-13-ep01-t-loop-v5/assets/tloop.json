@@ -1,0 +1,90 @@
+{
+ "schema": "ck-wire-lab/tloop/v1",
+ "_source": "V5 (2026-12-13; geometry and continuous bending sequence as V4): symmetric demonstration modification approved by the author (legs 5/5 mm, total height 7 mm, apical width 10 mm, TMA 0.017x0.025). Not a copy of the Burstone 1982 / Kuhlberg & Burstone 1997 loop (their 7 x 10 mm loop is the reference for height and width only). Preactivation V5: de Castro et al. Korean J Orthod 2015, group 40°° (10 degrees at each of the four corners: two occlusal = leg bases, two gingival = leg tops). All lengths along the wire centreline. See docs/SCIENTIFIC_REFERENCES.md and docs/FABRICATION_TABLE.md.",
+ "wire": {
+  "alloy": "TMA (beta-titanium)",
+  "section": "0.017x0.025"
+ },
+ "width": 10.0,
+ "_width": "apical width, centreline over both 180-degree ends (author)",
+ "height": 7.0,
+ "_height": "centreline of the arm to centreline of the upper (apical) bar (author)",
+ "barGap": 1.2,
+ "_barGap": "= 2 x R180 (centreline diameter of the 180-degree apical ends) — solved: 7 = r90 + 5 + r90 + 2 R180 -> 2 r90 + 2 R180 = 2.0 mm; r90 = 0.4, R180 = 0.6 (DESIGN)",
+ "rc": 0.4,
+ "_rc": "centreline radius of the 90-degree corners formed over the beak edge of the Nance plier (edge radius 0.4 - 0.216 = 0.18 mm) — DESIGN",
+ "legGap": 0.6,
+ "_legGap": "centreline spacing of the legs before preactivation: legs practically abut (Viecilli 2018), surfaces 0.17 mm apart — DESIGN",
+ "ibd": 23.0,
+ "_ibd": "inter-attachment distance in the clinical scene (Viecilli 2018: bench studies close to 23 mm) — scene choice",
+ "armAnt": 14.0,
+ "armPost": 14.0,
+ "_arms": "14.0 mm straight from each wire end to the first corner (10.8 mm to the attachment centre + 3.2 mm) — DESIGN; total wire 60.5 mm, no trim needed",
+ "tail": 0.0,
+ "tools": {
+  "corner": "nance",
+  "turn": "bird"
+ },
+ "_tools": "Nance loop-forming plier (4 steps 3/4/5/6 mm — supplier listings) for every 90-degree corner; the 180-degree apical ends need a round surface of ~1.2 mm centreline diameter, which a flat stepped beak cannot give -> round beak of a 139 (bird beak) plier (de Castro 2015 used Tweed and 139 pliers)",
+ "holdEnd": [
+  "F6",
+  "P2",
+  "P4"
+ ],
+ "_holdEnd": "V4: bends 01-05 hold the measured side and bend the free end. BEND 06: leg 2 cannot be gripped (leg 1 is 0.17 mm away) -> the plier grips the free end with its edge 5.6 mm from corner 05 and turns with it. V5 preactivation: P2 (corner 02) and P4 (corner 06) are overbends that FOLLOW the corner (side 'after'), so the plier holds the part after the corner: lower bar 1 (still) for P2, arm 2 (turns with it) for P4.",
+ "pre": {
+  "R": 0.4,
+  "bends": [
+   [
+    "F1",
+    "before",
+    -10
+   ],
+   [
+    "F2",
+    "after",
+    -10
+   ],
+   [
+    "F5",
+    "before",
+    -10
+   ],
+   [
+    "F6",
+    "after",
+    -10
+   ]
+  ],
+  "_bends": "V5: de Castro et al. 2015 (Korean J Orthod 45:198) group '40°°': 10-degree insertion at bends 1-4 (occlusal = leg bases F1/F6, gingival = leg tops F2/F5; mapping from the paper's text, its Fig 2A could not be opened). Overbends of the existing corners (same radius, same plier): every straight segment stays straight (author rule C1). Direction: increase of each corner angle. Chosen after the planar elastica comparison (docs/FORCE_SYSTEM_VALIDATION.md): 2 x 20 occlusal makes the legs CROSS in the neutral position of this loop (Viecilli & Freitas 2018, Fig 3: crossing must be corrected), 4 x 10 leaves them practically abutting with a residual moment. Viecilli & Freitas 2018 recommend distributing the angular bends between the occlusal and apical portions for this reason. V3 claimed that the gingival corners cannot be gripped — wrong: the slim 3 mm tip reaches between the bars (as at BEND 05). Burstone's curvature template (Viecilli Fig 8) could not be opened -> not reproduced."
+ },
+ "activation_mm": 4.0,
+ "_activation": "4 mm measured FROM THE NEUTRAL POSITION (not from insertion), within the 0-6 mm range of de Castro 2015 and Kuhlberg & Burstone 1997; applied so that the activated loop is centred between the attachments (Group B, Viecilli 2018); no force or moment numbers on screen",
+ "attachments": {
+  "anterior": "auxiliary tube of the 13 attachment (alpha unit 13+12)",
+  "posterior": "auxiliary tube of the 16 double tube (beta unit 16+15)"
+ },
+ "lift": {
+  "h": 0.8,
+  "_h": "V4: after BEND 04 the free end lies on the line of lower bar 1 (bars 1 and 2 are collinear in the finished T), and during BEND 04 / 05 it sweeps over leg 1 / corner 02: it can only pass OVER the formed half. The end is lifted 0.8 mm out of the plane (wire thickness 0.635 + 0.165 clearance), ramping over 0.55 mm from the BEND 05 mark, from the start of BEND 04 until BEND 05 is complete, then it settles into the plane next to leg 1. ILLUSTRATIVE: the real wire may need flattening on the template afterwards."
+ },
+ "nance": {
+  "thick": [
+   0.6,
+   0.8,
+   1.0,
+   1.15
+  ],
+  "_thick": "beak thickness per step (3/4/5/6 mm), DESIGN: the 3 mm tip reaches between lower bar 2 and the upper bar (0.77 mm surface gap) at BEND 05"
+ },
+ "clinic": {
+  "alpha": "upper right 13 + 12 consolidated by a passive stainless-steel segment in the main slots; T-loop arm in the auxiliary (gingival) tube of the 13 attachment",
+  "beta": "15 + 16 consolidated by a passive stainless-steel segment in the main slots; T-loop arm in the auxiliary tube of the 16 double tube",
+  "cr_mm": 10.0,
+  "_cr": "CONDITIONAL marker, not calculated, not FEM: 10 mm gingival of the main bracket line = the bracket-to-CR distance of the worked example in Viecilli & Freitas 2018 (M/F 7 tipping / 10 translation 'when the distance between the bracket and the CR is 10 mm'), inside the 7.1-10.2 mm range quoted by de Castro et al. 2015. QA checks that the point lies in the root region of the unit (between the estimated CEJ and the apices).",
+  "yMain": 3.0,
+  "aux": 3.1,
+  "tubeLen": 4.0,
+  "_heights": "main slot line 3.0 mm from the cusp tips of the tooth models, auxiliary tubes 3.1 mm gingival to it. Reason (computed, QA): in the activated state the lower corners of the loop lie ~1.3 mm occlusal to the auxiliary line, directly buccal to the 15 bracket (the library teeth are ~25 % larger than mean values, so 15 sits under the loop); they must clear its gingival tie wings. The molar tube body ends 0.1 mm short of the estimated CEJ of 16. DESIGN, schematic."
+ }
+}
