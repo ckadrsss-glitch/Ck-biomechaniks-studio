@@ -57,8 +57,8 @@
   "core": "legacy/ck-biomechanics-3d",
   "adapter": "scripts/ck_project.py"
  },
- "duration_s": 76.64,
- "outro_t0": 73.64,
+ "duration_s": 75.99,
+ "outro_t0": 72.99,
  "status": "экспорт готов",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
  "geometry": "scripts/ep07_geometry.py"
