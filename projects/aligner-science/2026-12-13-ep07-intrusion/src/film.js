@@ -80,7 +80,7 @@ export class Film {
     this.bandM = { R: new THREE.Mesh(new THREE.BufferGeometry(), this.latex), L: new THREE.Mesh(new THREE.BufferGeometry(), this.latex) };
     for (const m of Object.values(this.bandM)) { m.visible = false; m.castShadow = true; this.I.group.add(m); }
     this.lights(S);
-    const CY = 'КАК ИНТРУДИРОВАТЬ РЕЗЦЫ? абвгдежзийклмнопрстуфхцчшщъыьэюя ABC 0123 →≠°·%↑↓';
+    const CY = 'КАК ИНТРУЗИРОВАТЬ РЕЗЦЫ? абвгдежзийклмнопрстуфхцчшщъыьэюя ABC 0123 →≠°·%↑↓';
     await Promise.all([...[600, 700, 800].map((w) => document.fonts.load(`${w} 60px Montserrat`, CY)), document.fonts.load('500 28px Inter', 'CK BIOMECHANICS')]);
     await document.fonts.ready;
     if (!document.fonts.check('800 60px Montserrat', 'Ж')) throw new Error('Montserrat Cyrillic not loaded');
@@ -610,7 +610,7 @@ export class Film {
     x.fillStyle = g; x.fillRect(0, 0, W, 760);
     for (const n of [42, 41, 31, 32]) this.vec(P[n].cusp.clone().add(this.cur.off[n]).addScaledVector(P[n].apical.clone().normalize(), 2.4), P[n].apical.clone().normalize(), ink.blue, 1, 4.0, 11, 28);
     this.drawTop(1);
-    this.label('КАК ИНТРУДИРОВАТЬ', 540, 360, fitFontPx(x, 'КАК ИНТРУДИРОВАТЬ', 84, (q2) => `800 ${q2}px ${F}`, 3, 960), ink.text, 1, 800, 3);
+    this.label('КАК ИНТРУЗИРОВАТЬ', 540, 360, fitFontPx(x, 'КАК ИНТРУЗИРОВАТЬ', 84, (q2) => `800 ${q2}px ${F}`, 3, 960), ink.text, 1, 800, 3);
     this.label('РЕЗЦЫ?', 540, 462, 104, ink.text, 1, 800, 4);
     this.label('INTRUSION', 540, 590, 116, ink.blue, 1, 800, 8);
     const g2 = x.createLinearGradient(0, 1560, 0, 1920); g2.addColorStop(0, 'rgba(2,6,13,0)'); g2.addColorStop(0.5, 'rgba(2,6,13,0.75)'); g2.addColorStop(1, 'rgba(2,6,13,0.9)');
