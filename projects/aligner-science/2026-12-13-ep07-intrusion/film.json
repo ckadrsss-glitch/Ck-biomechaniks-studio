@@ -1,0 +1,65 @@
+{
+ "title": "INTRUSION — как интрудировать резцы (ALIGNER SCIENCE 07/10)",
+ "topics": [
+  "aligners",
+  "intrusion",
+  "deep bite",
+  "anchorage",
+  "frog staging",
+  "bite ramps",
+  "miniscrews"
+ ],
+ "appliances": [
+  "aligner",
+  "attachment",
+  "bite ramp",
+  "miniscrew",
+  "elastic"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ],
+ "topic": "Интрузия четырёх нижних резцов при глубоком прикусе: истинная и относительная интрузия, контроль корня, система сил, опора, Frog staging (Felix 2025), накусочные площадки, мини-винты по показаниям",
+ "teeth": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47
+ ],
+ "studio": {
+  "series": "aligner-science",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py"
+ },
+ "duration_s": 76.64,
+ "outro_t0": 73.64,
+ "status": "экспорт готов",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "geometry": "scripts/ep07_geometry.py"
+}

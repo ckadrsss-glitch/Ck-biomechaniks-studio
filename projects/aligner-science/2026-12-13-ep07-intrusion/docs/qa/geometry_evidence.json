@@ -1,0 +1,277 @@
+{
+ "source": "scripts/ep07_geometry.py -> outputs/ep07/assets/geometry.json",
+ "checks": [
+  {
+   "name": "S01: demonstrative deep bite (overbite 5.0 mm): lower incisors retroclined + over-erupted, no interpenetration with the upper anterior teeth or the lower neighbours",
+   "pass": true,
+   "method": "computed",
+   "overbite_mm": 4.98,
+   "native_overbite_mm": 0.53,
+   "retroclination_deg": 15.5,
+   "extrusion_mm": 2.83,
+   "max_pen_upper_mm": -0.088,
+   "max_pen_lower_neighbours_above_native_mm": -0.039,
+   "native_contact_overlap_mm": -0.039
+  },
+  {
+   "name": "S02 A: true intrusion = translation of the segment along its mean axis; overbite 5 -> 2 mm (demonstrative)",
+   "pass": true,
+   "method": "computed",
+   "overbite_A": 1.979,
+   "intrusion_along_axis_mm": 3.015
+  },
+  {
+   "name": "CR zone of every lower incisor lies inside the embedded root (crest schematic: CEJ + 1.5 mm)",
+   "pass": true,
+   "method": "computed",
+   "Le": {
+    "42": 16.33,
+    "41": 16.32,
+    "31": 16.29,
+    "32": 16.13
+   }
+  },
+  {
+   "name": "S02 B: labial crown tipping of the segment about its CR gives the same 3 mm overbite reduction; the apex moves lingually",
+   "pass": true,
+   "method": "computed",
+   "tipping_deg": 24.2,
+   "apex_shift_lingual_mm": 4.04,
+   "contact_with_upper_incisors_mm": 1.417,
+   "note": "demonstrative and exaggerated; shown as a lab view of the lower segment against the upper incisal-edge level (upper teeth hidden): on this model the proclined crowns would need overjet"
+  },
+  {
+   "name": "S02 C: mandibular rotation (schematic hinge) opens the incisors by 3 mm while the extruded posterior teeth keep occlusion",
+   "pass": true,
+   "method": "computed",
+   "opening_at_41_mm": 2.92,
+   "rotation_deg": 2.54,
+   "posterior_extrusion_mm": {
+    "34": 2.88,
+    "36": 2.23,
+    "44": 2.88,
+    "46": 2.23
+   },
+   "note": "hinge axis schematic (not a measured condyle); posterior extrusion = displacement the rotation would cause"
+  },
+  {
+   "name": "S03: vertical intrusive force at the incisal edge passes labial of the CR -> labial crown tipping moment (M = F x d)",
+   "pass": true,
+   "method": "computed",
+   "d": 3.532
+  },
+  {
+   "name": "S03: force along the axis through the CR -> no moment (translation)",
+   "pass": true,
+   "method": "computed"
+  },
+  {
+   "name": "S03: line of action lingual of the CR -> opposite sign: lingual crown tipping",
+   "pass": true,
+   "method": "computed",
+   "d": 3.072
+  },
+  {
+   "name": "S08: root section stays inside the schematic alveolus in A (axial) and B (tipping)",
+   "pass": true,
+   "method": "computed",
+   "native": {
+    "lab": 1.5,
+    "ling": 2.05
+   },
+   "A": {
+    "lab": 0.68,
+    "ling": 1.58
+   },
+   "B": {
+    "lab": 1.18,
+    "ling": 0.84
+   }
+  },
+  {
+   "name": "S08 B: labial crown tipping brings the root closer to the lingual cortical plate than axial intrusion",
+   "pass": true,
+   "method": "computed",
+   "ling_A": 1.58,
+   "ling_B": 0.84,
+   "note": "schematic bone envelope; no dehiscence implied"
+  },
+  {
+   "name": "S04: molar attachments horizontal (long side ~ perpendicular to the axis), canine attachments vertical (~ parallel)",
+   "pass": true,
+   "method": "computed",
+   "att": {
+    "36": {
+     "kind": "horizontal",
+     "w": 4.0,
+     "h": 2.0,
+     "t": 0.75,
+     "long_axis_to_tooth_axis_deg": 90.0,
+     "neighbour_pen": -0.492
+    },
+    "46": {
+     "kind": "horizontal",
+     "w": 4.0,
+     "h": 2.0,
+     "t": 0.75,
+     "long_axis_to_tooth_axis_deg": 90.0,
+     "neighbour_pen": -0.49
+    },
+    "33": {
+     "kind": "vertical",
+     "w": 1.8,
+     "h": 3.5,
+     "t": 0.75,
+     "long_axis_to_tooth_axis_deg": 0.8,
+     "neighbour_pen": -9.0
+    },
+    "43": {
+     "kind": "vertical",
+     "w": 1.8,
+     "h": 3.5,
+     "t": 0.75,
+     "long_axis_to_tooth_axis_deg": 0.8,
+     "neighbour_pen": -9.0
+    }
+   },
+   "source": "Felix 2025 FEA design: molar rectangular, canine vertical, 0.75 mm thick"
+  },
+  {
+   "name": "S04: attachments do not touch the neighbouring teeth",
+   "pass": true,
+   "method": "computed"
+  },
+  {
+   "name": "S05: conventional 3 x 0.2 mm and frog 6 x 0.2 mm (42+32 / 41+31 alternating) reach the same 0.6 mm per tooth",
+   "pass": true,
+   "method": "computed",
+   "conv": {
+    "42": 0.6,
+    "41": 0.6,
+    "31": 0.6,
+    "32": 0.6
+   },
+   "frog": {
+    "42": 0.6,
+    "41": 0.6,
+    "31": 0.6,
+    "32": 0.6
+   }
+  },
+  {
+   "name": "S07: bite ramps (part of the upper aligner) do not penetrate the upper incisors",
+   "pass": true,
+   "method": "computed",
+   "pen": {
+    "11": -0.133,
+    "21": -0.136
+   }
+  },
+  {
+   "name": "S07: at the ramp stop the lower central incisors contact the landing surfaces",
+   "pass": true,
+   "method": "computed"
+  },
+  {
+   "name": "S07: posterior disclusion at the ramp stop (first molars / premolars >= 0.3 mm, second molars > 0); no anterior interference",
+   "pass": true,
+   "method": "computed",
+   "gaps_mm": {
+    "36": 0.743,
+    "46": 0.756,
+    "35": 0.425,
+    "45": 0.429,
+    "37": 0.068,
+    "47": 0.072
+   },
+   "rotation_deg": 1.266,
+   "anterior_pen": -1.441
+  },
+  {
+   "name": "S09: both mini-screws (schematic body) clear the roots of the neighbouring teeth over the whole displayed intrusion",
+   "pass": true,
+   "method": "computed",
+   "clear_mm": {
+    "R": 1.239,
+    "L": 1.288
+   },
+   "site": {
+    "R": {
+     "between": [
+      42,
+      43
+     ],
+     "below_cej_mm": 10.0,
+     "apical_tilt_deg": 30
+    },
+    "L": {
+     "between": [
+      32,
+      33
+     ],
+     "below_cej_mm": 10.0,
+     "apical_tilt_deg": 30
+    }
+   },
+   "note": "interradicular, labial; site found by clearance search on this model - not a universal site, size or depth"
+  },
+  {
+   "name": "S09: the two screws do not meet and do not cross the midline",
+   "pass": true,
+   "method": "computed",
+   "tip_distance_mm": 14.68
+  },
+  {
+   "name": "S09: elastic (hook on the aligner -> screw neck) clears the aligner / teeth at the start and the end of the intrusion",
+   "pass": true,
+   "method": "computed",
+   "clear": {
+    "R": {
+     "clear_aligner": 0.657,
+     "clear_gingiva": 0.08
+    },
+    "L": {
+     "clear_aligner": 0.679,
+     "clear_gingiva": 0.118
+    }
+   }
+  },
+  {
+   "name": "S09: elastic does not cut through the gingiva (lies on or outside it)",
+   "pass": true,
+   "method": "computed",
+   "clear": {
+    "R": {
+     "clear_aligner": 0.657,
+     "clear_gingiva": 0.08
+    },
+    "L": {
+     "clear_aligner": 0.679,
+     "clear_gingiva": 0.118
+    }
+   }
+  },
+  {
+   "name": "S09: resultant elastic force on the aligner is intrusive (apical for the lower incisors)",
+   "pass": true,
+   "method": "computed",
+   "intrusive_share": 0.996,
+   "vertical_share": 0.995
+  },
+  {
+   "name": "S09: the traction is labial of the segment CR -> labial crown / lingual root moment (sign)",
+   "pass": true,
+   "method": "computed",
+   "crown": "labial",
+   "note": "consistent with Wang 2025 consensus: anterior TADs add intrusion and root lingual torque"
+  },
+  {
+   "name": "S11: torque teaser - rotation about a crown point: the root moves palatally much more than the crown",
+   "pass": true,
+   "method": "computed",
+   "apex_mm": 3.03,
+   "incisal_mm": 0.83
+  }
+ ],
+ "all_pass": true
+}
