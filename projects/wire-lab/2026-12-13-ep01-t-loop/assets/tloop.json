@@ -1,0 +1,55 @@
+{
+ "schema": "ck-wire-lab/tloop/v1",
+ "_source": "Kuhlberg AJ, Burstone CJ. Am J Orthod Dentofacial Orthop 1997;112:12-18 — dimensions as illustrated in Viecilli & Freitas, Dental Press J Orthod 2018;23(1):108-17, Fig. 1 (10 mm, 2 mm, 5 mm, 4 mm; total height 7 mm). See docs/SCIENTIFIC_REFERENCES.md. Values marked DESIGN are not in the sources: drawing choices, declared in docs/scientific_review.md.",
+ "wire": {
+  "alloy": "TMA (beta-titanium)",
+  "section": "0.017x0.025"
+ },
+ "width": 10.0,
+ "height": 7.0,
+ "barGap": 2.0,
+ "legGap": 0.6,
+ "_legGap": "centreline spacing of the vertical legs in the formed (neutral) shape: legs 'practically abut' (Viecilli 2018: neutral position). 0.6 mm = wire 0.43 mm + 0.17 mm (keeps a visible gap after elastic straightening of the preactivation) — DESIGN",
+ "rc": 0.5,
+ "_rc": "centreline radius of the 90-degree corners around the beak edge — DESIGN (not reported)",
+ "ibd": 23.0,
+ "_ibd": "inter-attachment distance used by most bench studies (Viecilli 2018: 'close to 23 mm'; Caldas 2017: IBD 23 mm); loop centred (Kuhlberg & Burstone 1997: centred position)",
+ "armAnt": 13.45,
+ "armPost": 14.7,
+ "_arms": "arm = (ibd/2 - legGap/2 - rc) + extension: anterior 2.75 mm past the bracket centre, posterior 2.0 mm (half tube) + 2.0 mm tail — DESIGN",
+ "tail": 12.0,
+ "_tail": "excess straight wire cut off after fabrication — DESIGN",
+ "pre": {
+  "R": 1.2,
+  "_R": "unused for corner overbends (they keep the corner radius rc) — kept for segment bends",
+  "_bends": "Preactivation by OVERBENDING the four leg corners (author's correction 2026-12-13: 'все прямые должны быть ровные; чтобы ножки смотрели друг от друга — больший угол на загиб, а не на прямую'). Each 90-degree corner F1, F2, F5, F6 is taken to 112.5 degrees with the same rectangular plier: legs diverge (Λ), arms gable; straight segments stay straight. Total 90 degrees between the arms = estimate from the published preactivation illustration (Viecilli 2018 Fig. 2 / Fig. 6A after Kuhlberg & Burstone 1997). The original method is gradual curvature on a template (Burstone 1982; Caldas 2017); concentrated corner overbends are an alternative drawing choice — DESIGN, confirmed direction by the author",
+  "bends": [
+   [
+    "F1",
+    null,
+    -22.5
+   ],
+   [
+    "F2",
+    null,
+    -22.5
+   ],
+   [
+    "F5",
+    null,
+    -22.5
+   ],
+   [
+    "F6",
+    null,
+    -22.5
+   ]
+  ]
+ },
+ "activation_mm": 4.0,
+ "_activation": "within the 0-6 mm activation range measured by Kuhlberg & Burstone 1997; their reported M/F values include 4 mm. No force or moment number is shown on screen.",
+ "attachments": {
+  "anterior": "upper canine 13 bracket, 0.018 slot (wire engaged edgewise)",
+  "posterior": "upper first molar 16, auxiliary (gingival) tube of a double tube; 15-16 consolidated by a passive stainless-steel segment in the main slots"
+ }
+}
