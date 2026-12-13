@@ -1,0 +1,81 @@
+{
+ "source": "assets/tloop.json (centreline, before preactivation)",
+ "leg1_mm": 5,
+ "leg2_mm": 5,
+ "height_mm": 7,
+ "width_mm": 10,
+ "upper_bar_straight_mm": 8.8,
+ "lower_bar_straight_mm": 3.7,
+ "mirror_symmetry_max_dev_mm": 0,
+ "wire_length_mm": 60.483,
+ "loop_centreline_mm": 32.483,
+ "segments": [
+  {
+   "part": "arm 1",
+   "straight_mm": 14
+  },
+  {
+   "part": "leg 1",
+   "straight_mm": 5
+  },
+  {
+   "part": "lower bar 1",
+   "straight_mm": 3.7
+  },
+  {
+   "part": "upper bar",
+   "straight_mm": 8.8
+  },
+  {
+   "part": "lower bar 2",
+   "straight_mm": 3.7
+  },
+  {
+   "part": "leg 2",
+   "straight_mm": 5
+  },
+  {
+   "part": "arm 2",
+   "straight_mm": 14
+  }
+ ],
+ "arcs": [
+  {
+   "bend": "F1",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F2",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F3",
+   "R_mm": 0.6,
+   "angle_deg": 180,
+   "arc_mm": 1.885
+  },
+  {
+   "bend": "F4",
+   "R_mm": 0.6,
+   "angle_deg": 180,
+   "arc_mm": 1.885
+  },
+  {
+   "bend": "F5",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F6",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  }
+ ],
+ "pass": true
+}

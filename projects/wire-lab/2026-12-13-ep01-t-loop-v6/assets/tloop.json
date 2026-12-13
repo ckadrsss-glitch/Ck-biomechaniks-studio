@@ -1,0 +1,141 @@
+{
+  "schema": "ck-wire-lab/tloop/v1",
+  "_source": "V6 (2026-12-13): the symmetric T-loop of Kuhlberg & Burstone 1997 (AJODO 112:12-18, PMID 9228836: 0.017x0.025 TMA, designed for equal and opposite moments when centred), which Viecilli & Freitas 2018 (Dental Press J Orthod 23(1):108-117, PMC5962254) describe as having 'the same configurations as Burstone' 1982 (7 mm height, 10 mm apical length, preactivation by curvature according to a template). The 1982 template itself (Am J Orthod 82:361-378, PMID 6961808) could NOT be opened -> label BURSTONE-INSPIRED. Fabricated geometry = V5 (7 x 10 centreline, legs 5/5), checked against the 1 mm grid of Viecilli 2018 Fig 1 (Loop-software drawing after Kuhlberg & Burstone 1997): RMS 0.34 mm, max 0.76 mm (Fig 1 draws the beta arm 0.94 mm gingival; Fig 2 and the text: symmetric). Preactivation = curvature distribution digitised from Viecilli 2018 Fig 2 (same software, after Kuhlberg & Burstone 1997), symmetrised; free shape vs Fig 2: RMS 0.27 mm, max 0.57 mm. See docs/BURSTONE_TEMPLATE_VALIDATION.md.",
+  "wire": {
+    "alloy": "TMA (beta-titanium)",
+    "section": "0.017x0.025"
+  },
+  "width": 10.0,
+  "_width": "apical width, centreline over both 180-degree ends (author)",
+  "height": 7.0,
+  "_height": "centreline of the arm to centreline of the upper (apical) bar (author)",
+  "barGap": 1.2,
+  "_barGap": "= 2 x R180 (centreline diameter of the 180-degree apical ends) — solved: 7 = r90 + 5 + r90 + 2 R180 -> 2 r90 + 2 R180 = 2.0 mm; r90 = 0.4, R180 = 0.6 (DESIGN)",
+  "rc": 0.4,
+  "_rc": "centreline radius of the 90-degree corners formed over the beak edge of the Nance plier (edge radius 0.4 - 0.216 = 0.18 mm) — DESIGN",
+  "legGap": 0.6,
+  "_legGap": "centreline spacing of the legs before preactivation: legs practically abut (Viecilli 2018), surfaces 0.17 mm apart — DESIGN",
+  "ibd": 23.0,
+  "_ibd": "inter-attachment distance (tube centre to tube centre) 23 mm: Viecilli 2018 'most [studies] used a distance close to 23mm'; the attachments drawn in Viecilli Fig 1 / Fig 2 are 22.9 / 23.0 mm apart on their 1 mm grid. DEMONSTRATION value, labelled CONDITIONAL in the film.",
+  "armAnt": 14.0,
+  "armPost": 14.0,
+  "_arms": "14.0 mm straight from each wire end to the first corner (10.8 mm to the attachment centre + 3.2 mm) — DESIGN; total wire 60.5 mm, no trim needed",
+  "tail": 0.0,
+  "tools": {
+    "corner": "nance",
+    "turn": "bird"
+  },
+  "_tools": "Nance loop-forming plier (4 steps 3/4/5/6 mm — supplier listings) for every 90-degree corner; the 180-degree apical ends need a round surface of ~1.2 mm centreline diameter, which a flat stepped beak cannot give -> round beak of a 139 (bird beak) plier (de Castro 2015 used Tweed and 139 pliers)",
+  "holdEnd": [
+    "F6",
+    "P4",
+    "P5",
+    "P8",
+    "P9",
+    "P10"
+  ],
+  "_holdEnd": "V4: bends 01-05 hold the measured side; BEND 06 grips the free end. V6 preactivation: 'after' arcs (P4 corner 02, P5 ear 03, P8 corner 06) and the beta arm increments (P9, P10) are held on the part after the arc.",
+  "pre": {
+    "R": 0.4,
+    "bends": [
+      [
+        "armA",
+        0.6745821045668701,
+        -4.5,
+        {
+          "R": 28.64788975654116
+        }
+      ],
+      [
+        "armA",
+        0.8352963902811558,
+        -4.5,
+        {
+          "R": 28.64788975654116
+        }
+      ],
+      [
+        "F1",
+        "before",
+        -8
+      ],
+      [
+        "F2",
+        "after",
+        -6.5
+      ],
+      [
+        "F3",
+        "after",
+        -21.5,
+        {
+          "R": 0.6
+        }
+      ],
+      [
+        "F4",
+        "before",
+        -21.5,
+        {
+          "R": 0.6
+        }
+      ],
+      [
+        "F5",
+        "before",
+        -6.5
+      ],
+      [
+        "F6",
+        "after",
+        -8
+      ],
+      [
+        "armP",
+        0.003989324004558468,
+        -4.5,
+        {
+          "R": 28.64788975654116
+        }
+      ],
+      [
+        "armP",
+        0.1647036097188442,
+        -4.5,
+        {
+          "R": 28.64788975654116
+        }
+      ]
+    ],
+    "_bends": "V6 curvature preactivation (replaces the V5 de Castro 4 x 10 deg). Digitised from Viecilli & Freitas 2018 Fig 2 on its 1 mm grid (alpha / beta side): arm 10.6 / 6.3 deg, leg base 4.8 / 10.4, leg top 5.3 / 7.0, ear opening 25.4 / 15.9; total 85.7 (end-to-end 90). Symmetrised and scaled to 90 deg: arm curvature 9 deg over the 4.5 mm next to the corner (two 4.5-deg increments, centreline radius 28.6 mm), leg base +8 deg, leg top +6.5 deg, ear opened 21.5 deg (reverse arc r 0.6 at the top-bar end of each 180-degree turn). Every value +-3 deg (digitising a printed figure). Increments are an ILLUSTRATIVE way to apply curvature with a 139; Burstone's exact technique is not available."
+  },
+  "activation_mm": 6.0,
+  "_activation": "6 mm FROM THE NEUTRAL POSITION = upper end of the range Kuhlberg & Burstone 1997 tested for this loop (abstract: 'over 6 mm of spring activation'). Burstone 1982 used 7 mm (as quoted by Viecilli 2018) - not reproduced because correspondence to the 1982 template is not confirmed. The value is NOT shown on screen (qualitative activation, brief V6 section 12).",
+  "attachments": {
+    "anterior": "auxiliary tube of the 13 attachment (alpha unit 13+12)",
+    "posterior": "auxiliary tube of the 16 double tube (beta unit 16+15)"
+  },
+  "lift": {
+    "h": 0.8,
+    "_h": "V4: after BEND 04 the free end lies on the line of lower bar 1 (bars 1 and 2 are collinear in the finished T), and during BEND 04 / 05 it sweeps over leg 1 / corner 02: it can only pass OVER the formed half. The end is lifted 0.8 mm out of the plane (wire thickness 0.635 + 0.165 clearance), ramping over 0.55 mm from the BEND 05 mark, from the start of BEND 04 until BEND 05 is complete, then it settles into the plane next to leg 1. ILLUSTRATIVE: the real wire may need flattening on the template afterwards."
+  },
+  "nance": {
+    "thick": [
+      0.6,
+      0.8,
+      1.0,
+      1.15
+    ],
+    "_thick": "beak thickness per step (3/4/5/6 mm), DESIGN: the 3 mm tip reaches between lower bar 2 and the upper bar (0.77 mm surface gap) at BEND 05"
+  },
+  "clinic": {
+    "alpha": "upper right anterior segment 13-12-11 (continues to 23, out of frame), consolidated by a passive SS segment; T-loop arm in the auxiliary tube of the 13 attachment",
+    "beta": "posterior segment 15-16-17 consolidated by a passive SS segment; T-loop arm in the auxiliary tube of the 16 double tube",
+    "cr_mm": 10.0,
+    "_cr": "CONDITIONAL marker, not calculated, not FEM: 10 mm gingival of the main bracket line = the bracket-to-CR distance of the worked example in Viecilli & Freitas 2018 (M/F 7 tipping / 10 translation 'when the distance between the bracket and the CR is 10 mm'), inside the 7.1-10.2 mm range quoted by de Castro et al. 2015. QA checks that the point lies in the root region of the unit (between the estimated CEJ and the apices).",
+    "yMain": 3.0,
+    "aux": 3.1,
+    "tubeLen": 4.0,
+    "_heights": "main slot line 3.0 mm from the cusp tips of the tooth models, auxiliary tubes 3.1 mm gingival to it. Reason (computed, QA): in the activated state the lower corners of the loop lie ~1.3 mm occlusal to the auxiliary line, directly buccal to the 15 bracket (the library teeth are ~25 % larger than mean values, so 15 sits under the loop); they must clear its gingival tie wings. The molar tube body ends 0.1 mm short of the estimated CEJ of 16. DESIGN, schematic."
+  }
+}

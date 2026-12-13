@@ -44,14 +44,16 @@ export function buildTLoop(spec) {
   const mid = (top[0] + top[1]) / 2;
 
   // preactivation bends: positions as fractions of the straight segments (spec.pre.at = [[segment, fraction], …])
-  const seg = { legA, barA, top, barP, legP };
+  // V6: arms are preactivation regions too ('armA' = from the anterior end to F1, 'armP' = from F6 to the posterior end)
+  const seg = { legA, barA, top, barP, legP, armA: [0, F[0].s0], armP: [sLoopEnd, L] };
   // A bend named after a corner ('F1' …) is an OVERBEND of that corner: the extra arc (same radius, same plier) is
   // added right before the corner, so every straight segment stays straight and the angle grows only in the bend.
   const byF = Object.fromEntries(F.map((f) => [f.id, f]));
-  const pre = (spec.pre?.bends || []).map(([name, u, deg], i) => {
+  // optional 4th element { R, tool }: own radius (V6: large radius = curvature over a length, not a sharp bend)
+  const pre = (spec.pre?.bends || []).map(([name, u, deg, o = {}], i) => {
     // u = 'after': the extra arc follows the corner (eats the segment after it) — keeps the leg length exact
-    if (byF[name]) { const f = byF[name], ex = f.R * Math.abs(deg * D), s0 = u === 'after' ? f.s0 + f.R * Math.abs(f.angle) : f.s0 - ex; return bend(`P${i + 1}`, s0, f.R, deg * D, { tool: f.tool ?? 'rect', corner: name, side: u === 'after' ? 'after' : 'before', label: `overbend ${name}` }); }
-    const [a, b] = seg[name]; return bend(`P${i + 1}`, a + (b - a) * u, spec.pre.R, deg * D, { tool: 'bird', label: `preactivation ${i + 1}` });
+    if (byF[name]) { const f = byF[name], Rb = o.R ?? f.R, ex = Rb * Math.abs(deg * D), s0 = u === 'after' ? f.s0 + f.R * Math.abs(f.angle) : f.s0 - ex; return bend(`P${i + 1}`, s0, Rb, deg * D, { tool: o.tool ?? f.tool ?? 'rect', corner: name, side: u === 'after' ? 'after' : 'before', label: `overbend ${name}` }); }
+    const [a, b] = seg[name], Rb = o.R ?? spec.pre.R; return bend(`P${i + 1}`, a + (b - a) * u, Rb, deg * D, { tool: o.tool ?? 'bird', region: name, label: `preactivation ${i + 1}` });
   });
   const preTotal = pre.reduce((x, p) => x + p.angle, 0);
 

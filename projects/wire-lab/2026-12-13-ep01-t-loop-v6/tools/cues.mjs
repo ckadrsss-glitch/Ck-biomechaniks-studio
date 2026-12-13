@@ -1,0 +1,28 @@
+// V6 sound cues from the film timeline (every sound is tied to a visual event): node tools/cues.mjs -> outputs/wire-lab/v6/audio/cues.json
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import { OPS, opTimes, HOOK, SHOW, DISP, ST, INS, FS, BIO, SC, OUTRO_T0, DURATION } from '../src/timeline.js';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
+const c = [];
+const add = (t, kind, extra = {}) => c.push({ t: +t.toFixed(3), kind, ...extra });
+add(HOOK.ghost[0], 'shimmer'); add(HOOK.plierIn[0] + 0.1, 'slide');
+add(SHOW.whole[0] + 0.5, 'grip'); add(SHOW.whole[1] - 0.15, 'release'); add(SHOW.steps[0] - 0.3, 'whoosh');
+let prev = 'nance';
+for (const o of OPS) {
+  const T = opTimes(o);
+  if (o.tool !== prev) add(T.tIn0 - 0.2, 'swap'); prev = o.tool;
+  add(T.tM0 + 0.05, 'tick');                                       // measurement starts (pen / gauge tick)
+  if (o.t > SC.bending[0] + 0.01 || o.pre) add(T.tIn0 + 0.05, 'slide');
+  add(T.tC1 - 0.02, 'grip');
+  add(T.tB0, 'bend', { dur: T.tB1 - T.tB0, big: o.tool === 'bird' });
+  add(o.pre ? T.tO + 0.1 : T.tO, 'release');
+}
+add(DISP[0] + 0.1, 'whoosh'); add(ST.place[0], 'whoosh');
+add(ST.insert[0] + 0.05, 'tubeslide', { dur: ST.insert[1] - ST.insert[0] - 0.1 }); add(ST.neutral[0], 'slot');
+add(INS.teethIn[0], 'whoosh'); add(INS.loopIn[0] + 0.25, 'tubeslide', { dur: 0.4 }); add(INS.insert[0] + 0.6, 'tubeslide', { dur: 0.4 }); add(INS.neutral[0], 'slot');
+add(INS.activate[0], 'pull', { dur: INS.activate[1] - INS.activate[0] }); add(INS.cinch[0] + 0.05, 'cinch', { dur: INS.cinch[1] - INS.cinch[0] });
+add(FS.forces[0], 'hit'); add(FS.couple[0], 'whoosh'); add(FS.mf[0], 'whoosh'); add(BIO.p1[0], 'sweep'); add(BIO.p2[0], 'sweep'); add(BIO.p3[0], 'sweepUp'); add(SC.refs[0], 'whoosh');
+add(OUTRO_T0, 'outro');
+const out = path.join(ROOT, 'outputs/wire-lab/v6/audio'); fs.mkdirSync(out, { recursive: true });
+const sections = { material: SC.tool, install: [SC.states[0], FS.forces[0]], biomech: [FS.forces[0], OUTRO_T0] };
+fs.writeFileSync(path.join(out, 'cues.json'), JSON.stringify({ duration: DURATION, outro: OUTRO_T0, sections, cues: c.sort((a, b) => a.t - b.t) }, null, 1));
+console.log(c.length, 'cues');
