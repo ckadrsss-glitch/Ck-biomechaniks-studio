@@ -23,13 +23,14 @@ export function buildTLoop(spec) {
   const topBar = W - 2 * Rt;                             // straight part of the upper T-bar
   const arcL = (R, a) => R * Math.abs(a);
   const D = Math.PI / 180;
+  const TC = spec.tools?.corner ?? 'rect', TT = spec.tools?.turn ?? 'loop';   // instrument per bend type
   let s = 0; const F = [];
-  s += armAnt;                                F.push(bend('F1', s, rc, -90 * D, { tool: 'rect', label: 'anterior leg · base' }));
-  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F2', s, rc, -90 * D, { tool: 'rect', label: 'anterior leg · top' }));
-  s += arcL(rc, 90 * D) + barHalf;            F.push(bend('F3', s, Rt, 180 * D, { tool: 'loop', label: 'T-bar · anterior end' }));
-  s += arcL(Rt, 180 * D) + topBar;            F.push(bend('F4', s, Rt, 180 * D, { tool: 'loop', label: 'T-bar · posterior end' }));
-  s += arcL(Rt, 180 * D) + barHalf;           F.push(bend('F5', s, rc, -90 * D, { tool: 'rect', label: 'posterior leg · top' }));
-  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F6', s, rc, -90 * D, { tool: 'rect', label: 'posterior leg · base' }));
+  s += armAnt;                                F.push(bend('F1', s, rc, -90 * D, { tool: TC, label: 'anterior leg · base' }));
+  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F2', s, rc, -90 * D, { tool: TC, label: 'anterior leg · top' }));
+  s += arcL(rc, 90 * D) + barHalf;            F.push(bend('F3', s, Rt, 180 * D, { tool: TT, label: 'T-bar · anterior end' }));
+  s += arcL(Rt, 180 * D) + topBar;            F.push(bend('F4', s, Rt, 180 * D, { tool: TT, label: 'T-bar · posterior end' }));
+  s += arcL(Rt, 180 * D) + barHalf;           F.push(bend('F5', s, rc, -90 * D, { tool: TC, label: 'posterior leg · top' }));
+  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F6', s, rc, -90 * D, { tool: TC, label: 'posterior leg · base' }));
   s += arcL(rc, 90 * D);
   const sLoopEnd = s, sLoopStart = F[0].s0;
   const L = s + armPost + tail;                          // tail = excess cut off at the end of fabrication
@@ -48,7 +49,8 @@ export function buildTLoop(spec) {
   // added right before the corner, so every straight segment stays straight and the angle grows only in the bend.
   const byF = Object.fromEntries(F.map((f) => [f.id, f]));
   const pre = (spec.pre?.bends || []).map(([name, u, deg], i) => {
-    if (byF[name]) { const f = byF[name]; return bend(`P${i + 1}`, f.s0 - f.R * Math.abs(deg * D), f.R, deg * D, { tool: f.meta?.tool ?? f.tool ?? 'rect', corner: name, label: `overbend ${name}` }); }
+    // u = 'after': the extra arc follows the corner (eats the segment after it) — keeps the leg length exact
+    if (byF[name]) { const f = byF[name], ex = f.R * Math.abs(deg * D), s0 = u === 'after' ? f.s0 + f.R * Math.abs(f.angle) : f.s0 - ex; return bend(`P${i + 1}`, s0, f.R, deg * D, { tool: f.tool ?? 'rect', corner: name, side: u === 'after' ? 'after' : 'before', label: `overbend ${name}` }); }
     const [a, b] = seg[name]; return bend(`P${i + 1}`, a + (b - a) * u, spec.pre.R, deg * D, { tool: 'bird', label: `preactivation ${i + 1}` });
   });
   const preTotal = pre.reduce((x, p) => x + p.angle, 0);
@@ -57,8 +59,15 @@ export function buildTLoop(spec) {
 }
 
 /** Current arcs for a fabrication state: theta[id] = current angle (defaults: 0). */
-export function arcsFor(T, theta = {}) {
-  return [...T.F, ...T.pre].map((b) => ({ s0: b.s0, R: b.R, theta: theta[b.id] ?? 0 }));
+export function arcsFor(T, theta = {}, holdEnd = {}) {
+  // holdEnd[id]: the plier holds the wire AFTER the bend (the arc grows backward from its final end point)
+  return [...T.F, ...T.pre].map((b) => { const th = theta[b.id] ?? 0; return { s0: holdEnd[b.id] ? b.s0 + b.R * (Math.abs(b.angle) - Math.abs(th)) : b.s0, R: b.R, theta: th }; });
+}
+/** Straight segments and arcs along the centreline (fabrication table). */
+export function segments(T) {
+  const B = [...T.F].sort((a, b) => a.s0 - b.s0), out = []; let s = 0;
+  for (const b of B) { out.push({ kind: 'straight', s0: s, s1: b.s0, len: b.s0 - s }); const e = b.s0 + b.R * Math.abs(b.angle); out.push({ kind: 'arc', id: b.id, s0: b.s0, s1: e, len: e - b.s0, R: b.R, angle: b.angle }); s = e; }
+  out.push({ kind: 'straight', s0: s, s1: T.L, len: T.L - s }); return out;
 }
 export const finalTheta = (T, withPre = true) => Object.fromEntries([...T.F, ...(withPre ? T.pre : [])].map((b) => [b.id, b.angle]));
 

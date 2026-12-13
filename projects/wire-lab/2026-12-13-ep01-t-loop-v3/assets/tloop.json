@@ -1,0 +1,57 @@
+{
+ "schema": "ck-wire-lab/tloop/v1",
+ "_source": "V3 (2026-12-13): symmetric demonstration modification approved by the author (legs 5/5 mm, total height 7 mm, apical width 10 mm, TMA 0.017x0.025). Not a copy of the Burstone 1982 / Kuhlberg & Burstone 1997 loop (their 7 x 10 mm loop is the reference for height and width only). Preactivation: de Castro et al. Korean J Orthod 2015, group 40° (20 degrees at the two occlusal bends = leg bases). All lengths along the wire centreline. See docs/SCIENTIFIC_REFERENCES.md and docs/FABRICATION_TABLE.md.",
+ "wire": {
+  "alloy": "TMA (beta-titanium)",
+  "section": "0.017x0.025"
+ },
+ "width": 10.0,
+ "_width": "apical width, centreline over both 180-degree ends (author)",
+ "height": 7.0,
+ "_height": "centreline of the arm to centreline of the upper (apical) bar (author)",
+ "barGap": 1.2,
+ "_barGap": "= 2 x R180 (centreline diameter of the 180-degree apical ends) — solved: 7 = r90 + 5 + r90 + 2 R180 -> 2 r90 + 2 R180 = 2.0 mm; r90 = 0.4, R180 = 0.6 (DESIGN)",
+ "rc": 0.4,
+ "_rc": "centreline radius of the 90-degree corners formed over the beak edge of the Nance plier (edge radius 0.4 - 0.216 = 0.18 mm) — DESIGN",
+ "legGap": 0.6,
+ "_legGap": "centreline spacing of the legs before preactivation: legs practically abut (Viecilli 2018), surfaces 0.17 mm apart — DESIGN",
+ "ibd": 23.0,
+ "_ibd": "inter-attachment distance in the clinical scene (Viecilli 2018: bench studies close to 23 mm) — scene choice",
+ "armAnt": 14.0,
+ "armPost": 14.0,
+ "_arms": "14.0 mm straight from each wire end to the first corner (10.8 mm to the attachment centre + 3.2 mm) — DESIGN; total wire 60.5 mm, no trim needed",
+ "tail": 0.0,
+ "tools": {
+  "corner": "nance",
+  "turn": "bird"
+ },
+ "_tools": "Nance loop-forming plier (4 steps 3/4/5/6 mm — supplier listings) for every 90-degree corner; the 180-degree apical ends need a round surface of ~1.2 mm centreline diameter, which a flat stepped beak cannot give -> round beak of a 139 (bird beak) plier (de Castro 2015 used Tweed and 139 pliers)",
+ "holdEnd": [
+  "F6",
+  "F5",
+  "P2"
+ ],
+ "_holdEnd": "the plier holds the wire on the measured side and the other side is bent, so the bending edge sits on the mark: BEND 04 (F6) holds arm 2 (14.0 mm from end B), BEND 05 (F5) holds leg 2 in the 5 mm step (corner 6 against the step end), preactivation P2 holds arm 2",
+ "pre": {
+  "R": 0.4,
+  "bends": [
+   [
+    "F1",
+    "before",
+    -20
+   ],
+   [
+    "F6",
+    "after",
+    -20
+   ]
+  ],
+  "_bends": "de Castro et al. 2015 (Korean J Orthod 45:198), group '40°' occlusal distribution: 20-degree insertion at bends 1 and 2 (the two occlusal bends = leg bases F1 and F6). Direction: increase of the corner angle (author 2026-12-13). Chosen over the 40°° group (10° at bends 1-4) because the gingival corners F2/F5 of a finished loop cannot be gripped: the legs are 0.17 mm apart and the lower/upper bars 0.77 mm apart. Not Burstone's template curvature (its angles are not available in the sources we could open)."
+ },
+ "activation_mm": 4.0,
+ "_activation": "within the 0-6 mm activation range tested by de Castro 2015 and Kuhlberg & Burstone 1997; no force or moment numbers on screen",
+ "attachments": {
+  "anterior": "upper canine 13 bracket, 0.018 slot",
+  "posterior": "upper first molar 16, auxiliary tube of a double tube; 15-16 consolidated by a passive stainless-steel segment"
+ }
+}

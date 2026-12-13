@@ -1,0 +1,126 @@
+// node projects/wire-lab/<ep>/tools/template.mjs
+// From assets/tloop.json (the same geometry the film uses):
+//   docs/TEMPLATE_1to1.svg      — scale template with a millimetre grid (print at 100 %: 1 SVG unit = 1 mm)
+//   docs/FABRICATION_TABLE.md   — every operation: tool, step, straight length, grip, angle / direction, radius, result
+//   docs/qa/geometry_check.json — measured from the sampled centreline: legs, height, width, top bar, symmetry, lengths
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+import { program, placed, samples } from '../../../../engines/wire-lab/wire.js';
+import { buildTLoop, arcsFor, finalTheta, segments } from '../../../../engines/wire-lab/designs/tloop.js';
+import { OPS } from '../src/timeline.js';
+
+const EP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const spec = JSON.parse(fs.readFileSync(path.join(EP, 'assets/tloop.json'), 'utf8'));
+const T = buildTLoop(spec), a = 0.017 * 25.4 / 2;
+const f0 = placed(program(T.L, arcsFor(T, finalTheta(T, false))), 0, { x: 0, y: 0, h: 0 });   // fabricated, before preactivation
+const fp = placed(program(T.L, arcsFor(T, finalTheta(T, true))), T.mid, f0(T.mid));          // preactivated, same T-bar
+// program frame: the loop turns toward -y; the template shows it pointing up (y -> -y)
+const up = (f) => (s) => { const q = f(s); return { x: q.x, y: -q.y }; };
+const F0 = up(f0), FP = up(fp);
+const r3 = (v) => +v.toFixed(3), r1 = (v) => v.toFixed(1);
+
+// ---- measured checks on the sampled centreline -------------------------------------------------------------------
+const seg = segments(T), straight = seg.filter((s) => s.kind === 'straight');
+const lab = ['arm 1', 'leg 1', 'lower bar 1', 'upper bar', 'lower bar 2', 'leg 2', 'arm 2'];
+const yArm = F0(0).y, mid = F0(T.mid);
+const pts = samples(F0, 0, T.L, 0.02), loopPts = pts.filter((p) => p.s >= T.sLoopStart && p.s <= T.sLoopEnd);
+const xs = loopPts.map((p) => p.x), ys = loopPts.map((p) => p.y);
+let sym = 0; for (const p of loopPts) { const mx = 2 * mid.x - p.x; let best = Infinity; for (const q of loopPts) best = Math.min(best, Math.hypot(q.x - mx, q.y - p.y)); sym = Math.max(sym, best); }
+const legLen = (L) => Math.hypot(F0(L[1]).x - F0(L[0]).x, F0(L[1]).y - F0(L[0]).y);
+const check = {
+  source: 'assets/tloop.json (centreline, before preactivation)',
+  leg1_mm: r3(legLen(T.legA)), leg2_mm: r3(legLen(T.legP)),
+  height_mm: r3(Math.max(...ys) - yArm), width_mm: r3(Math.max(...xs) - Math.min(...xs)),
+  upper_bar_straight_mm: r3(T.top[1] - T.top[0]), lower_bar_straight_mm: r3(T.barA[1] - T.barA[0]),
+  mirror_symmetry_max_dev_mm: r3(sym), wire_length_mm: r3(T.L), loop_centreline_mm: r3(T.sLoopEnd - T.sLoopStart),
+  segments: straight.map((s, i) => ({ part: lab[i], straight_mm: r3(s.len) })),
+  arcs: seg.filter((s) => s.kind === 'arc').map((s) => ({ bend: s.id, R_mm: s.R, angle_deg: +(s.angle * 180 / Math.PI).toFixed(1), arc_mm: r3(s.len) })),
+};
+check.pass = Math.abs(check.leg1_mm - 5) < 1e-3 && Math.abs(check.leg2_mm - 5) < 1e-3 && Math.abs(check.height_mm - spec.height) < 1e-3
+  && Math.abs(check.width_mm - spec.width) < 0.01 && check.mirror_symmetry_max_dev_mm < 0.03;
+fs.mkdirSync(path.join(EP, 'docs/qa'), { recursive: true });
+fs.writeFileSync(path.join(EP, 'docs/qa/geometry_check.json'), JSON.stringify(check, null, 1));
+
+// ---- SVG template (mm) ----------------------------------------------------------------------------------------------
+const X0 = Math.min(...pts.map((p) => p.x)) - 4, X1 = Math.max(...pts.map((p) => p.x)) + 4, Y0 = yArm - 14, Y1 = Math.max(...ys) + 6;
+const Wm = X1 - X0, Hm = Y1 - Y0, sx = (x) => (x - X0).toFixed(3), sy = (y) => (Y1 - y).toFixed(3);
+const pl = (F, a0, a1) => samples(F, a0, a1, 0.05).map((p, i) => `${i ? 'L' : 'M'}${sx(p.x)},${sy(p.y)}`).join(' ');
+let g = '';
+for (let x = Math.ceil(X0); x <= X1; x++) g += `<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${Hm.toFixed(3)}" stroke="${x % 10 === 0 ? '#9db7d6' : x % 5 === 0 ? '#c9d8ea' : '#e6eef7'}" stroke-width="${x % 10 === 0 ? 0.08 : 0.04}"/>`;
+for (let y = Math.ceil(Y0); y <= Y1; y++) g += `<line x1="0" y1="${sy(y)}" x2="${Wm.toFixed(3)}" y2="${sy(y)}" stroke="${y % 10 === 0 ? '#9db7d6' : y % 5 === 0 ? '#c9d8ea' : '#e6eef7'}" stroke-width="${y % 10 === 0 ? 0.08 : 0.04}"/>`;
+const dim = (x1, y1, x2, y2, t, dx = 0, dy = 0) => `<g stroke="#2478C7" stroke-width="0.08" fill="#2478C7"><line x1="${sx(x1)}" y1="${sy(y1)}" x2="${sx(x2)}" y2="${sy(y2)}"/><circle cx="${sx(x1)}" cy="${sy(y1)}" r="0.15"/><circle cx="${sx(x2)}" cy="${sy(y2)}" r="0.15"/><text x="${(+sx((x1 + x2) / 2) + dx).toFixed(2)}" y="${(+sy((y1 + y2) / 2) + dy).toFixed(2)}" font-size="0.9" font-family="Inter, Arial" text-anchor="middle" stroke="none">${t}</text></g>`;
+const L1 = [F0(T.legA[0]), F0(T.legA[1])], L2 = [F0(T.legP[0]), F0(T.legP[1])], xl = Math.min(...xs), xr = Math.max(...xs), yt = Math.max(...ys);
+const marks = T.F.map((b) => { const p = F0(b.s0); return `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="0.22" fill="none" stroke="#E56B52" stroke-width="0.06"/><text x="${(+sx(p.x) + 0.5).toFixed(2)}" y="${(+sy(p.y) - 0.4).toFixed(2)}" font-size="0.7" font-family="Inter, Arial" fill="#E56B52">${b.id}</text>`; }).join('');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wm.toFixed(2)}mm" height="${Hm.toFixed(2)}mm" viewBox="0 0 ${Wm.toFixed(3)} ${Hm.toFixed(3)}">
+<rect width="100%" height="100%" fill="#ffffff"/>${g}
+<path d="${pl(FP, 0, T.L)}" fill="none" stroke="#9aa6b5" stroke-width="${(2 * a).toFixed(3)}" stroke-opacity="0.35" stroke-dasharray="0.6 0.4"/>
+<path d="${pl(F0, 0, T.L)}" fill="none" stroke="#3a4250" stroke-width="${(2 * a).toFixed(3)}" stroke-linecap="butt"/>
+<path d="${pl(F0, 0, T.L)}" fill="none" stroke="#ffffff" stroke-width="0.04"/>
+${dim(L1[0].x - 1.4, L1[0].y, L1[1].x - 1.4, L1[1].y, '5.0', -1.0, 0.3)}${dim(L2[0].x + 1.4, L2[0].y, L2[1].x + 1.4, L2[1].y, '5.0', 1.0, 0.3)}
+${dim(xl, yt + 1.6, xr, yt + 1.6, '10.0', 0, -0.4)}${dim(xr + 2.6, yArm, xr + 2.6, yt, '7.0', 1.2, 0.3)}
+${dim(F0(T.top[0]).x, yt - 2.2, F0(T.top[1]).x, yt - 2.2, '8.8 straight', 0, -0.4)}
+${dim(F0(0).x, yArm - 2, F0(T.F[0].s0).x, yArm - 2, '14.0', 0, 1.2)}${dim(F0(T.F[5].s0 + T.F[5].R * Math.PI / 2).x, yArm - 2, F0(T.L).x, yArm - 2, '14.0', 0, 1.2)}
+${marks}
+<text x="1" y="${(Hm - 1.2).toFixed(2)}" font-size="0.85" font-family="Inter, Arial" fill="#3a4250">CK WIRE LAB · symmetric T-loop (demonstration modification) · TMA 0.017×0.025 · centreline mm · grid 1 mm · print 100 % · dashed = after preactivation 4×10° (de Castro 2015)</text>
+</svg>`;
+fs.writeFileSync(path.join(EP, 'docs/TEMPLATE_1to1.svg'), svg);
+
+// ---- fabrication table ----------------------------------------------------------------------------------------------
+const G = Object.fromEntries((spec.holdEnd || []).map((k) => [k, true]));
+const meta = {
+  F1: ['14.0 from wire end A', 'arm 1, edge on the mark', '90° toward the loop side (leg 1 up)', 'arm 1 + leg 1 started'],
+  F2: ['leg 1 = 5.0', 'leg 1 in step 5, corner 1 against the step end', '90° outward (lower bar 1 toward end A)', 'leg 1 = 5.0 mm closed by two corners'],
+  F3: ['lower bar 1 = 3.7', 'lower bar 1 against the pyramidal beak, round beak at the mark', '180° up and back over the bar (apical end 1)', 'first half of the T'],
+  F6: ['arm 2 = 14.0 from wire end B', 'arm 2 held, edge on the mark (the long side is bent)', '90° toward the loop side (leg 2)', 'arm 2 + leg 2 started'],
+  F5: ['leg 2 = 5.0', 'leg 2 in step 5, corner of BEND 04 against the step end (plier holds the leg; the long side is bent)', '90° (long side turned to the upper bar line)', 'leg 2 = 5.0 mm, lower bar 2 = 3.7'],
+  F4: ['upper bar = 8.8 from the end of the first 180° (lower bar 2 = 3.7 results)', 'upper bar against the pyramidal beak, round beak at the 8.8 mm mark', '180° (closes the T, apical end 2)', 'symmetric T-loop, legs abut'],
+};
+const tool = (b) => (b.tool === 'nance' ? 'Nance loop-forming plier' : b.tool === 'bird' ? '139 bird beak (round beak)' : b.tool);
+let md = `# FABRICATION TABLE — WIRE LAB EP01 V3 (symmetric T-loop, demonstration modification)
+
+Generated by \`tools/template.mjs\` from \`assets/tloop.json\` (same geometry as the film). All lengths along the wire
+**centreline** (mm). Wire: TMA 0.017 × 0.025″ (0.43 × 0.64 mm), bent edgewise (0.43 mm in the plane of the loop).
+Start with a straight piece of **${r1(T.L)} mm** (${straight.map((s) => r1(s.len)).join(' + ')} straight + ${seg.filter((s) => s.kind === 'arc').map((s) => s.len.toFixed(2)).join(' + ')} arcs).
+
+| Order | Bend | Tool | Step | Straight length measured before the bend | Grip | Angle / direction | Centreline radius | Shape after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+`;
+OPS.filter((o) => T.F.find((b) => b.id === o.id)).forEach((o, i) => {
+  const b = T.F.find((x) => x.id === o.id), m = meta[o.id];
+  md += `| BEND 0${i + 1} | ${o.id} | ${tool(b)} | ${b.tool === 'nance' ? 'step 5 mm' + (o.id === 'F1' || o.id === 'F6' ? ' (edge only)' : ' (gauge)') : 'round beak Ø ' + (2 * (b.R - a)).toFixed(2) + ' mm'} | ${m[0]} | ${m[1]}${G[o.id] ? ' — **hold after the bend**' : ''} | ${m[2]} | ${b.R} (inner ${(b.R - a).toFixed(2)}) | ${m[3]} |\n`;
+});
+md += `
+## Geometry check (measured on the sampled centreline: \`docs/qa/geometry_check.json\`)
+legs ${check.leg1_mm} / ${check.leg2_mm} mm · height ${check.height_mm} mm · apical width ${check.width_mm} mm · upper bar straight ${check.upper_bar_straight_mm} mm ·
+lower bars ${check.lower_bar_straight_mm} mm · mirror symmetry max deviation ${check.mirror_symmetry_max_dev_mm} mm · **${check.pass ? 'PASS' : 'FAIL'}**
+
+## Straight length vs width vs centreline length
+- Apical width 10.0 mm (centreline over both 180° ends) = upper bar straight 8.8 + 2 × R180 (0.6).
+- Upper bar wire = 8.8 mm straight, but the T-bar consumes 8.8 + 2 × 3.7 + 2 × 1.885 (180° arcs) = ${r3(8.8 + 7.4 + 2 * 0.6 * Math.PI)} mm of wire.
+- Height 7.0 = 0.4 (corner) + 5.0 (leg) + 0.4 (corner) + 1.2 (180° end, centreline diameter).
+- Whole loop = ${check.loop_centreline_mm} mm of wire between the two arm corners; each 90° corner uses ${(0.4 * Math.PI / 2).toFixed(3)} mm, each 180° end ${(0.6 * Math.PI).toFixed(3)} mm.
+
+## Why this order (\`engines/wire-lab/sequence.mjs\`)
+Strictly along the wire (F1 → F6) is not feasible in one plane: while the second 180° end (F4) is bent, the straight
+remainder sweeps into leg 1 (centreline gap 0.012 mm at 135°). Forming the first half from end A (F1, F2, F3), the
+second leg from end B (F6, F5) and closing the T last (F4) keeps ≥ 0.60 mm centreline gap in every intermediate shape.
+
+## Preactivation (after fabrication, after the dimension check)
+| Step | Corner | Tool | Grip | Angle | Result |
+| --- | --- | --- | --- | --- | --- |
+| P1 | BEND 01 (leg 1 base) | Nance, step 5 | arm 1 held, edge at the start of the corner | +20° overbend (corner 90° → 110°) | arm 1 tilts 20°, leg 1 stays straight |
+| P2 | BEND 04 (leg 2 base) | Nance, step 5 | arm 2 held, edge at the end of the corner (hold after the bend) | +20° overbend (corner 90° → 110°) | arm 2 tilts 20°, leg 2 stays straight |
+
+Source: de Castro et al., Korean J Orthod 2015;45(4):198–208 (group "40°": 20° at the two occlusal bends). Not
+Burstone's template curvature. The gingival corners (BEND 02 / 05) cannot be gripped once the loop is closed (legs
+0.17 mm apart, bars 0.77 mm apart), so the occlusal distribution is the only one this sequence can make.
+Instrument note (DESIGN): an overbend past 90° around a square beak end would drive the leg into the beak; the
+schematic Nance beak has a 30° relief on its working end face, and the plier is withdrawn along its beak axis before it
+opens. Check that the real instrument allows this; otherwise overbend in two grips.
+
+## Plier-wire QA (film, every 0.05 s)
+0 wire-in-beak penetrations; the plier is still during every bend (grip drift 0 mm); the corner sits at the 5 mm step
+end at BEND 02 and BEND 05 (x' = −5.000 mm); the fabricated loop matches the template (max deviation 0 mm). Report:
+\`docs/qa/qa_geometry_v3.json\`.
+`;
+fs.writeFileSync(path.join(EP, 'docs/FABRICATION_TABLE.md'), md);
+console.log(JSON.stringify({ ...check, segments: undefined, arcs: undefined }));

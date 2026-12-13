@@ -1,0 +1,10 @@
+{"kind": "appliance", "appliances": ["wire", "bracket", "tube"], "pass": true,
+ "checks": [
+  {"name": "wire never inside a plier beak (Nance, 139) — every 0.05 s, 0-32 s", "method": "computed", "value": 0, "limit": "0 probe points", "pass": true, "evidence": "qa_geometry_v3.json"},
+  {"name": "plier still during every bend (grip drift)", "method": "computed", "value": 0.0, "limit": "0 mm", "pass": true, "evidence": "qa_geometry_v3.json"},
+  {"name": "corner at the 5 mm step end (BEND 02, BEND 05)", "method": "computed", "value": -5.0, "limit": "x' = -5.000 mm ± 0.01", "pass": true, "evidence": "qa_geometry_v3.json"},
+  {"name": "fabricated loop on the template: legs 5/5, height 7, width 10, deviation", "method": "computed", "value": 0.0, "limit": "author dimensions", "pass": true, "evidence": "geometry_check.json"},
+  {"name": "wire-wire clearance in every intermediate shape of the bend order", "method": "computed", "value": 0.6, "limit": "> 2a + 0.05 = 0.482 mm", "pass": true, "evidence": "sequence.json"},
+  {"name": "wire in the canine slot and auxiliary tube, no tooth / bracket / tube penetration, canine not in 15", "method": "computed", "value": 0, "limit": "0 mm excess, 0 hits", "pass": true, "evidence": "qa_geometry_v3.json"},
+  {"name": "control stills per stage", "method": "visual", "pass": true, "evidence": "control_stills_all.jpg"}
+ ]}

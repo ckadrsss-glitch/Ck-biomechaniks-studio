@@ -16,7 +16,7 @@
 | Playwright + Chromium | предустановлен | Chromium 158 | `render_shot.cjs` | Тесты 12–14 |
 | FFmpeg | система | libx264 + aac | `ck_export` | Тесты 14, 15 |
 | preflight / route / retention ядра | импорт из submodule (`scripts/ck_project.py`), без копий | `344c4a0` | адаптер студии | Episode 01: preflight в рабочей копии и в свежем клоне |
-| WIRE LAB engine (студия) | `engines/wire-lab/` (ES-модули, Three.js r170 ядра) | этот коммит | `projects/wire-lab/*/src/film.js` | `node engines/wire-lab/selftest.mjs <tloop.json>` (14 PASS); `tools/qa.cjs` (0 пересечений щипцы/проволока/зубы); экспорт EP01 |
+| WIRE LAB engine (студия) | `engines/wire-lab/` (ES-модули, Three.js r170 ядра) | этот коммит | `projects/wire-lab/*/src/film.js` | `node engines/wire-lab/selftest.mjs <tloop.json>` (14 PASS); `tools/qa.cjs` (0 пересечений щипцы/проволока/зубы); `sequence.mjs` (порядок изгибов); экспорт EP01 v2 и V3 (Nance, мм-сетка, орто-камера) |
 | ElevenLabs (Принц Нури, eleven_multilingual_v2) | MCP-коннектор владельца | — | вручную, по разрешению владельца | V2-K: 1 дубль, 55 кредитов; Ep01 (Phase 1.1): 1 дубль 47.7 с, 769 кредитов из квоты подписки; Ep01 v3: 1 дубль 59.1 с, 959 кредитов (остаток квоты до генерации 73 386); голос выбран из `creative_list_voices` |
 
 ## Подключено, не активировано (сознательно)

@@ -1,0 +1,36 @@
+{
+ "title": "WIRE LAB EP01 V3 — T-LOOP: HOW TO BEND IT",
+ "topics": [
+  "wire",
+  "t-loop",
+  "space-closure",
+  "preactivation",
+  "pliers"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ],
+ "teeth": [
+  13,
+  15,
+  16
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "engines/wire-lab"
+ },
+ "duration_s": 40.0,
+ "outro_t0": 37.5,
+ "voice": "none (author brief: music + ASMR only)",
+ "status": "v3 exported: outputs/wire-lab/CK_WIRE_LAB_EP01_T_LOOP_V3_FINAL.mp4 (not in git); v2 kept in projects/wire-lab/2026-12-13-ep01-t-loop",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "previous_version": "projects/wire-lab/2026-12-13-ep01-t-loop"
+}

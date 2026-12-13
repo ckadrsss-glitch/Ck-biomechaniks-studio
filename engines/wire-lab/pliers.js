@@ -140,6 +140,35 @@ export function loopPlier(env, { a, rStep = 0.78, side = 1 } = {}) {
   P.kind = 'loop'; P.bendR = rStep + a; P.side = side; P.mandrel = side; return P.build();
 }
 
+/** Nance loop-forming plier (schematic from supplier descriptions: one beak with four steps 3 / 4 / 5 / 6 mm; exact step
+ *  geometry differs between manufacturers — DESIGN). Rig as all pliers: origin = working point, +Z = toward the tips.
+ *  Stepped beak (side = stepSide): a flat blade whose width ALONG THE WIRE (x) grows in steps from the tip toward the
+ *  joint: 3 mm (tip), 4, 5, 6 mm. Every step shares the same straight bending edge at x = 0 (edge radius edgeR); the
+ *  step's other end (x = -w) is a gauge: a corner placed against it leaves exactly w mm of straight wire to the edge.
+ *  The wire plane (z = 0) sits in the middle of step `sel` (default 5 mm). Both beaks carry the same steps (mirror pair).
+ *  P.steps[i] = { w, z0, z1 } (local z range of each step, for labels and highlighting). */
+export function nancePlier(env, { a, edgeR = 0.18, steps = [3, 4, 5, 6], stepH = 1.2, sel = 2, stepSide = 1, t = 1.15, relief = 30 } = {}) {
+  const P = new Plier('Nance loop-forming plier', env);
+  // step levels: step `sel` centred on z = 0, narrower steps toward the tip (+z), wider toward the joint (-z)
+  const lv = steps.map((w, i) => ({ w, z0: (sel - i) * stepH - stepH / 2, z1: (sel - i) * stepH + stepH / 2 }));
+  const zTip = lv[0].z1, zBase = lv[lv.length - 1].z0, zJ = JOINT_Z + 4.0, eps = 0.02;
+  // working end face with a relief (draft) angle: the end face leans back from the bending edge, so a corner can be
+  // overbent past 90 degrees (preactivation) without the bent segment entering the beak (a square end face stops at 90).
+  const tanR = Math.tan(relief * Math.PI / 180);
+  const sec = (w, hy, side) => rrect(-w / 2, side * (a + hy), w / 2, hy, Math.min(edgeR, hy * 0.6), 5).map(([x, y]) => [x > -w / 2 ? x - Math.max(0, Math.abs(y) - a - edgeR) * tanR : x, y]);
+  // both beaks stepped (mirror pair): body from the joint widening to 6 mm at zBase, then the four steps (sharp risers).
+  // A pair of stepped beaks keeps the bent-away segment (90 degrees, just past the step end) clear of BOTH beaks.
+  for (const side of [stepSide, -stepSide]) {
+    const zs = [], ss = [];
+    const body = (z, w, hy) => { zs.push(z); ss.push(sec(w, hy, side)); };
+    for (let i = 0; i <= 8; i++) { const u = i / 8, z = lerp(zJ, zBase - 0.6, u); body(z, lerp(4.2, lv[lv.length - 1].w + 0.4, Math.pow(u, 0.8)), lerp(1.5, t / 2 + 0.05, u)); }
+    for (let i = lv.length - 1; i >= 0; i--) { const L = lv[i]; body(L.z0 + (i === lv.length - 1 ? 0 : eps), L.w, t / 2); body(L.z1 - eps, L.w, t / 2); }
+    P.addJaw(side, loft(ss, zs), P.mat.beak);
+  }
+  P.kind = 'nance'; P.relief = relief; P.steps = lv; P.stepSide = stepSide; P.fulcrumR = edgeR + a; P.edgeR = edgeR;
+  return P.build(3.1);
+}
+
 /** Hard-wire cutter: two wedge blades whose cutting edges meet in the plane x = 0 (cut perpendicular to the wire). */
 export function cutter(env, { a } = {}) {
   const P = new Plier('Wire cutter', env);
@@ -154,4 +183,4 @@ export function cutter(env, { a } = {}) {
   P.kind = 'cut'; return P.build(3.0);
 }
 
-export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter };
+export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter, nance: nancePlier };
