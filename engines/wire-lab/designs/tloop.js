@@ -19,6 +19,8 @@ export function buildTLoop(spec) {
   const { width: W, height: H, barGap: Gb, legGap, rc, armAnt, armPost, tail = 0 } = spec;
   const g = legGap / 2, Rt = Gb / 2;
   const legStraight = (H - Gb) - 2 * rc;                 // straight part of each vertical leg
+  // V7: optional asymmetric legs (straight lengths of the end-A / end-B leg); default = symmetric legStraight
+  const legSA = spec.legAnt ?? legStraight, legSB = spec.legPost ?? legStraight;
   const barHalf = W / 2 - Rt - g - rc;                   // straight part of each half of the lower T-bar
   const topBar = W - 2 * Rt;                             // straight part of the upper T-bar
   const arcL = (R, a) => R * Math.abs(a);
@@ -26,11 +28,11 @@ export function buildTLoop(spec) {
   const TC = spec.tools?.corner ?? 'rect', TT = spec.tools?.turn ?? 'loop';   // instrument per bend type
   let s = 0; const F = [];
   s += armAnt;                                F.push(bend('F1', s, rc, -90 * D, { tool: TC, label: 'anterior leg · base' }));
-  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F2', s, rc, -90 * D, { tool: TC, label: 'anterior leg · top' }));
+  s += arcL(rc, 90 * D) + legSA;              F.push(bend('F2', s, rc, -90 * D, { tool: TC, label: 'anterior leg · top' }));
   s += arcL(rc, 90 * D) + barHalf;            F.push(bend('F3', s, Rt, 180 * D, { tool: TT, label: 'T-bar · anterior end' }));
   s += arcL(Rt, 180 * D) + topBar;            F.push(bend('F4', s, Rt, 180 * D, { tool: TT, label: 'T-bar · posterior end' }));
   s += arcL(Rt, 180 * D) + barHalf;           F.push(bend('F5', s, rc, -90 * D, { tool: TC, label: 'posterior leg · top' }));
-  s += arcL(rc, 90 * D) + legStraight;        F.push(bend('F6', s, rc, -90 * D, { tool: TC, label: 'posterior leg · base' }));
+  s += arcL(rc, 90 * D) + legSB;              F.push(bend('F6', s, rc, -90 * D, { tool: TC, label: 'posterior leg · base' }));
   s += arcL(rc, 90 * D);
   const sLoopEnd = s, sLoopStart = F[0].s0;
   const L = s + armPost + tail;                          // tail = excess cut off at the end of fabrication
