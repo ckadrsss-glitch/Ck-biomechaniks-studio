@@ -1,0 +1,29 @@
+{
+ "title": "MISMARPE | REAL CLINICAL CASE | PART 01",
+ "project": "MISMARPE_CASE_01",
+ "topics": [
+  "maxillary-expansion",
+  "MARPE",
+  "MISMARPE",
+  "clinical-case"
+ ],
+ "appliances": [
+  "MARPE tooth-bone-borne expander (author's custom design)",
+  "surgical guide"
+ ],
+ "anatomy": "generic maxilla (dental-scope) — SCHEMATIC",
+ "evidence_level": "ILLUSTRATIVE (clinical documentation + schematic 3D); no forces, no FEM",
+ "duration_s": 58.979,
+ "outro_t0": 55.979,
+ "renderer": "three.js + 2D canvas (legacy ck-core render.cjs, --root studio)",
+ "voice": {
+  "provider": "ElevenLabs",
+  "voice": "Принц Нури",
+  "voice_id": "gJEfHTTiifXEDmO687lC",
+  "model": "eleven_multilingual_v2",
+  "takes": 1,
+  "credits": 356.5
+ },
+ "media_local_only": "outputs/mismarpe01 (patient photos, STL video, renders — never in git)",
+ "status": "rendered FINAL v1 2026-12-14; awaits author approval before publication"
+}
