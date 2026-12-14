@@ -1,0 +1,64 @@
+{
+ "title": "TORQUE — контроль положения корня (ALIGNER SCIENCE 08/10)",
+ "topics": [
+  "aligners",
+  "torque",
+  "root control",
+  "retraction",
+  "power ridge",
+  "staging",
+  "overcorrection",
+  "alveolar limits"
+ ],
+ "appliances": [
+  "aligner",
+  "attachment",
+  "power ridge"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ],
+ "topic": "Контроль торка верхних резцов при ретракции фронта после удаления 14/24: наклон vs корпусное перемещение vs движение корня, сила и компенсирующий момент, Power Ridge, staging, гиперкоррекция, альвеолярные границы",
+ "teeth": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47
+ ],
+ "studio": {
+  "series": "aligner-science",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py"
+ },
+ "duration_s": 69.78,
+ "outro_t0": 66.78,
+ "status": "экспорт готов",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "geometry": "scripts/ep08_geometry.py"
+}

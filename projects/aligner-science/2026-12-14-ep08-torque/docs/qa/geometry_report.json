@@ -1,0 +1,266 @@
+{
+ "film": "projects/aligner-science/2026-12-14-ep08-torque",
+ "tool": "scripts/ep08_geometry.py",
+ "appliances": [
+  "aligner",
+  "attachment",
+  "power ridge"
+ ],
+ "checks": [
+  {
+   "name": "CR zone (0.24-0.55 of the embedded root, schematic crest CEJ + 1.5 mm) lies inside the root of every anterior tooth",
+   "pass": true,
+   "method": "computed",
+   "Le": {
+    "13": 18.78,
+    "12": 16.43,
+    "11": 14.29,
+    "21": 14.35,
+    "22": 16.45,
+    "23": 18.76
+   },
+   "source": "Tanne 1988 (0.24); Schmidt 2026 (0.55, upper central incisor)",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "bone envelope (schematic, 3 mm, crest CEJ + 1.5 mm per tooth) contains the native roots of the shown teeth",
+   "pass": true,
+   "method": "computed",
+   "margin_mm": {
+    "17": 1.48,
+    "16": 1.5,
+    "15": 1.5,
+    "13": 1.58,
+    "12": 1.44,
+    "11": 1.46,
+    "21": 1.46,
+    "22": 1.44,
+    "23": 1.54,
+    "25": 1.5,
+    "26": 1.5,
+    "27": 1.5
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S01/S09: same incisal retraction of 11 (2.0 mm, demonstrative) in A (tipping) and B (translation)",
+   "pass": true,
+   "method": "computed",
+   "tipping_deg": 6.06,
+   "incisal_A": [
+    0.0,
+    -1.8699,
+    -2.0
+   ],
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S01/S09 A: rotation centre between the middle and apical thirds of the 11 root -> crown palatal, apex slightly labial (Cheng 2022 FEA, no torque control)",
+   "pass": true,
+   "method": "computed",
+   "apex_shift_labial_mm": 0.41,
+   "centre": "2/3 of the embedded root from the schematic crest",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S01/S09: roots stay inside the schematic bone envelope in A and B (no perforation implied)",
+   "pass": true,
+   "method": "computed",
+   "A": {
+    "17": 1.58,
+    "16": 1.52,
+    "15": 1.68,
+    "13": 1.6,
+    "12": 1.8,
+    "11": 1.8,
+    "21": 1.8,
+    "22": 1.8,
+    "23": 1.6,
+    "25": 1.68,
+    "26": 1.52,
+    "27": 1.58
+   },
+   "B": {
+    "17": 1.48,
+    "16": 1.5,
+    "15": 1.5,
+    "13": 0.79,
+    "12": 0.43,
+    "11": 0.25,
+    "21": 0.25,
+    "22": 0.5,
+    "23": 0.79,
+    "25": 1.5,
+    "26": 1.5,
+    "27": 1.5
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S01/S09: canines do not touch the second premolars (14/24 extracted) in A and B",
+   "pass": true,
+   "method": "computed",
+   "pen": {
+    "A": -9.0,
+    "B": -9.0
+   },
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S02: tipping about a point just apical of the CR: crown palatal 2.5 mm, apex labial",
+   "pass": true,
+   "method": "computed",
+   "deg": 8.51,
+   "apex_labial_mm": 0.85,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S02: root movement about the incisal point: apex palatal 2.5 mm, incisal edge fixed (rigid tooth, root length constant)",
+   "pass": true,
+   "method": "computed",
+   "deg": 7.06,
+   "note": "torque = rotation about a mesiodistal (labio-palatal plane) axis, NOT about the long axis",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: retraction force on the labial crown surface passes coronal to the CR -> moment M = F x d tips the crown palatally",
+   "pass": true,
+   "method": "computed",
+   "d_mm": 8.04,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: compensating moment (opposite sense) = palatal root torque = labial crown torque",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S03: idealised couple (labial cervical push palatal + palatal incisal push labial): sum F = 0, M != 0, reference-free, root palatal",
+   "pass": true,
+   "method": "computed",
+   "lever_mm": 8.97,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S04: activated aligner (planned root palatal torque) interferes with the labial cervical crown and clears the palatal cervical surface -> push palatal at the labial cervical third, reaction at the palatal incisal contact (contact on the crown only)",
+   "pass": true,
+   "method": "computed",
+   "interference_mm": 1.14,
+   "palatal_cervical_gap_mm": 1.24,
+   "planned_deg_display": 6.0,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S05: Power Ridge = crease of the aligner wall on the labial cervical third of 11/21, touches the crown, no penetration of the tooth or neighbours",
+   "pass": true,
+   "method": "computed",
+   "pr": {
+    "11": {
+     "pen": 0.008,
+     "len_mm": 4.64,
+     "mid": [
+      -5.3376,
+      11.2424,
+      3.8009
+     ],
+     "touch": [
+      -5.1926,
+      10.9608,
+      3.4812
+     ],
+     "n": [
+      -0.3222,
+      0.6258,
+      0.7103
+     ],
+     "nb_pen": -9.0
+    },
+    "21": {
+     "pen": 0.006,
+     "len_mm": 4.84,
+     "mid": [
+      5.3278,
+      11.0514,
+      3.9555
+     ],
+     "touch": [
+      5.184,
+      10.7768,
+      3.6293
+     ],
+     "n": [
+      0.3196,
+      0.6101,
+      0.725
+     ],
+     "nb_pen": -9.0
+    }
+   },
+   "note": "schematic radius 0.45 mm (geometry, not a manufacturer specification); not a composite attachment",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S06: horizontal ellipsoid attachment on the labial surface of 11 does not touch the neighbours",
+   "pass": true,
+   "method": "computed",
+   "size_mm": [
+    3.0,
+    1.6,
+    0.6
+   ],
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S07: illustration arithmetic 10 deg x 0.42 = 4.2 deg (mean of a study, not a prediction)",
+   "pass": true,
+   "method": "computed",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S08: crown first, root first and simultaneous reach the same end pose (rigid tooth: root length unchanged)",
+   "pass": true,
+   "method": "computed",
+   "end_translation_mm": [
+    0.8626,
+    -2.0844,
+    -3.1367
+   ],
+   "alpha_deg": 8.0,
+   "note": "display amounts; staging order is a planning choice, not a protocol",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S10: palatal root torque stops before the palatal cortex (root >= cortex + 0.15 mm from the outer outline); the excessive plan (1.8 x) would reach the cortex",
+   "pass": true,
+   "method": "computed",
+   "native_margin_mm": 1.83,
+   "stop_deg": 5.35,
+   "plan_deg": 9.64,
+   "plan_margin_mm": 0.0,
+   "plan_root_inside_outline": false,
+   "note": "schematic envelope and 0.7 mm cortex band; approach != resorption or dehiscence; bone remodels",
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S10: 3D rotation about the incisal point matches the 2D section rotation",
+   "pass": true,
+   "method": "computed",
+   "diff_mm": 0.0,
+   "evidence": "geometry_evidence.json"
+  },
+  {
+   "name": "S12: sequential distalization 17 -> 16 -> 15 (1.5 mm display): no new contact between neighbours at any stage",
+   "pass": true,
+   "method": "computed",
+   "worst_mm": 0.0,
+   "native_overlap": [
+    0.2514,
+    0.0429,
+    0.4077
+   ],
+   "evidence": "geometry_evidence.json"
+  }
+ ],
+ "pass": true
+}
