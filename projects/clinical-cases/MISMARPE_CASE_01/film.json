@@ -13,8 +13,8 @@
  ],
  "anatomy": "generic maxilla (dental-scope) — SCHEMATIC",
  "evidence_level": "ILLUSTRATIVE (clinical documentation + schematic 3D); no forces, no FEM",
- "duration_s": 58.979,
- "outro_t0": 55.979,
+ "duration_s": 53.11,
+ "outro_t0": 50.11,
  "renderer": "three.js + 2D canvas (legacy ck-core render.cjs, --root studio)",
  "voice": {
   "provider": "ElevenLabs",
@@ -25,5 +25,5 @@
   "credits": 356.5
  },
  "media_local_only": "outputs/mismarpe01 (patient photos, STL video, renders — never in git)",
- "status": "rendered FINAL v1 2026-12-14; awaits author approval before publication"
+ "status": "FINAL V2 2026-12-14 (closing question / Part 02 teaser removed by author, CR-2026-12-14-01); awaits author approval"
 }

@@ -23,7 +23,7 @@ const NOSUBS = Symbol();
 const T = {
   s1: 0, photoIn: 2.05, title: CUE.mis - 0.05,
   s2: CUE.s2 - 0.55, s3: CUE.s3 - 0.6, s4: CUE.s4 - 0.05, s5: CUE.s5 - 0.45,
-  s6: CUE.s6 - 0.3, s7: CUE.s7 - 0.3, s8: CUE.s8 - 0.3, s9: CUE.s9 - 0.25, outro: CUE.outro,
+  s6: CUE.s6 - 0.3, s7: CUE.s7 - 0.3, s8: CUE.s8 - 0.3, s9: CUE.outro + 1.0, outro: CUE.outro,   // scene 09 removed (author v2): scene 08 runs into the outro
 };
 const SEG = [   // STL-project video segments: dir, frames, film start
   { d: 'a', n: 48, t0: T.s2 }, { d: 'b', n: 65, t0: T.s2 + 1.6 }, { d: 'c', n: 72, t0: T.s2 + 1.6 + 2.15 },
@@ -455,27 +455,6 @@ export class Film {
       const sa = win(t, tB, T.s9 + 0.05, 0.3, 0.3);
       if (sa > 0) { x.save(); x.globalAlpha = sa; x.textAlign = 'center'; x.font = `700 40px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '6px';
         x.fillStyle = BLUE; x.fillText('SKELETAL ANCHORAGE', W / 2 + 3, 1400); x.restore(); }
-    }
-
-    // ===== SCENE 09 · FINAL HOOK ========================================================================================
-    if (t >= T.s9 - 0.1) {
-      const a = smooth((t - T.s9 + 0.1) / 0.4);
-      const tD = CUE.open - 0.1;
-      const pa = 1 - smooth((t - tD) / 1.0);
-      if (pa > 0) this.media(P.p68, { cx: 650, cy: 520, s: lerp(1.3, 1.2, clamp01((t - T.s9) / 1.5)) }, a * pa, CARD, `brightness(${1 - 0.35 * smooth((t - T.s9) / 1.2)})`);
-      const ga = smooth((t - tD) / 1.0);
-      if (ga > 0) {
-        const u = clamp01((t - tD) / (T.outro - tD));
-        const pulse = 0.5 + 0.5 * Math.sin((t - tD) * 3.2) ** 2;
-        const gl = this.render3d({ az: lerp(-8, 8, u), el: -84, dist: lerp(175, 150, easeInOut(u)), dz: 6 }, t, { dark: 1, suture: smooth((t - tD - 0.5) / 0.6) * pulse });
-        x.save(); this.clipCard(x); x.globalAlpha = a * ga; x.fillStyle = '#070b13'; x.fillRect(CARD.x, CARD.y, CARD.w, CARD.h); x.drawImage(gl, CARD.x, CARD.y); x.restore();
-        this.chip('SCHEMATIC · GENERIC ANATOMY', CARD.x + 24, CARD.y + 24, a * ga);
-      } else this.chip('CLINICAL · END OF PART 01', CARD.x + 24, CARD.y + 24, a);
-      this.cardFrame(a);
-      this.headline(['WILL THE SUTURE OPEN?'], t, CUE.open - 0.2, T.outro + 0.6, { size: 64 });
-      const pa2 = win(t, CUE.part - 0.2, T.outro + 0.6, 0.3, 0.4);
-      if (pa2 > 0) { x.save(); x.globalAlpha = pa2; x.textAlign = 'center'; x.font = `700 38px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '6px';
-        x.fillStyle = BLUE; x.fillText('PART 02 — COMING NEXT', W / 2 + 3, 1400); x.restore(); }
     }
 
     this.subtitle(t);

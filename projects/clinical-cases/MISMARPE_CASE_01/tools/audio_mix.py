@@ -42,8 +42,8 @@ for k in range(int(DUR / bar) + 1):
     add(music, pad * sh * 0.05, t0)
     add(music, np.sin(2 * np.pi * hz(ch[0] - 24) * tt) * sh * 0.09, t0)            # sub bass
 # pluck pulse (eighths) from the digital workflow onward, intensity curve per section
-inten = np.interp(t, [0, C["s2"] - 0.3, C["s2"], C["s4"] - 0.2, C["s4"], C["s5"], C["s6"], C["s7"], C["s9"], C["outro"], DUR],
-                     [0, 0, .55, .6, .25, .55, .8, .75, .35, .2, 0])
+inten = np.interp(t, [0, C["s2"] - 0.3, C["s2"], C["s4"] - 0.2, C["s4"], C["s5"], C["s6"], C["s7"], C["end"], C["outro"], DUR],
+                     [0, 0, .55, .6, .25, .55, .8, .75, .45, .2, 0])
 step = beat / 2; k = 0
 while k * step < DUR:
     at = k * step; ch = CH[int(at // bar) % 4]; m = ch[[0, 2, 1, 2][k % 4]] + 12
@@ -67,11 +67,11 @@ def scan(d=0.9):
 def ping(f=1320):
     tt = t_(0.6); return 0.22 * (np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 2.01 * tt)) * env(len(tt), 0.002, 0.18)
 
-S2, S3, S4, S5, S6, S7, S8, S9 = (C[k] for k in ("s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"))
+S2, S3, S4, S5, S6, S7, S8 = (C[k] for k in ("s2", "s3", "s4", "s5", "s6", "s7", "s8"))
 add(sfx, tick(1500), 0.02); add(sfx, tick(1500), C["q2"] - 0.1); add(sfx, tick(1700), C["q3"] - 0.1)
 add(sfx, whoosh(0.5), 1.8, 0.6)                                      # 3D model -> installed appliance
 add(sfx, hit(52), C["mis"] - 0.05, 0.9)                              # MISMARPE title
-for at in (S2 - 0.55, S3 - 0.6, S5 - 0.45, S6 - 0.3, S7 - 0.3, S8 - 0.3, S9 - 0.25):
+for at in (S2 - 0.55, S3 - 0.6, S5 - 0.45, S6 - 0.3, S7 - 0.3, S8 - 0.3):
     add(sfx, whoosh(0.65), at - 0.25, 0.45)
 add(sfx, scan(1.0), S3 - 0.5, 0.9)
 for i in range(5): add(sfx, tick(2100), S3 - 0.6 + 1.35 + i * 1.1, 0.8)   # panel focus steps
@@ -81,7 +81,6 @@ add(sfx, scan(0.8), S6 - 0.3 + 101 / 30 - 0.4, 0.9)                  # digital -
 for i in range(4): add(sfx, ping(1320 + 90 * i), C["transfer"] - 0.4 + i * 0.32, 0.55)
 for i in range(4): add(sfx, ping(1100 + 110 * i), S8 + 0.05 + i * 0.34, 0.65)
 add(sfx, whoosh(0.6), C["next"] - 0.8, 0.45)                         # split screen
-add(sfx, hit(41, 2.6), C["open"] - 0.1, 0.8)                         # final hook
 add(sfx, ping(660), C["outro"] + 0.55, 0.6)                          # logo
 
 def wav(x, name):
