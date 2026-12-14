@@ -1,0 +1,126 @@
+{
+  "schema": "ck-wire-lab/tloop/v1",
+  "_source": "V8 FINAL (2026-12-14, brief 'CK WIRE LAB EP01 — T-LOOP V8 FINAL'): the author's hand protocol (Nance + Bird Beak 139, measures only with the 4 mm and 5 mm steps of the Nance). TMA 0.017x0.025 (author). Legs 4 / 5 mm (author). NOT a copy of the Burstone 1982 loop. The width is NOT prescribed: it follows from the sequence (each lower horizontal = the 5 mm step, the upper horizontal = from the zone of leg 2 a 5 mm step to the second rounding). The author's photo of the physical loop was not available in the session: shape not compared (docs/SOURCES_V8.md).",
+  "wire": {
+    "alloy": "TMA (beta-titanium)",
+    "section": "0.017x0.025"
+  },
+  "width": 13.2,
+  "_width": "RESULT of the sequence, not a target: 2 x (lower horizontal straight 5.0 [Nance 5 mm step] + r90 0.4 + R180 0.6) + leg spacing 1.2 = 13.2 mm centreline",
+  "height": 7.0,
+  "_height": "leg-5 side: 0.4 + 5 + 0.4 + 1.2 = 7.0 mm; leg-4 side 6.0 mm (computed from legAnt / legPost)",
+  "barGap": 1.2,
+  "_barGap": "= 2 x R180 (centreline diameter of the 180-degree apical ends) — solved: 7 = r90 + 5 + r90 + 2 R180 -> 2 r90 + 2 R180 = 2.0 mm; r90 = 0.4, R180 = 0.6 (DESIGN)",
+  "rc": 0.4,
+  "_rc": "centreline radius of the 90-degree corners formed over the beak edge of the Nance plier (edge radius 0.4 - 0.216 = 0.18 mm) — DESIGN",
+  "legGap": 1.2,
+  "_legGap": "centreline spacing of the two legs 1.2 mm = clear gap 0.77 mm (author: 'небольшой промежуток ~0.5-1 мм')",
+  "ibd": 23.0,
+  "_ibd": "inter-attachment distance (tube centre to tube centre) 23 mm: Viecilli 2018 'most [studies] used a distance close to 23mm'; the attachments drawn in Viecilli Fig 1 / Fig 2 are 22.9 / 23.0 mm apart on their 1 mm grid. DEMONSTRATION value, labelled CONDITIONAL in the film.",
+  "armAnt": 20.0,
+  "armPost": 7.5,
+  "_arms": "arm A (posterior) 20.0 mm: long enough to be threaded through the 26 auxiliary tube before activation; the excess is cut and cinched after activation (film). arm B (canine) 7.5 mm: reaches through the canine bracket slot. DESIGN.",
+  "tail": 0.0,
+  "tools": {
+    "corner": "nance",
+    "turn": "bird"
+  },
+  "_tools": "Nance loop-forming plier (4 steps 3/4/5/6 mm — supplier listings) for every 90-degree corner; the 180-degree apical ends need a round surface of ~1.2 mm centreline diameter, which a flat stepped beak cannot give -> round beak of a 139 (bird beak) plier (de Castro 2015 used Tweed and 139 pliers)",
+  "holdEnd": [],
+  "_holdEnd": "V8: every action holds the measured side in the working step (the 0.77 mm leg gap lets the 5 mm step hold leg 2 at STEP 06)",
+  "pre": {
+    "R": 0.4,
+    "bends": [
+      [
+        "armA",
+        0.7713697151558518,
+        -6.3,
+        {
+          "R": 40.9255567950588
+        }
+      ],
+      [
+        "F1",
+        "before",
+        -10.4
+      ],
+      [
+        "F2",
+        "after",
+        -7.0
+      ],
+      [
+        "F3",
+        "after",
+        -15.9,
+        {
+          "R": 0.6
+        }
+      ],
+      [
+        "F4",
+        "before",
+        -25.4,
+        {
+          "R": 0.6
+        }
+      ],
+      [
+        "F5",
+        "before",
+        -5.3
+      ],
+      [
+        "F6",
+        "after",
+        -4.8
+      ],
+      [
+        "armP",
+        0.004468042885105483,
+        -10.6,
+        {
+          "R": 24.32367998196891
+        }
+      ]
+    ],
+    "_bends": "V7: ONE preactivation step shown on screen (no angle breakdown): the curvature distribution of Viecilli & Freitas 2018 Fig 2 (after Kuhlberg & Burstone 1997), RAW (not symmetrised) because the loop is asymmetric too: leg-4 side = figure beta (arm 6.3 deg over 4.5 mm, leg base 10.4, leg top 7.0, ear 15.9), leg-5 side = figure alpha (ear 25.4, leg top 5.3, leg base 4.8, arm 10.6 over 4.5 mm). Total 85.7 deg. Each value +-3 deg (digitised printed figure). Applying this to a 4/5 loop is an EXTRAPOLATION of a documented template, labelled as such in the docs."
+  },
+  "activation_mm": 4.0,
+  "_activation": "V8: 4 mm from the neutral position (within the 0-6 mm range tested by Kuhlberg & Burstone 1997). Chosen so the dynamometer and the pulled arm stay between the 26 tube and the 27 attachment. NOT shown on screen, NOT linked to a force value.",
+  "attachments": {
+    "anterior": "end B: MAIN slot of the canine (23) twin bracket, steel ligature",
+    "posterior": "end A: auxiliary (gingival) tube of the 26 double tube; the passive SS segment 25-26-27 lies in the main slots / main tube (never two wires in one slot)"
+  },
+  "lift": {
+    "h": 0.8,
+    "_h": "V4: after BEND 04 the free end lies on the line of lower bar 1 (bars 1 and 2 are collinear in the finished T), and during BEND 04 / 05 it sweeps over leg 1 / corner 02: it can only pass OVER the formed half. The end is lifted 0.8 mm out of the plane (wire thickness 0.635 + 0.165 clearance), ramping over 0.55 mm from the BEND 05 mark, from the start of BEND 04 until BEND 05 is complete, then it settles into the plane next to leg 1. ILLUSTRATIVE: the real wire may need flattening on the template afterwards."
+  },
+  "nance": {
+    "thick": [
+      0.6,
+      0.65,
+      0.7,
+      0.8
+    ],
+    "_thick": "beak thickness per step (3/4/5/6 mm), DESIGN: the 5 mm step (0.7 mm) must fit under the upper horizontal at STEP 05 (0.77 mm surface gap)"
+  },
+  "clinic": {
+    "alpha": "upper LEFT canine 23 alone (canine retraction); 21-22 bracketed, not tied into the loop",
+    "beta": "posterior segment 25-26-27 consolidated by a passive SS segment in the main slots; T-loop arm in the 26 auxiliary tube",
+    "cr_mm": 10.0,
+    "_cr": "CONDITIONAL marker, not calculated, not FEM: 10 mm gingival of the main bracket line = the bracket-to-CR distance of the worked example in Viecilli & Freitas 2018 (M/F 7 tipping / 10 translation 'when the distance between the bracket and the CR is 10 mm'), inside the 7.1-10.2 mm range quoted by de Castro et al. 2015. QA checks that the point lies in the root region of the unit (between the estimated CEJ and the apices).",
+    "yMain": 3.0,
+    "aux": 3.1,
+    "tubeLen": 4.0,
+    "_heights": "main slot line 3.0 mm from the cusp tips of the tooth models, auxiliary tubes 3.1 mm gingival to it. Reason (computed, QA): in the activated state the lower corners of the loop lie ~1.3 mm occlusal to the auxiliary line, directly buccal to the 15 bracket (the library teeth are ~25 % larger than mean values, so 15 sits under the loop); they must clear its gingival tie wings. The molar tube body ends 0.1 mm short of the estimated CEJ of 16. DESIGN, schematic.",
+    "canineSlot": 2.1,
+    "_canineSlot": "canine bracket slot 2.1 mm gingival of the posterior main slot line = 1.0 mm occlusal of the 26 auxiliary tube: matches the 1.0 mm arm height difference of the 4 / 5 loop. MODEL CHOICE (no patient), reported to the author.",
+    "_loopPosition": "V7: neutral position set so that, after 6 mm of activation (posterior arm pulled distally through the 26 tube), the loop lies over the middle of the extraction space (legs in the space). This is off-centre between the attachments (closer to the canine); the force system of THIS position is what the film shows (computed signs; moments drawn only where they oppose tipping).",
+    "loopShift_mm": -1.5,
+    "_loopShift": "activated loop mid placed 1.5 mm distal of the middle of the extraction space, so that the canine arm keeps ~2 mm of straight wire between the bracket and leg 5 in the neutral position (QA: no contact)"
+  },
+  "legAnt": 4.0,
+  "legPost": 5.0,
+  "_legs": "V7 author: first leg (end A, posterior, 26 auxiliary tube) 4 mm, second leg (end B, canine main slot) 5 mm; straight parts between the 90-degree corners. The leg-4 arm therefore lies 1.0 mm gingival of the leg-5 arm = the height difference of the two fixations in the clinic model (26 auxiliary tube 1.0 mm gingival of the canine main slot)."
+}

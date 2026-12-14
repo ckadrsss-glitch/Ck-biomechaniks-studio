@@ -1,0 +1,53 @@
+{
+ "title": "WIRE LAB EP01 V8 FINAL — HOW TO BEND A T-LOOP: author's hand protocol (Nance 4 / 5 mm steps + Bird Beak 139), canine retraction",
+ "topics": [
+  "canine-retraction",
+  "deactivation",
+  "force-control",
+  "force-system",
+  "neutral-position",
+  "pliers",
+  "preactivation",
+  "segmental-mechanics",
+  "space-closure",
+  "t-loop",
+  "wire"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/geometry_check.json",
+  "docs/qa/qa_geometry_v8.json"
+ ],
+ "teeth": [
+  21,
+  22,
+  23,
+  25,
+  26,
+  27
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "engines/wire-lab"
+ },
+ "duration_s": 42.0,
+ "outro_t0": 39.7,
+ "voice": "none (author brief: music + ASMR only)",
+ "status": "v8 exported: outputs/wire-lab/CK_WIRE_LAB_EP01_T_LOOP_V8_FINAL.mp4 (not in git); v7 and earlier kept in their own folders",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "previous_version": "projects/wire-lab/2026-12-13-ep01-t-loop-v7",
+ "evidence": {
+  "fabrication": "ILLUSTRATIVE",
+  "preactivation": "one step to the documented shape of Viecilli & Freitas 2018 Fig 2 (raw per side), extrapolated to 4/5 legs; no angles on screen",
+  "installed_shapes_and_force_directions": "STATICS (planar elastica, EI = 1, no material constants, no magnitudes on screen; only horizontal components drawn)",
+  "tooth_movement": "ILLUSTRATIVE",
+  "overall": "PRACTICAL PROTOCOL (illustration); science in docs/SOURCES_V8.md; 100-150 gf = author's clinical guide (not measured), M/F ~10 mm = classic guide (Viecilli & Freitas 2018)"
+ }
+}

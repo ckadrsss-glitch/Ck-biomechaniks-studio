@@ -1,0 +1,85 @@
+{
+ "source": "assets/tloop.json (centreline, before preactivation)",
+ "leg_endA_mm": 4,
+ "leg_endB_mm": 5,
+ "height_endA_mm": 6,
+ "height_endB_mm": 7,
+ "arm_height_difference_mm": 1,
+ "width_mm": 13.2,
+ "upper_bar_straight_mm": 12,
+ "lower_bar_straight_mm": [
+  5,
+  5
+ ],
+ "wire_length_mm": 64.783,
+ "loop_centreline_mm": 37.283,
+ "segments": [
+  {
+   "part": "arm A (posterior, 26 auxiliary tube)",
+   "straight_mm": 20
+  },
+  {
+   "part": "leg 4",
+   "straight_mm": 4
+  },
+  {
+   "part": "first horizontal",
+   "straight_mm": 5
+  },
+  {
+   "part": "upper horizontal",
+   "straight_mm": 12
+  },
+  {
+   "part": "second horizontal",
+   "straight_mm": 5
+  },
+  {
+   "part": "leg 5",
+   "straight_mm": 5
+  },
+  {
+   "part": "arm B (canine main slot)",
+   "straight_mm": 7.5
+  }
+ ],
+ "arcs": [
+  {
+   "bend": "F1",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F2",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F3",
+   "R_mm": 0.6,
+   "angle_deg": 180,
+   "arc_mm": 1.885
+  },
+  {
+   "bend": "F4",
+   "R_mm": 0.6,
+   "angle_deg": 180,
+   "arc_mm": 1.885
+  },
+  {
+   "bend": "F5",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  },
+  {
+   "bend": "F6",
+   "R_mm": 0.4,
+   "angle_deg": -90,
+   "arc_mm": 0.628
+  }
+ ],
+ "pass": true
+}
