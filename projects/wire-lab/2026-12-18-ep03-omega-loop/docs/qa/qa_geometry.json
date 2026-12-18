@@ -1,0 +1,248 @@
+{
+ "bench": {
+  "frames": 526,
+  "hits": [],
+  "self": {
+   "worst_gap_mm": 1.4,
+   "at": 19.56,
+   "s": [
+    18.6,
+    25.5
+   ]
+  },
+  "engaged": [
+   {
+    "step": 2,
+    "bend": "N",
+    "angle_now_deg": -10,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 3,
+    "bend": "N",
+    "angle_now_deg": -25,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 4,
+    "bend": "G1",
+    "angle_now_deg": 45,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 6,
+    "bend": "G2",
+    "angle_now_deg": 22.5,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 7,
+    "bend": "G2",
+    "angle_now_deg": 67.5,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 9,
+    "bend": "N",
+    "angle_now_deg": -60,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 9,
+    "bend": "D",
+    "angle_now_deg": -45,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   }
+  ],
+  "states": [
+   {
+    "step": 1,
+    "handout": 2,
+    "N": 0,
+    "G1": 0,
+    "G2": 0,
+    "D": 0,
+    "distal_end_heading_deg": 180
+   },
+   {
+    "step": 2,
+    "handout": 3,
+    "N": -20,
+    "G1": 0,
+    "G2": 0,
+    "D": 0,
+    "distal_end_heading_deg": 160
+   },
+   {
+    "step": 3,
+    "handout": 4,
+    "N": -30,
+    "G1": 0,
+    "G2": 0,
+    "D": 0,
+    "distal_end_heading_deg": 150
+   },
+   {
+    "step": 4,
+    "handout": 5,
+    "N": -30,
+    "G1": 90,
+    "G2": 0,
+    "D": 0,
+    "distal_end_heading_deg": 240
+   },
+   {
+    "step": 5,
+    "handout": 6,
+    "N": -30,
+    "G1": 90,
+    "G2": 0,
+    "D": 0,
+    "distal_end_heading_deg": 240
+   },
+   {
+    "step": 6,
+    "handout": 7,
+    "N": -30,
+    "G1": 90,
+    "G2": 45,
+    "D": 0,
+    "distal_end_heading_deg": 285
+   },
+   {
+    "step": 7,
+    "handout": 8,
+    "N": -30,
+    "G1": 90,
+    "G2": 90,
+    "D": 0,
+    "distal_end_heading_deg": 330
+   },
+   {
+    "step": 8,
+    "handout": 9,
+    "N": -30,
+    "G1": 90,
+    "G2": 90,
+    "D": 0,
+    "distal_end_heading_deg": 330
+   },
+   {
+    "step": 9,
+    "handout": 10,
+    "N": -90,
+    "G1": 90,
+    "G2": 90,
+    "D": -90,
+    "distal_end_heading_deg": 180
+   },
+   {
+    "step": 10,
+    "handout": 11,
+    "N": -90,
+    "G1": 90,
+    "G2": 90,
+    "D": -90,
+    "distal_end_heading_deg": 180
+   }
+  ],
+  "length_mm": 44.114
+ },
+ "final": {
+  "wire": "SS 0.0215 x 0.025 in",
+  "section_mm": [
+   0.546,
+   0.635
+  ],
+  "loop_inner_d_mm": 1.4,
+  "centreline_R_mm": 0.973,
+  "loop_outer_width_mm": 4.43,
+  "loop_outer_height_mm": 3.22,
+  "loop_wire_length_mm": 8.11,
+  "blank_length_mm": 44.11,
+  "arms": {
+   "mesial_end": [
+    18,
+    0
+   ],
+   "distal_end": [
+    -21.89,
+    0
+   ],
+   "distal_heading_deg": 180,
+   "distal_arm_y_mm": 0,
+   "neck_mesial_x": 0,
+   "neck_distal_x": -3.892
+  },
+  "bends": [
+   {
+    "id": "N",
+    "s0": 18,
+    "final_deg": -90,
+    "R_mm": 0.973
+   },
+   {
+    "id": "G1",
+    "s0": 20.528,
+    "final_deg": 90,
+    "R_mm": 0.973
+   },
+   {
+    "id": "G2",
+    "s0": 22.057,
+    "final_deg": 90,
+    "R_mm": 0.973
+   },
+   {
+    "id": "D",
+    "s0": 24.585,
+    "final_deg": -90,
+    "R_mm": 0.973
+   }
+  ]
+ },
+ "clinic": {
+  "teeth": {
+   "count": 0,
+   "first": []
+  },
+  "appliances": {
+   "count": 0,
+   "first": []
+  },
+  "gingiva": {
+   "count": 0,
+   "first": []
+  },
+  "bone": {
+   "count": 0,
+   "first": []
+  },
+  "loop_x": [
+   -6.77,
+   -2.88
+  ],
+  "tube_x": [
+   -11.19,
+   -7.19
+  ],
+  "loop_to_tube_gap_mm": 0.423,
+  "loop_to_45_bracket_mm": 1.181,
+  "loop_bottom_y": -7.42,
+  "loop_in_teeth": 0
+ }
+}

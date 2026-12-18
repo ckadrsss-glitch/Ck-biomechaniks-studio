@@ -1,0 +1,16 @@
+{
+ "wire": { "material": "stainless steel", "section": "0.0215x0.025", "source": "handout 'Wire bending — Omega loop exercise', item 1 (.0215\" x .025\")" },
+ "bend_plane_note": "vertical (occluso-gingival) loop: the 0.0215 in dimension lies in the bending plane (edgewise in the 0.022 slot), the 0.025 in dimension along the beak axis",
+ "plier": {
+  "name": "Tweed loop forming plier (schematic generic form: one round conical beak + one concave beak)",
+  "round_beak_d_at_wire_mm": 1.4,
+  "taper_mm_per_mm": 0.08,
+  "wire_from_beak_end_mm": 1.25,
+  "note": "DEMO instrument geometry: the handout gives no loop diameter; the loop inner diameter equals the round-beak diameter at the working level 1-1.5 mm from the beak end (handout step 4). Manufacturer dimensions not used (catalogues not reachable)."
+ },
+ "blank": { "mesial_arm_mm": 18, "distal_arm_mm": 18 },
+ "leg_mm": 1.0,
+ "leg_note": "straight part of each leg between the neck bend and the crown wrap (DEMO, set by where the plier is placed)",
+ "sequence_source": "handout steps 2-10; angle increments read from the drawings: neck 20 + 10 (cant) + 60 (mesial) = 90 deg, crown 90 + 45 + 45 = 180 deg, distal 90 deg; sum 0 -> both arms horizontal",
+ "clinic": { "slot_in": [0.022, 0.028], "tube_lumen_in": [0.022, 0.028], "tubeLen": 4.0, "bracketY": -4.2, "stop_gap_mm": 0.15 }
+}
