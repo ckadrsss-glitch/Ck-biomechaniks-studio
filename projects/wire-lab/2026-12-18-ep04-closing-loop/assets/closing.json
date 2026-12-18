@@ -1,0 +1,35 @@
+{
+ "wire": {
+  "material": "stainless steel",
+  "section": "0.0215x0.028",
+  "source": "handout 'Wire bending — Closing loop exercise', item 1 (.0215\" x .028\")"
+ },
+ "bend_plane_note": "vertical loop: the 0.0215 in dimension lies in the bending plane, the 0.028 in dimension along the beak axis",
+ "plier": {
+  "name": "Tweed loop forming plier: stepped cylindrical round beak + concave beak (generic form)",
+  "step_d_mm": [
+   1.4,
+   1.9,
+   2.3
+  ],
+  "step_source": "Hu-Friedy 678-306 catalogue: .055 / .075 / .090 in (1.4 / 1.9 / 2.3 mm); other brands differ (Schweickhardt 1.25 / 1.65 / 2.15 mm, Leone 1.09 / 1.60 mm)",
+  "step_first": 0,
+  "step_loop": 1,
+  "step_distal": 0,
+  "note": "the 1.9 mm step gives the handout's outer diameter: 1.9 + 4 x 0.273 = 2.99 mm",
+  "step_len_mm": 1.4,
+  "concave_tip_half_mm": 0.12,
+  "geometry_note": "step length 1.4 mm and the concave-beak tip thickness are schematic (not from a catalogue); the step diameters are"
+ },
+ "first_bend_deg": 90,
+ "extra_bend_deg": 15,
+ "mark_mm": 5.5,
+ "loop_height_mm": 7.0,
+ "outer_d_mm": 3.0,
+ "top_wrap_deg": 198,
+ "top_wrap_note": "198 deg = narrowest neck without contact of the legs (QA scan: 200 -> 0.38 mm, 203 -> 0.15 mm, 205 -> 0, 210 -> legs cross by ~0.5 mm)",
+ "blank": {
+  "fixed_arm_mm": 15,
+  "distal_arm_mm": 13
+ }
+}

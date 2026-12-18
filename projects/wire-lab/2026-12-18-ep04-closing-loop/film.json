@@ -1,0 +1,23 @@
+{
+ "title": "WIRE LAB EP04 — CLOSING LOOP: STEP-BY-STEP FABRICATION (handout 'Wire bending — Closing loop exercise', items 1–11)",
+ "topics": ["wire", "loop", "closing-loop", "teardrop-loop", "pliers", "wire-bending"],
+ "appliances": ["wire"],
+ "anatomy": false,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/qa_geometry.json"],
+ "teeth": [],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "src/closing.js (own pure module) + engines/wire-lab/pliers.js tweedLoopStepped"
+ },
+ "duration_s": 40.0,
+ "outro_t0": 38.0,
+ "voice": "none (author brief: tool sounds, minimal bed)",
+ "status": "exported: outputs/wire-lab/CK_WIRE_LAB_EP04_CLOSING_LOOP_FINAL.mp4 (not in git)",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "wire": { "loop_wire": "SS 0.0215x0.028 (handout item 1)" },
+ "tools": ["Tweed loop forming plier (stepped cylindrical beak 1.4/1.9/2.3 mm per Hu-Friedy 678-306 + concave beak)", "marking pencil", "millimetre ruler"],
+ "evidence_level": "ILLUSTRATIVE (fabrication kinematics; no forces, no activation)",
+ "geometry": "docs/CLOSING_SEQUENCE_VALIDATION.md"
+}

@@ -248,4 +248,30 @@ export function tweedLoopPlier(env, { a, rb = 0.7, taper = 0.08, tipZ = 1.25, si
   P.kind = 'tweedLoop'; P.bendR = rb + a; P.side = side; P.mandrel = side; P.tipZ = tipZ; P.rb = rb; P.taper = taper; return P.build();
 }
 
-export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter, nance: nancePlier, tweed: tweedPlier, weingart: weingartPlier, tweedLoop: tweedLoopPlier };
+/** Tweed loop forming plier with a STEPPED CYLINDRICAL round beak (three cylinders, tip smallest) and a concave beak.
+ *  Step diameters default to one manufacturer's catalogue (Hu-Friedy 678-306: .055 / .075 / .090 in = 1.4 / 1.9 / 2.3 mm);
+ *  other brands differ (Schweickhardt 1.25 / 1.65 / 2.15, Leone 1.09 / 1.60). Generic form, no brand design copied.
+ *  sel = index of the step the wire sits on (wire plane z = 0 in the middle of that step); the round-beak axis is at
+ *  y = side * (a + r[sel]) so the wire centreline wraps at radius r[sel] + a. Concave beak: narrow pad, flat working face
+ *  at y = -side * a (it closes on the wire's other face), tip half-thickness tipH. P.steps = [{r, z0, z1}] (local z). */
+export function tweedLoopStepped(env, { a, d = [1.4, 1.9, 2.3], stepLen = 1.4, sel = 0, side = 1, tipH = 0.2 } = {}) {
+  const P = new Plier('Tweed loop forming plier', env), r = d.map((v) => v / 2), L = stepLen;
+  const zTip = L * (sel + 0.5), cy = side * (a + r[sel]);
+  P.steps = r.map((ri, i) => ({ r: ri, z0: zTip - L * (i + 1), z1: zTip - L * i }));
+  const zs = [], rs = [];
+  zs.push(JOINT_Z + 4); rs.push(2.4);
+  zs.push(zTip - 3 * L - 2.6); rs.push(1.75);
+  for (let i = 2; i >= 0; i--) { zs.push(zTip - L * (i + 1) + 0.03); rs.push(r[i]); zs.push(zTip - L * i - (i ? 0.03 : 0.12)); rs.push(r[i]); }
+  zs.push(zTip); rs.push(r[0] * 0.86);
+  const cyl = zs.map((z, i) => circle(0, cy + (i === 0 ? side * 1.0 : 0), rs[i], 40));
+  P.addJaw(side, loft(cyl, zs), P.mat.beak);
+  const zc = zsteps(JOINT_Z + 4, zTip - 0.05, 24);
+  const conc = zc.map((z) => {
+    const u = (z - (JOINT_Z + 4)) / (zTip - 0.05 - (JOINT_Z + 4)), h = lerp(1.9, tipH, Math.pow(u, 0.6)), ws = lerp(2.4, 1.1, Math.pow(u, 0.5));
+    return rrect(0, -side * (a + h), ws / 2, h, Math.min(0.3, h * 0.6), 6);
+  });
+  P.addJaw(-side, loft(conc, zc), P.mat.beak);
+  P.kind = 'tweedLoopStepped'; P.bendR = r[sel] + a; P.side = side; P.mandrel = side; P.sel = sel; P.d = d; return P.build();
+}
+
+export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter, nance: nancePlier, tweed: tweedPlier, weingart: weingartPlier, tweedLoop: tweedLoopPlier, tweedLoopStepped };

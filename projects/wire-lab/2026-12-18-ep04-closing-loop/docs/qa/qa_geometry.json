@@ -1,0 +1,275 @@
+{
+ "bench": {
+  "frames": 489,
+  "hits": [],
+  "self": {
+   "worst_gap_mm": 0.525,
+   "at": 29.36,
+   "s": [
+    16.5,
+    29.7
+   ]
+  },
+  "engaged": [
+   {
+    "step": 2,
+    "bend": "F",
+    "beak_step_d_mm": 1.4,
+    "angle_now_deg": 45,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 3,
+    "bend": "F",
+    "beak_step_d_mm": 1.4,
+    "angle_now_deg": 97.5,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 5,
+    "bend": "T",
+    "beak_step_d_mm": 1.9,
+    "angle_now_deg": -90,
+    "wire_to_beak_axis_min_mm": 1.223,
+    "expected_R_mm": 1.223,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 6,
+    "bend": "T",
+    "beak_step_d_mm": 1.9,
+    "angle_now_deg": -183.5,
+    "wire_to_beak_axis_min_mm": 1.223,
+    "expected_R_mm": 1.223,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 6,
+    "bend": "T",
+    "beak_step_d_mm": 1.9,
+    "angle_now_deg": -190,
+    "wire_to_beak_axis_min_mm": 1.223,
+    "expected_R_mm": 1.223,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 6,
+    "bend": "T",
+    "beak_step_d_mm": 1.9,
+    "angle_now_deg": -195.5,
+    "wire_to_beak_axis_min_mm": 1.223,
+    "expected_R_mm": 1.223,
+    "beak_surface_gap_mm": -0.001
+   },
+   {
+    "step": 9,
+    "bend": "D",
+    "beak_step_d_mm": 1.4,
+    "angle_now_deg": 46.5,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   }
+  ],
+  "states": [
+   {
+    "step": 1,
+    "handout": 2,
+    "F": 0,
+    "T": 0,
+    "D": 0,
+    "distal_end": [
+     29.12,
+     0
+    ],
+    "distal_end_heading_deg": 0
+   },
+   {
+    "step": 2,
+    "handout": 3,
+    "F": 90,
+    "T": 0,
+    "D": 0,
+    "distal_end": [
+     0.97,
+     28.56
+    ],
+    "distal_end_heading_deg": 90
+   },
+   {
+    "step": 3,
+    "handout": 4,
+    "F": 105,
+    "T": 0,
+    "D": 0,
+    "distal_end": [
+     -6.13,
+     27.63
+    ],
+    "distal_end_heading_deg": 105
+   },
+   {
+    "step": 4,
+    "handout": 5,
+    "F": 105,
+    "T": 0,
+    "D": 0,
+    "distal_end": [
+     -6.13,
+     27.63
+    ],
+    "distal_end_heading_deg": 105
+   },
+   {
+    "step": 5,
+    "handout": 6,
+    "F": 105,
+    "T": -180,
+    "D": 0,
+    "distal_end": [
+     7.26,
+     -12.9
+    ],
+    "distal_end_heading_deg": -75
+   },
+   {
+    "step": 6,
+    "handout": 7,
+    "F": 105,
+    "T": -198,
+    "D": 0,
+    "distal_end": [
+     1.29,
+     -13.53
+    ],
+    "distal_end_heading_deg": -93
+   },
+   {
+    "step": 7,
+    "handout": 8,
+    "F": 105,
+    "T": -198,
+    "D": 0,
+    "distal_end": [
+     1.29,
+     -13.53
+    ],
+    "distal_end_heading_deg": -93
+   },
+   {
+    "step": 8,
+    "handout": 9,
+    "F": 105,
+    "T": -198,
+    "D": 0,
+    "distal_end": [
+     1.29,
+     -13.53
+    ],
+    "distal_end_heading_deg": -93
+   },
+   {
+    "step": 9,
+    "handout": 10,
+    "F": 105,
+    "T": -198,
+    "D": 93,
+    "distal_end": [
+     16.02,
+     0
+    ],
+    "distal_end_heading_deg": 0
+   },
+   {
+    "step": 10,
+    "handout": 11,
+    "F": 105,
+    "T": -198,
+    "D": 93,
+    "distal_end": [
+     16.02,
+     0
+    ],
+    "distal_end_heading_deg": 0
+   }
+  ],
+  "length_mm": 44.117,
+  "mark2_s": 21.015
+ },
+ "final": {
+  "wire": "SS 0.0215 x 0.028 in",
+  "section_mm": [
+   0.546,
+   0.711
+  ],
+  "radii_centreline_mm": {
+   "first": 0.973,
+   "top": 1.223,
+   "distal": 0.973
+  },
+  "loop_height_mm": 7,
+  "top_outer_d_mm": 2.99,
+  "top_inner_d_mm": 1.9,
+  "neck_gap_mm": 0.528,
+  "neck_at": [
+   16.53,
+   29.58,
+   1.51,
+   0.98
+  ],
+  "axis_tilt_deg": -5.7,
+  "leg_angles_to_axis_deg": [
+   9.3,
+   8.7
+  ],
+  "first_leg_mm": 4.104,
+  "distal_leg_mm": 4.424,
+  "mark_along_leg_mm": 5.372,
+  "beak_centre_from_vertex_mm": 5.508,
+  "beak_centre": [
+   1.06,
+   5.504
+  ],
+  "vertex": [
+   1.268,
+   0
+  ],
+  "loop_wire_length_mm": 16.12,
+  "blank_length_mm": 44.12,
+  "arms": {
+   "fixed_end": [
+    -15,
+    0
+   ],
+   "distal_end": [
+    16.019,
+    0
+   ],
+   "distal_heading_deg": 0
+  },
+  "bends": [
+   {
+    "id": "F",
+    "s0": 15,
+    "final_deg": 105,
+    "R_mm": 0.973
+   },
+   {
+    "id": "T",
+    "s0": 20.887,
+    "final_deg": -198,
+    "R_mm": 1.223
+   },
+   {
+    "id": "D",
+    "s0": 29.538,
+    "final_deg": 93,
+    "R_mm": 0.973
+   }
+  ]
+ }
+}
