@@ -1,0 +1,22 @@
+{
+  "schema": "ck-wire-lab/tloop/v1",
+  "_source": "EP01 RECIPROCAL SPACE CLOSURE (2026-12-18). Geometry and preactivation REUSED unchanged from WIRE LAB EP01 V6 (projects/wire-lab/2026-12-13-ep01-t-loop-v6/assets/tloop.json, branch claude/affectionate-davinci-hip625): symmetric demonstration loop 7 x 10 mm, legs 5 / 5, approved by the author for WIRE LAB. NOT the original Burstone template (not available); height and apical width match the loop described by Viecilli & Freitas 2018 / Kuhlberg & Burstone 1997.",
+  "wire": { "alloy": "TMA (beta-titanium)", "section": "0.017x0.025" },
+  "width": 10.0, "height": 7.0, "barGap": 1.2, "rc": 0.4, "legGap": 0.6,
+  "ibd": 20.0,
+  "_ibd": "PLACEHOLDER: the film overwrites it with the arc length between the canine and first-molar auxiliary tube centres of the lower model (computed from the tooth widths and the residual space).",
+  "armAnt": 12.0, "armPost": 20.0, "tail": 0.0,
+  "_arms": "DESIGN: anterior arm reaches through the 33/43 auxiliary tube (+1 mm stub); posterior arm long enough to be pulled through the 36/46 auxiliary tube by the activation, end cinched.",
+  "tools": { "corner": "nance", "turn": "bird" },
+  "holdEnd": [],
+  "pre": {
+    "R": 0.4,
+    "bends": [["armA", 0.6745821045668701, -4.5, {"R": 28.64788975654116}], ["armA", 0.8352963902811558, -4.5, {"R": 28.64788975654116}], ["F1", "before", -8], ["F2", "after", -6.5], ["F3", "after", -21.5, {"R": 0.6}], ["F4", "before", -21.5, {"R": 0.6}], ["F5", "before", -6.5], ["F6", "after", -8], ["armP", 0.003989324004558468, -4.5, {"R": 28.64788975654116}], ["armP", 0.1647036097188442, -4.5, {"R": 28.64788975654116}]],
+    "_bends": "V6 symmetric curvature preactivation: Viecilli & Freitas 2018 Fig 2 digitised, symmetrised, 90 deg end to end (arm 9 deg over 4.5 mm, leg base 8, leg top 6.5, ear 21.5). Every value +-3 deg. Symmetric = the 'symmetric preactivation' concept of the brief. No angle is shown on screen."
+  },
+  "activation_mm": 4.0,
+  "_activation": "4 mm from the neutral position, inside the 0-6 mm range tested by Kuhlberg & Burstone 1997 (abstract via Viecilli 2018). Equal to the modelled residual space so the loop returns to neutral as the space closes (time-lapse). NOT shown on screen, NOT linked to a force value.",
+  "residual_space_mm": 4.0,
+  "_residual_space": "MODEL CHOICE (no patient): residual extraction space 34/44 in the model.",
+  "tubeLen": 4.0, "canineTubeLen": 3.0
+}
