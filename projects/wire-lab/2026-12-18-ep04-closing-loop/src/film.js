@@ -27,9 +27,10 @@ const INK = { blue: '#4AA3FF', blue2: '#2478C7', orange: '#FF9A3C', red: '#E56B5
 const PHI_OPEN = 9 * D2R, BACK = 2.3, TILT = -10;
 // bend sign (+1: round beak on the left of the running direction = centre of a left turn)
 const SIG = { F: +1, T: -1, D: +1 };
-// which jaw opens on release: F, T -> the concave beak (outside, free space); D -> the round beak (outside the loop:
-// the concave beak sits in the narrow neck). The plier always slides off along the beak axis before it opens.
-const OPENS_BEAK = { F: false, T: false, D: true };
+// which jaw opens on release: the concave beak (the round beak stays inside the bend). At D (V2: neck almost closed)
+// the concave beak closes on the OUTER side of the first leg, so the jaws clamp both legs at the loop base and keep the
+// neck narrow while the distal leg is bent. The plier always slides off along the beak axis before it opens.
+const OPENS_BEAK = { F: false, T: false, D: false };
 const PLATE_Y = 1560;
 const two = (n) => String(n).padStart(2, '0');
 function keyed(keys, t) {
@@ -52,6 +53,7 @@ export class Film {
     this.SEL = { F: this.spec.plier.step_first, T: this.spec.plier.step_loop, D: this.spec.plier.step_distal };
     this.sM2 = this.O.S.T + (this.spec.mark_mm - this.O.markAlong);   // material point 5.5 mm from the first-bend vertex
     this.schedule();
+    this.clampD();
     this.buildBench();
     this.buildCards();
     await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`), document.fonts.load('500 28px Inter')]);
@@ -69,6 +71,15 @@ export class Film {
       if (o.out) T.push({ k: 'out', t0: o.out[0], t1: o.out[1], from: cur });
     }
     this.track = T;
+  }
+  /** D grip (V2): opening of the concave jaw so that its flat face rests on the outer face of the first leg across the
+   *  pad width (hinge 15 mm behind the wire: lateral shift = 15 * phi). Computed on the state just before step 09. */
+  clampD() {
+    const th = { F: this.O.aF, T: -this.O.W, D: 0 }, I = integrate(this.O, th), st = this.station('D', I), a = this.sec.a;
+    const Y = new THREE.Vector3(st.n.x * st.sg, st.n.y * st.sg, 0), X = new THREE.Vector3().crossVectors(Y, new THREE.Vector3(0, 0, 1)), half = 0.62;
+    let minY = 0; for (let s = this.O.S.F - 1; s <= this.O.S.T; s += 0.005) { const q = I.at(s), dx = q.x - st.w.x, dy = q.y - st.w.y, xx = dx * X.x + dy * X.y, yy = dx * Y.x + dy * Y.y; if (Math.abs(xx) <= half && yy < minY) minY = yy; }
+    this.clamp = { shift_mm: -minY, phi_rad: -minY / 15 };   // face from -a to (minY - a)
+    this.base = { F: 0, T: 0, D: this.clamp.phi_rad };
   }
   thAt(t) {
     const th = { F: 0, T: 0, D: 0 };
@@ -139,7 +150,7 @@ export class Film {
     for (const q of this.pliers) q.visible = false;
     const pl = this.plier = this.pliers[P.id ? this.SEL[P.id] : 0];
     pl.visible = !!P.vis && t >= SC.fab[0] && t < SC.fab[1];
-    if (pl.visible) { pl.position.copy(P.p); pl.quaternion.copy(P.q); pl.mandrel = OPENS_BEAK[P.id] ? -1 : 1; pl.setOpen(P.open); pl.updateMatrixWorld(true); }
+    if (pl.visible) { pl.position.copy(P.p); pl.quaternion.copy(P.q); pl.mandrel = OPENS_BEAK[P.id] ? -1 : 1; pl.setOpen(Math.max(P.open, this.base[P.id] || 0)); pl.updateMatrixWorld(true); }
     if (!cam) return;
     const C = this.orthoCam(t); this.benchCam = C;
     if (!this.noRender) { this.renderer.clippingPlanes = this.clipBack; this.renderer.render(this.bench, C); this.renderer.clippingPlanes = []; }
@@ -303,7 +314,9 @@ export class Film {
     const pushes = OPS.filter((o) => o.step === 6);
     pushes.forEach((o, i) => {
       const a = win(t, o.bend_t[0] - 0.15, o.bend_t[1] + 0.2, 0.15, 0.2); if (a <= 0.01) return;
-      const st = this.station('T', I), sp = S.topEnd + 2.0; this.pushArrow(cam, st.c, pt(sp), -1, a, 0.35);
+      const st = this.station('T', I), sp = S.topEnd + 2.0, cp = pt(sp); this.pushArrow(cam, st.c, cp, -1, a, 0.5);
+      const ap = win(t, o.bend_t[0] - 0.05, o.bend_t[1] + 0.05, 0.08, 0.1), q = this.I.at(sp), c2 = this.P(cam, { x: cp.x - Math.sin(q.h) * (this.sec.a + 0.12), y: cp.y + Math.cos(q.h) * (this.sec.a + 0.12) });
+      if (ap > 0.01) { x.save(); x.globalAlpha = ap; x.fillStyle = INK.orange; x.shadowColor = INK.orange; x.shadowBlur = 16; x.beginPath(); x.arc(c2.x, c2.y, 9, 0, 7); x.fill(); x.restore(); }   // push contact on the outer face
     });
     const a6 = win(t, pushes[0].bend_t[0] - 0.2, pushes[2].out[0], 0.2, 0.25);
     if (a6 > 0.01) { const n = pushes.filter((o) => t >= o.bend_t[0] - 0.15).length; this.plate(`CLOSE THE NECK · SHORT PUSHES ${Math.max(1, n)}/3`, a6); }
@@ -312,11 +325,17 @@ export class Film {
     if (a7 > 0.01) {
       const C = O.C, nk = { x: this.dims.neck_at[2], y: this.dims.neck_at[3] }, ux = C.x - nk.x, uy = C.y - nk.y, l = Math.hypot(ux, uy);
       this.dashed(cam, { x: nk.x - ux / l * 1.6, y: nk.y - uy / l * 1.6 }, { x: C.x + ux / l * 2.6, y: C.y + uy / l * 2.6 }, a7, { color: '#ffffff', lw: 2.5, dash: [10, 9] });
-      const pA = this.P(cam, { x: C.x - 1.9, y: C.y }), pB = this.P(cam, { x: C.x + 1.9, y: C.y });
-      this.tag({ x: (pA.x + pB.x) / 2, y: pA.y - 0 }, '', { alpha: 0 });
+      // V2: measured leg angles to the axis (finalDims), drawn from the neck point on both sides of the axis
+      const ax = { x: ux / l, y: uy / l }, hA = O.aF, hB = I.at(S.topEnd + 0.01).h + Math.PI, la = this.dims.leg_angles_to_axis_deg;
+      const as = smooth((t - SYM[0] - 0.5) / 0.3) * a7;
+      [[hA, la[0], -1], [hB, la[1], 1]].forEach(([h, v, sd]) => {
+        const dL = { x: Math.cos(h), y: Math.sin(h) }; this.angle(cam, nk, ax, dL, '', { alpha: as, r: 3.6, size: 26, square: false });
+        const m = { x: ax.x + dL.x, y: ax.y + dL.y }, ml = Math.hypot(m.x, m.y), pm = this.P(cam, { x: nk.x + m.x / ml * 3.6, y: nk.y + m.y / ml * 3.6 });
+        this.tag(pm, `${v.toFixed(0)}°`, { dy: 0, dx: sd * 62, alpha: as, color: '#ffffff', size: 30, align: 'center' });
+      });
       const lp = pt(S.loopEnd + 2.0); arrow(x, this.P(cam, { x: lp.x + 0.9, y: 0.9 }), { x: 0, y: 1 }, 1.5 * pxPerMm(cam, lp, W, H), { color: INK.blue, width: 6, alpha: a7, headSize: 22 });
       this.tag(this.P(cam, { x: lp.x + 1.3, y: 1.4 }), 'FREE LEG DOWN', { dy: 0, dx: 0, alpha: a7, color: '#ffffff', size: 24, align: 'left' });
-      this.plate('SYMMETRIC TEARDROP · NECK CLOSED, NOT CROSSED', a7, PLATE_Y, 26);
+      this.plate(`LEGS ${this.dims.leg_angles_to_axis_deg[0].toFixed(0)}° / ${this.dims.leg_angles_to_axis_deg[1].toFixed(0)}° TO THE AXIS · SYMMETRIC ✓`, a7, PLATE_Y, 26);
     }
     // STEP 08: grip at the loop base
     const a8 = win(t, OPS[6].in[0] + 0.3, OPS[7].bend_t[0] - 0.05, 0.25, 0.2);
@@ -327,7 +346,7 @@ export class Film {
       const st = this.station('D', I), p0 = st.w;
       this.dashed(cam, p0, { x: p0.x + Math.cos(st.h) * 3.5, y: p0.y + Math.sin(st.h) * 3.5 }, a9 * 0.8, { color: 'rgba(220,232,250,0.8)', lw: 2.5, dash: [7, 8] });
       this.dashed(cam, { x: p0.x + 0.5, y: 0 }, { x: p0.x + 6.0, y: 0 }, a9 * 0.8, { color: 'rgba(220,232,250,0.8)', lw: 2.5, dash: [7, 8] });
-      this.plate('BEND THE DISTAL LEG · TO HORIZONTAL', a9);
+      this.plate('BASE HELD NARROW · DISTAL LEG TO HORIZONTAL', a9, PLATE_Y, 26);
     }
     const ad = win(t, b9[1] + 0.2, SC.fab[1], 0.3, 0.25);
     if (ad > 0.01) { this.dashed(cam, { x: -8, y: 0 }, { x: 10, y: 0 }, ad, { dy: 30 }); this.plate('ARMS ON ONE LINE ✓', ad, PLATE_Y, 30); }
@@ -475,7 +494,7 @@ export class Film {
       rep.bench.engaged.push({ step: o.step, bend: o.bend, beak_step_d_mm: 2 * r, angle_now_deg: +(this.th[o.bend] / D2R).toFixed(1), wire_to_beak_axis_min_mm: +m.toFixed(3), expected_R_mm: +R.toFixed(3), beak_surface_gap_mm: +(m - a - r).toFixed(3) });
     }
     rep.bench.states = STEPS.map((q) => { this.renderBench(q.t[1] - 0.02, false); const e = this.I.at(O.L); return { step: q.n, handout: q.hs, F: +(this.th.F / D2R).toFixed(1), T: +(this.th.T / D2R).toFixed(1), D: +(this.th.D / D2R).toFixed(1), distal_end: [+e.x.toFixed(2), +e.y.toFixed(2)], distal_end_heading_deg: +((e.h / D2R) % 360).toFixed(2) }; });
-    rep.bench.length_mm = +O.L.toFixed(3); rep.bench.mark2_s = +this.sM2.toFixed(3);
+    rep.bench.length_mm = +O.L.toFixed(3); rep.bench.d_clamp = { concave_face_shift_mm: +this.clamp.shift_mm.toFixed(3), phi_deg: +(this.clamp.phi_rad / D2R).toFixed(2) }; rep.bench.mark2_s = +this.sM2.toFixed(3);
     this.noRender = false; return rep;
   }
 }

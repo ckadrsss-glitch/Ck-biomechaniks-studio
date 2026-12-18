@@ -18,3 +18,13 @@
 
 ## Not shown on purpose
 Activation (handwritten «активация 1.5 mm»), forces, clinic, the handout photo.
+
+## V2 (author's correction: neck almost closed, symmetric teardrop) — 2026-12-18
+- Changed: top wrap 198 → 204° (pushes −9/−8/−7 with the push contact on the outer face), STEP 07 measured leg angles
+  12° / 12° on screen, D grip clamps both legs at the base (concave jaw on the outer face of the first leg, opening
+  3.62°), distal bend 99°, hook and final-check loop updated. Re-rendered frames 0–60 and 600–1140 only; audio unchanged.
+- Geometry (`qa.cjs 0.04`): 0 wire-in-beak hits / 489 frames; self-clearance worst 0.041 mm (t = 23.84 s, free leg
+  over the first bend before step 09) — no contact, no crossing; grips F/T/D on radius (gap 0.000 / −0.001).
+- Final: height 7.00 mm, outer Ø 2.99 mm, neck 0.072 mm, legs 12.2° / 11.8°, distal end y = 0.000, heading 0°.
+- MP4: 1080×1920, 30 fps, 1200 frames, 40.000 s, 16 005 270 B, decodes clean; −16.5 LUFS, true peak −4.5 dBFS.
+- V1 kept: `outputs/wire-lab/archive/CK_WIRE_LAB_EP04_CLOSING_LOOP_V1.mp4`.

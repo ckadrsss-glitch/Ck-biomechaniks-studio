@@ -26,10 +26,11 @@
  "mark_mm": 5.5,
  "loop_height_mm": 7.0,
  "outer_d_mm": 3.0,
- "top_wrap_deg": 198,
- "top_wrap_note": "198 deg = narrowest neck without contact of the legs (QA scan: 200 -> 0.38 mm, 203 -> 0.15 mm, 205 -> 0, 210 -> legs cross by ~0.5 mm)",
+ "top_wrap_deg": 204,
+ "top_wrap_note": "V2 (author: neck almost closed, symmetric teardrop as in the handout): 204 deg -> neck gap 0.07 mm, legs 12.2/11.8 deg to the axis, mirror deviation 0.03 mm; legs not crossed (205 deg -> contact, 210 deg -> crossing). V1 was 198 deg (gap 0.53 mm).",
  "blank": {
   "fixed_arm_mm": 15,
   "distal_arm_mm": 13
- }
+ },
+ "top_wrap_deg_v1": 198
 }

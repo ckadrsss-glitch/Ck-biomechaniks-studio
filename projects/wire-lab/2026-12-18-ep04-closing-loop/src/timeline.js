@@ -17,11 +17,11 @@ export const OPS = [
   { step: 2, bend: 'F', dTh: +90, in: [6.35, 6.95], close: [6.95, 7.2], bend_t: [7.35, 8.5] },
   { step: 3, bend: 'F', dTh: +15, bend_t: [9.2, 10.0], out: [11.25, 11.95] },
   { step: 5, bend: 'T', dTh: -180, in: [15.05, 15.75], close: [15.75, 16.0], bend_t: [16.4, 19.2] },      // one movement, plier still
-  { step: 6, bend: 'T', dTh: -7, bend_t: [20.3, 21.0] },                                                   // short pushes across the neck
-  { step: 6, bend: 'T', dTh: -6, bend_t: [21.7, 22.4] },
-  { step: 6, bend: 'T', dTh: -5, bend_t: [23.1, 23.8], out: [24.6, 25.4] },
+  { step: 6, bend: 'T', dTh: -9, bend_t: [20.3, 21.0] },                                                   // short pushes across the neck (V2: 9+8+7 = 24 -> top 204 deg, neck almost closed)
+  { step: 6, bend: 'T', dTh: -8, bend_t: [21.7, 22.4] },
+  { step: 6, bend: 'T', dTh: -7, bend_t: [23.1, 23.8], out: [24.6, 25.4] },
   { step: 8, bend: 'D', dTh: 0, in: [28.05, 28.75], close: [28.75, 29.0] },
-  { step: 9, bend: 'D', dTh: +93, bend_t: [29.35, 30.75], out: [30.95, 31.65] },
+  { step: 9, bend: 'D', dTh: +99, bend_t: [29.35, 30.75], out: [30.95, 31.65] },
 ];
 export const SYM = [25.6, 27.95];
 export const CHECK = { dims: [32.25, 35.45], turn: [35.5, 36.35], flat: [36.45, 37.9] };
