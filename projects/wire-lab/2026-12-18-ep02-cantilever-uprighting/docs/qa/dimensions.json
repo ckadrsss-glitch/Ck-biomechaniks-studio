@@ -1,0 +1,60 @@
+{
+ "wire": "TMA (beta-titanium) 0.017x0.025",
+ "section_mm": [
+  0.432,
+  0.635
+ ],
+ "straight": {
+  "working_end": 6,
+  "step": 4,
+  "arm": 19,
+  "riser": 4,
+  "tip": 0.4
+ },
+ "bends": [
+  {
+   "id": "B1",
+   "angle_deg": -90,
+   "centreline_radius_mm": 0.396,
+   "plane": "in plane (small dimension)",
+   "arc_mm": 0.622
+  },
+  {
+   "id": "B2",
+   "angle_deg": 90,
+   "centreline_radius_mm": 0.396,
+   "plane": "in plane (small dimension)",
+   "arc_mm": 0.622
+  },
+  {
+   "id": "B3",
+   "angle_deg": 90,
+   "centreline_radius_mm": 0.396,
+   "plane": "in plane (small dimension)",
+   "arc_mm": 0.622
+  },
+  {
+   "id": "B4",
+   "angle_deg": 180,
+   "centreline_radius_mm": 1,
+   "plane": "out of plane, lingual (large dimension)",
+   "arc_mm": 3.142
+  }
+ ],
+ "hook_centreline_diameter_mm": 2,
+ "hook_inner_opening_mm": 1.365,
+ "total_length_mm": 38.41,
+ "landmarks_s_mm": {
+  "endA": 0,
+  "b1": 6,
+  "step0": 6.622,
+  "b2": 10.622,
+  "arm0": 11.244,
+  "b3": 30.244,
+  "riser0": 30.866,
+  "b4": 34.866,
+  "tip0": 38.008,
+  "tubeC": 3,
+  "clamp": 5
+ }
+}

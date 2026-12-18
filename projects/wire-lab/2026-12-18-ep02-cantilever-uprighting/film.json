@@ -1,0 +1,23 @@
+{
+ "title": "WIRE LAB EP02 — CANTILEVER: FABRICATION & MOLAR UPRIGHTING (47, lower right, 46 missing)",
+ "topics": ["cantilever", "molar-uprighting", "one-couple", "force-system", "segmental-mechanics", "pliers", "wire", "anchorage"],
+ "appliances": ["wire", "cantilever", "bracket", "tube"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/geometry_check.json", "docs/qa/qa_geometry_ep02.json"],
+ "teeth": [43, 44, 45, 47],
+ "studio": {"series": "wire-lab", "core": "legacy/ck-biomechanics-3d", "engine": "src/cantilever.js (own pure module)"},
+ "duration_s": 40.0,
+ "outro_t0": 37.9,
+ "voice": "none (author brief: plier / wire sounds + minimal music)",
+ "status": "exported: outputs/wire-lab/CK_WIRE_LAB_EP02_CANTILEVER_MOLAR_UPRIGHTING_FINAL.mp4 (not in git)",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "wire": {"cantilever": "TMA 0.017x0.025", "stabilising_segment": "SS 0.019x0.025 (43-44-45)", "slot_and_tube_lumen": "0.022x0.028"},
+ "evidence": {
+  "fabrication_geometry": "DESIGN (demo dimensions for the Z-Anatomy model, not universal)",
+  "passive_and_activated_shapes_force_directions": "STATICS (planar elastica, one-couple, EI = 1, no material constants, no magnitudes on screen)",
+  "force_value": "none shown: no validated value for this exact design (closest data: Jacob et al. 2021, different design)",
+  "centre_of_resistance": "SCHEMATIC (0.45 root length below CEJ, labelled 'CR SCHEMATIC' on screen)",
+  "tooth_movement": "ILLUSTRATIVE (time-lapse, rigid poses, no FEM)"
+ }
+}

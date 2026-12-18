@@ -1,0 +1,49 @@
+{
+ "wire": {
+  "material": "TMA (beta-titanium)",
+  "section": "0.017x0.025"
+ },
+ "arch": {
+  "material": "stainless steel",
+  "section": "0.019x0.025",
+  "role": "passive stabilising segment 43-44-45"
+ },
+ "slot_in": [
+  0.022,
+  0.028
+ ],
+ "tube_lumen_in": [
+  0.022,
+  0.028
+ ],
+ "rc": 0.396,
+ "nance": {
+  "edgeR": 0.18,
+  "steps": [
+   3,
+   4,
+   5,
+   6
+  ]
+ },
+ "Lw": 6,
+ "step": 4,
+ "La": 19,
+ "riser": 4,
+ "hookR": 1.0,
+ "tip": 0.4,
+ "tubeLen": 4.0,
+ "tubeOver": 1.0,
+ "clinic": {
+  "tilt_deg": 20,
+  "upright_to_deg": 6,
+  "extrusion_mm": 1.0,
+  "anchor_intrusion_mm": 0.2,
+  "bracketY": -4.2,
+  "tubeY": -4.0,
+  "tubeZoff": 1.0,
+  "cr_root_fraction": 0.45
+ },
+ "space46_mm": 11.38,
+ "space46_source": "mesio-distal bbox of the Z-Anatomy 46 model (calibrated), the space of the missing tooth"
+}

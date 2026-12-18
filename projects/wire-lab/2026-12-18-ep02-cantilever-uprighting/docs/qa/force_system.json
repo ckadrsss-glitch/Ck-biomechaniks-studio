@@ -1,0 +1,18 @@
+{
+ "units": "EI = 1 (relative). Only signs, distances (mm) and ratios are meaningful; no force value is claimed.",
+ "passive_hook_below_contact_mm": 8.3,
+ "contact": true,
+ "on_47": {
+  "force_direction": "occlusal (EXTRUSIVE)",
+  "couple_at_tube": "counter-clockwise in the film view = distal crown tip (UPRIGHTING)"
+ },
+ "on_anchor_unit": {
+  "force_direction": "apical (REACTIVE INTRUSIVE)"
+ },
+ "equilibrium": {
+  "sum_Fy": 0,
+  "note": "the reactive force on the anchor unit equals the extrusive force on 47; the couple at the tube is balanced by the moment of this force pair, M = F x d"
+ },
+ "d_mm": 19.405,
+ "M_over_F_tube_mm": 19.405
+}

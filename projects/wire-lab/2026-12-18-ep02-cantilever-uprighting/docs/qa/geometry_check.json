@@ -1,0 +1,91 @@
+{
+ "source": "assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after all four bends)",
+ "items": [
+  {
+   "name": "working_end_mm",
+   "design": 6,
+   "measured": 6,
+   "tol": 0.01,
+   "pass": true
+  },
+  {
+   "name": "step_mm",
+   "design": 4,
+   "measured": 4,
+   "tol": 0.01,
+   "pass": true
+  },
+  {
+   "name": "arm_mm",
+   "design": 19,
+   "measured": 19,
+   "tol": 0.01,
+   "pass": true
+  },
+  {
+   "name": "riser_mm",
+   "design": 4,
+   "measured": 3.996,
+   "tol": 0.01,
+   "pass": true
+  },
+  {
+   "name": "hook_centreline_diameter_mm",
+   "design": 2,
+   "measured": 2,
+   "tol": 0.01,
+   "pass": true
+  },
+  {
+   "name": "working_end_vs_arm_deg",
+   "design": 0,
+   "measured": 0,
+   "tol": 0.5,
+   "pass": true
+  }
+ ],
+ "extra": {
+  "working_end_mm": 6,
+  "step_mm": 4,
+  "arm_mm": 19,
+  "riser_mm": 3.996,
+  "hook_centreline_diameter_mm": 2,
+  "working_end_vs_arm_deg": 0,
+  "step_height_mm": 4.792,
+  "riser_height_mm": 4.392,
+  "hook_out_of_plane_mm": -2,
+  "wire_total_mm": 38.408
+ },
+ "wire_fits_tube_lumen": {
+  "wire_in": [
+   0.017,
+   0.025
+  ],
+  "lumen_in": [
+   0.022,
+   0.028
+  ],
+  "pass": true,
+  "play_in": [
+   0.005,
+   0.003
+  ]
+ },
+ "arch_fits_bracket_slot": {
+  "wire_in": [
+   0.019,
+   0.025
+  ],
+  "slot_in": [
+   0.022,
+   0.028
+  ],
+  "pass": true,
+  "play_in": [
+   0.003,
+   0.003
+  ]
+ },
+ "note": "Demo dimensions for this 3D model (Z-Anatomy teeth). They are not universal: measure the patient (tube to 44/45 interbracket, vestibular depth) and adjust Lw, step, La, riser.",
+ "pass": true
+}
