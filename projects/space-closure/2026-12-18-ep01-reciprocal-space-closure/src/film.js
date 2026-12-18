@@ -266,26 +266,26 @@ export class Film {
     const A = this.A, cR = A.att[43].aux, mR = A.att[46].aux, loopMid = cR.clone().lerp(mR, 0.5);
     const ctr = v3(0, -9, -16);
     const side = (tgt, dist, f, dy = 0, dz = 0) => ({ p: [tgt.x - dist, tgt.y + dy, tgt.z + dz], q: [tgt.x, tgt.y, tgt.z], f });
-    const sideC = v3(-14, -9.5, -15);
+    const sideC = v3(-14, -11.5, -20.5);
     const k = [
       { t: 0, p: [-140, 170, 200], q: [0, -8, -14], f: 25 },
       { t: 2.6, p: [-170, 110, 190], q: [0, -8, -15], f: 25 },
-      { t: 4.8, ...side(sideC, 310, 21, 25, 30) },
+      { t: 4.8, ...side(sideC, 262, 21, 25, 30) },
       { t: 5.6, p: [-200, 90, 190], q: [0, -8, -15], f: 25 },
-      { t: 8.2, ...side(sideC, 300, 21, 18, 40) },
-      { t: 11.8, ...side(sideC, 300, 20, 10, 30) },
-      { t: 12.8, ...side(sideC, 310, 19, 0, 0) },
-      { t: 18.8, ...side(sideC, 310, 19, 0, 0) },
+      { t: 8.2, ...side(sideC, 258, 21, 18, 40) },
+      { t: 11.8, ...side(sideC, 258, 20, 10, 30) },
+      { t: 12.8, ...side(sideC, 262, 19, 0, 0) },
+      { t: 18.8, ...side(sideC, 262, 19, 0, 0) },
       { t: 19.8, p: [-170, 120, 190], q: [0, -8, -15], f: 25 },
       { t: 22.4, p: [-200, 80, 160], q: [-4, -9, -15], f: 25 },
       { t: 24.2, ...side(loopMid.clone().add(v3(0, -3.5, 0)), 170, 16, 18, 40) },
       { t: 26.6, ...side(loopMid.clone().add(v3(0, -3.5, 0)), 160, 16, 6, 22) },
-      { t: 27.4, ...side(sideC.clone().add(v3(0, -0.5, -1)), 310, 19, 0, 0) },
-      { t: 37.9, ...side(sideC.clone().add(v3(0, -0.5, -1)), 310, 19, 0, 0) },
+      { t: 27.4, ...side(sideC.clone().add(v3(0, 1.0, 0)), 262, 19, 0, 0) },
+      { t: 37.9, ...side(sideC.clone().add(v3(0, 1.0, 0)), 262, 19, 0, 0) },
       { t: 39.2, p: [-210, 100, 190], q: [0, -9, -15], f: 25 },
       { t: 43.8, p: [-260, 60, 130], q: [-4, -9, -15], f: 23 },
-      { t: 46.0, ...side(sideC, 310, 19, 0, 0) },
-      { t: 54, ...side(sideC, 310, 19, 0, 0) },
+      { t: 46.0, ...side(sideC, 262, 19, 0, 0) },
+      { t: 54, ...side(sideC, 262, 19, 0, 0) },
     ];
     this._keys = k; return k;
   }
@@ -454,6 +454,7 @@ export class Film {
   /** vertical control: centered vs loop closer to the anterior segment (same model, computed signs) */
   vertPanel(a) {
     if (a <= 0.01) return; const x = this.ctx;
+    x.save(); x.globalAlpha = 0.86 * a; x.fillStyle = '#030914'; x.fillRect(0, 300, W, 1200); x.restore();   // veil: the panels are read on their own
     const panel = (sol, f, cx, cy, title, verdict, vcol) => {
       const sc = 13, T = this.T, ox = cx + (this.ibd0 / 2) * sc, P = (px, py) => ({ x: ox + px * sc, y: cy + py * sc });   // mech x mesial = right, y gingival = down
       x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,22,0.66)'; x.fillRect(cx - 250, cy - 120, 500, 330);
