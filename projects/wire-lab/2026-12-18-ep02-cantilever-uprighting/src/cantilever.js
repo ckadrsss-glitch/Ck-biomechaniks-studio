@@ -2,10 +2,10 @@
 // validation report run the SAME numbers).
 //
 // ONE wire, TMA 0.017 x 0.025 in, bent from end A (working end) toward the hook:
-//   straight part Ls (working end in the 47 tube + arm along the tube axis; Ls is solved from the case so that the
-//   passive hook lies over the selected interbracket point) -> B1 90 deg occlusal (Tweed) -> riser (straight) ->
-//   B2 180 deg hook curl toward LINGUAL (out of plane, Bird Beak round beak) -> short tip; the blank excess (tail) is cut.
-// In-plane (B1): the wire plane = world x-y (x mesial, y occlusal, z buccal), small section dimension in the plane.
+//   working end (straight, in the 47 tube) -> B0 compact STOP BEND (apical) at the mesial tube edge -> short drop -> B0b
+//   partial return: the long active arm keeps descending (no return to the tube level) -> B1 90 deg occlusal riser (Tweed) -> B2 180 deg hook curl toward LINGUAL (out of plane,
+//   Bird Beak round beak) -> short tip; the blank excess (tail) is cut. arm descent and arm length are solved from the case.
+// In-plane (B0, B1): the wire plane = world x-y (x mesial, y occlusal, z buccal), small section dimension in the plane.
 // Out-of-plane (B2): rotation about the in-plane normal, the large dimension lies in the curl plane (bend radius about b).
 // Units mm / rad. No material constant: elastic shapes use EI = 1 (forces are relative; only directions and ratios mean
 // anything). Evidence: geometry = DESIGN (author-adjustable); deflected shapes = STATICS (planar elastica, one-couple).
@@ -14,19 +14,24 @@ export const sectionOf = (spec) => { const [p, q] = String(spec).replace(/[^0-9.
 const D2R = Math.PI / 180;
 
 /** Bends and material landmarks. ONE wire, individual geometry (sp.design comes from the clinical case, see film.designCase):
- *  straight part Ls (working end in the 47 tube + active arm along the tube axis) -> B1 90 deg OCCLUSAL (riser, Tweed) ->
- *  riser -> B2 180 deg hook curl toward LINGUAL (Bird Beak 139) -> tip; the blank carries `tail` mm beyond the tip that is
- *  cut after the hook is formed. No helix, no step, no bend without a function. */
+ *  working end (in the 47 tube) -> B0 compact STOP BEND at the mesial tube edge (apical, stopDeg) -> short drop `stop` ->
+ *  B0b partial return (occlusal, stopDeg - alpha): the long active arm keeps descending at alpha, it does NOT return to the
+ *  tube level -> B1 90 deg OCCLUSAL riser (Tweed) -> riser -> B2 180 deg hook curl toward LINGUAL (Bird Beak 139) -> tip;
+ *  the blank carries `tail` mm that is cut after the hook. No helix, no loop, no auxiliary arch.
+ *  alpha and La are solved from the case (not universal values). The stop bend limits the insertion depth into the tube
+ *  (it does not by itself prevent the end slipping back out). */
 export function buildCantilever(sp) {
-  const d = sp.design, rc = sp.rc, q = Math.PI / 2, R = sp.hookR;
+  const d = sp.design, rc = sp.rc, q = Math.PI / 2, R = sp.hookR, st = d.stopDeg * D2R, al = (d.alpha_deg ?? 0) * D2R;
   const B = [], S = {};
   let s = 0;
-  S.endA = 0; s += d.Ls; S.b1 = s;
+  S.tubeC = sp.tubeOver + sp.tubeLen / 2;           // material point at the tube centre (installed)
+  S.clamp = S.tubeC + sp.tubeLen / 2;                // mesial end of the tube = clamp of the elastic span
+  S.endA = 0; s = S.clamp + d.exit; S.b0 = s;
+  B.push({ id: 'B0', s0: s, R: rc, angle: -st, axis: 'v' }); s += rc * st; S.stop0 = s; s += d.stop; S.b0b = s;
+  B.push({ id: 'B0b', s0: s, R: rc, angle: st - al, axis: 'v' }); s += rc * Math.abs(st - al); S.arm0 = s; s += d.La; S.b1 = s;
   B.push({ id: 'B1', s0: s, R: rc, angle: +q, axis: 'v' }); s += rc * q; S.riser0 = s; s += sp.riser; S.b2 = s;
   B.push({ id: 'B2', s0: s, R, angle: Math.PI, axis: 'u' }); s += R * Math.PI; S.tip0 = s; s += sp.tip;
   const L = s;
-  S.tubeC = sp.tubeOver + sp.tubeLen / 2;           // material point at the tube centre (installed)
-  S.clamp = S.tubeC + sp.tubeLen / 2;                // mesial end of the tube = clamp of the elastic span
   return { L, Lblank: L + (sp.tail ?? 0), B, S, rc, R, inPlane: B.filter((b) => b.axis === 'v'), curl: B.find((b) => b.axis === 'u') };
 }
 export const finalTheta = (C) => Object.fromEntries(C.B.map((b) => [b.id, b.angle]));
@@ -113,12 +118,12 @@ export function loads(sol, crPt = null) {
 }
 /** pure-geometry dimension table of the design (straight lengths, bend radii, total length) */
 export function dimensionTable(sp, C) {
-  const sec = sectionOf(sp.wire.section), S = C.S;
+  const sec = sectionOf(sp.wire.section), S = C.S, d = sp.design;
   return {
     wire: `${sp.wire.material} ${sp.wire.section}`, section_mm: [2 * sec.a, 2 * sec.b].map((v) => +v.toFixed(3)),
-    note: 'INDIVIDUAL: straight part and attachment point come from the measurement of THIS case (film.designCase); not universal values',
-    attachment: sp.attachment, straight_part_mm: +S.b1.toFixed(2), of_which_in_tube_mm: sp.tubeOver + sp.tubeLen, riser_mm: sp.riser, tip_mm: sp.tip, tail_cut_mm: sp.tail,
-    bends: C.B.map((b) => ({ id: b.id, angle_deg: Math.round(b.angle * 180 / Math.PI), centreline_radius_mm: +b.R.toFixed(3), plane: b.axis === 'v' ? 'in plane, occlusal (small dimension)' : 'out of plane, lingual (large dimension)', tool: b.axis === 'v' ? 'Tweed arch bending pliers' : 'Bird Beak 139' })),
+    note: 'INDIVIDUAL: arm descent angle and arm length are solved from the measurement of THIS case (film.designCase); not universal values',
+    attachment: sp.attachment, in_tube_mm: S.clamp, stop_bend_from_tube_mm: d.exit, stop_bend_deg: d.stopDeg, stop_drop_mm: d.stop, arm_descent_deg: d.alpha_deg, arm_mm: +d.La.toFixed(2), riser_mm: sp.riser, tip_mm: sp.tip, tail_cut_mm: sp.tail,
+    bends: C.B.map((b) => ({ id: b.id, angle_deg: +(b.angle * 180 / Math.PI).toFixed(1), centreline_radius_mm: +b.R.toFixed(3), plane: b.axis === 'v' ? (b.angle < 0 ? 'in plane, APICAL (small dimension)' : 'in plane, OCCLUSAL (small dimension)') : 'out of plane, lingual (large dimension)', tool: b.axis === 'v' ? 'Tweed arch bending pliers' : 'Bird Beak 139' })),
     hook_centreline_diameter_mm: 2 * C.R, hook_inner_opening_mm: +(2 * (C.R - sec.b)).toFixed(3),
     total_length_mm: +C.L.toFixed(2), blank_length_mm: +C.Lblank.toFixed(2), landmarks_s_mm: Object.fromEntries(Object.entries(S).map(([k, v]) => [k, +v.toFixed(3)])),
   };

@@ -17,7 +17,7 @@
   0.028
  ],
  "rc": 0.396,
- "riser": 4.0,
+ "riser": 7.0,
  "hookR": 1.0,
  "tip": 0.4,
  "tubeLen": 4.0,
@@ -43,17 +43,23 @@
  },
  "tail": 6.0,
  "attachment": "43-44",
- "riser_note": "riser = height from the active arm to the archwire in the activated state; chosen so the arm stays apical to the 44/45 brackets (bracket half-height + clearance)",
+ "riser_note": "riser = height from the end of the active arm to the archwire in the activated state; chosen for THIS case (arm apical to the 44/45 brackets in the vestibule)",
  "design": {
-  "Ls": 30.674,
-  "note": "Ls = straight part (in-tube 5 mm + tube exit to riser bend) solved in the film (designCase) so that the passive hook lies over the middle of the selected 43-44 interbracket gap of THIS demo dentition; recomputed at every film start; this copy is written for tools/design.mjs (template)",
+  "exit": 0.2,
+  "stopDeg": 45,
+  "stop": 2.6,
+  "alpha_deg": 2.326,
+  "La": 22.818,
+  "note": "STOP BEND directly at the mesial edge of the 47 tube (0.2 mm), compact: 45 deg apical, 2.6 mm drop (longer than the 2.2 mm Tweed beak face, so the second bend can be gripped without the first), then a partial return so the long arm keeps descending at alpha. alpha and La are solved in the film (designCase): passive hook over the middle of the selected interbracket gap, activation_mm apical to the arch. Values for THIS case only.",
   "case": {
    "attachment": "43-44",
    "gap_width_mm": 3.652,
-   "exit_to_bend_mm": 25.674,
+   "tube_exit_to_point_along_axis_mm": 27.67,
    "drop_tube_axis_to_arch_at_point_mm": 10.481,
-   "passive_hook_below_arch_mm": 5.463
+   "passive_hook_below_arch_mm": 5.5
   }
  },
- "space46_source": "mesio-distal bbox of the Z-Anatomy 46 model (calibrated), the space of the missing tooth"
+ "space46_source": "mesio-distal bbox of the Z-Anatomy 46 model (calibrated), the space of the missing tooth",
+ "activation_mm": 5.5,
+ "activation_note": "passive hook apical to the arch at the selected point (activation), kept equal to the previous EP02 design (5.5 mm) so the force system is unchanged"
 }

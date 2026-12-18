@@ -1,6 +1,6 @@
 {
  "units": "EI = 1 (relative). Only signs, distances (mm) and ratios are meaningful; no force value is claimed.",
- "passive_hook_below_contact_mm": 5.463,
+ "passive_hook_below_contact_mm": 5.5,
  "contact": true,
  "on_47": {
   "force_direction": "occlusal (EXTRUSIVE)",
@@ -13,6 +13,6 @@
   "sum_Fy": 0,
   "note": "the reactive force on the anchor unit equals the extrusive force on 47; the couple at the tube is balanced by the moment of this force pair, M = F x d"
  },
- "d_mm": 25.945,
- "M_over_F_tube_mm": 25.945
+ "d_mm": 25.376,
+ "M_over_F_tube_mm": 25.376
 }

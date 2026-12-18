@@ -4,19 +4,37 @@
   0.432,
   0.635
  ],
- "note": "INDIVIDUAL: straight part and attachment point come from the measurement of THIS case (film.designCase); not universal values",
+ "note": "INDIVIDUAL: arm descent angle and arm length are solved from the measurement of THIS case (film.designCase); not universal values",
  "attachment": "43-44",
- "straight_part_mm": 30.67,
- "of_which_in_tube_mm": 5,
- "riser_mm": 4,
+ "in_tube_mm": 5,
+ "stop_bend_from_tube_mm": 0.2,
+ "stop_bend_deg": 45,
+ "stop_drop_mm": 2.6,
+ "arm_descent_deg": 2.326,
+ "arm_mm": 22.82,
+ "riser_mm": 7,
  "tip_mm": 0.4,
  "tail_cut_mm": 6,
  "bends": [
   {
+   "id": "B0",
+   "angle_deg": -45,
+   "centreline_radius_mm": 0.396,
+   "plane": "in plane, APICAL (small dimension)",
+   "tool": "Tweed arch bending pliers"
+  },
+  {
+   "id": "B0b",
+   "angle_deg": 42.7,
+   "centreline_radius_mm": 0.396,
+   "plane": "in plane, OCCLUSAL (small dimension)",
+   "tool": "Tweed arch bending pliers"
+  },
+  {
    "id": "B1",
    "angle_deg": 90,
    "centreline_radius_mm": 0.396,
-   "plane": "in plane, occlusal (small dimension)",
+   "plane": "in plane, OCCLUSAL (small dimension)",
    "tool": "Tweed arch bending pliers"
   },
   {
@@ -29,15 +47,19 @@
  ],
  "hook_centreline_diameter_mm": 2,
  "hook_inner_opening_mm": 1.365,
- "total_length_mm": 38.84,
- "blank_length_mm": 44.84,
+ "total_length_mm": 42.39,
+ "blank_length_mm": 48.39,
  "landmarks_s_mm": {
-  "endA": 0,
-  "b1": 30.674,
-  "riser0": 31.296,
-  "b2": 35.296,
-  "tip0": 38.438,
   "tubeC": 3,
-  "clamp": 5
+  "clamp": 5,
+  "endA": 0,
+  "b0": 5.2,
+  "stop0": 5.511,
+  "b0b": 8.111,
+  "arm0": 8.406,
+  "b1": 31.224,
+  "riser0": 31.846,
+  "b2": 38.846,
+  "tip0": 41.988
  }
 }

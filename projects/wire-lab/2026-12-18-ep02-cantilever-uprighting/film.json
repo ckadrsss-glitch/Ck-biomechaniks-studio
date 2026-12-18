@@ -55,7 +55,7 @@
  },
  "tools": [
   "millimetre ruler",
-  "Tweed arch bending pliers (riser bend)",
+  "Tweed arch bending pliers (stop bend, arm angle, riser bend)",
   "Bird Beak 139 (hook)",
   "hard-wire cutter (TMA excess)",
   "Weingart pliers (insertion)",
@@ -63,12 +63,12 @@
  ],
  "design": {
   "attachment": "43-44 interbracket gap (selected)",
-  "straight_part_mm": 30.7,
   "in_tube_mm": 5,
-  "exit_to_bend_mm": 25.7,
-  "riser_mm": 4,
+  "stop_bend": "45° apical at the mesial tube edge (0.2 mm), drop 2.6 mm",
+  "arm": "22.8 mm, 2.3° apical (no return to tube level)",
+  "riser_mm": 7,
   "hook_diameter_mm": 2,
   "activation_passive_offset_mm": 5.5,
-  "note": "THIS demo case only; solved from the measurement (src/film.js designCase)"
+  "note": "THIS demo case only; arm angle and length solved from the measurement (src/film.js designCase)"
  }
 }

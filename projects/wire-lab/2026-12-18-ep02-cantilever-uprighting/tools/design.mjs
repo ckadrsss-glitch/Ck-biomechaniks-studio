@@ -15,20 +15,21 @@ const r3 = (v) => +v.toFixed(3), P = (s) => at(s), dist = (a, b) => Math.hypot(P
 const deg = (r) => r * 180 / Math.PI;
 
 // ---- measured checks ------------------------------------------------------------------------------------------------
-if (!(sp.design?.Ls > 0)) throw new Error('spec.design.Ls missing: run tools/qa.cjs (film designCase) first');
+if (!(sp.design?.La > 0)) throw new Error('spec.design.La missing: run tools/qa.cjs (film designCase) first');
 const hookPts = []; for (let s = S.b2; s <= S.tip0 + 1e-9; s += 0.01) hookPts.push(R3(s).p);
 const hookDia = Math.max(...hookPts.map((p) => Math.hypot(p[0] - hookPts[0][0], p[1] - hookPts[0][1], p[2] - hookPts[0][2])));
 const meas = {
-  straight_part_mm: dist(S.endA, S.b1), riser_mm: dist(S.riser0, S.b2), hook_centreline_diameter_mm: hookDia,
-  straight_part_straightness_deg: Math.abs(deg(P(S.b1 - 0.01).h - P(0.01).h)), riser_angle_to_straight_part_deg: Math.abs(deg(P(S.riser0 + 0.5).h - P(1).h)),
+  working_end_to_stop_bend_mm: dist(S.endA, S.b0), stop_drop_mm: dist(S.stop0, S.b0b), stop_bend_deg: Math.abs(deg(P(S.stop0 + 0.1).h - P(1).h)),
+  arm_descent_deg: -deg(P(S.arm0 + 1).h - P(1).h), arm_mm: dist(S.arm0, S.b1), riser_mm: dist(S.riser0, S.b2), hook_centreline_diameter_mm: hookDia,
+  riser_angle_to_arm_deg: Math.abs(deg(P(S.riser0 + 0.5).h - P(S.arm0 + 1).h)),
   hook_out_of_plane_mm: Math.min(...hookPts.map((p) => p[2])), wire_total_mm: C.L, blank_mm: C.Lblank,
 };
-const want = { straight_part_mm: sp.design.Ls, riser_mm: sp.riser, hook_centreline_diameter_mm: 2 * sp.hookR, straight_part_straightness_deg: 0, riser_angle_to_straight_part_deg: 90 };
+const want = { working_end_to_stop_bend_mm: S.clamp + sp.design.exit, stop_drop_mm: sp.design.stop, stop_bend_deg: sp.design.stopDeg, arm_descent_deg: sp.design.alpha_deg, arm_mm: sp.design.La, riser_mm: sp.riser, hook_centreline_diameter_mm: 2 * sp.hookR, riser_angle_to_arm_deg: 90 };
 const items = Object.entries(want).map(([k, v]) => ({ name: k, design: v, measured: r3(meas[k]), tol: k.endsWith('deg') ? 0.5 : 0.01, pass: Math.abs(meas[k] - v) <= (k.endsWith('deg') ? 0.5 : 0.01) }));
 const slot = sp.tube_lumen_in, fits = (w) => w.inch[0] <= slot[0] && w.inch[1] <= slot[1];
 const arch = sectionOf(sp.arch.section);
 const check = {
-  source: 'assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after both bends)', case: sp.design.case,
+  source: 'assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after all bends)', case: sp.design.case,
   items, extra: Object.fromEntries(Object.entries(meas).map(([k, v]) => [k, r3(v)])),
   wire_fits_tube_lumen: { wire_in: sec.inch, lumen_in: slot, pass: fits(sec), play_in: [r3(slot[0] - sec.inch[0]), r3(slot[1] - sec.inch[1])] },
   arch_fits_bracket_slot: { wire_in: arch.inch, slot_in: sp.slot_in, pass: fits(arch), play_in: [r3(sp.slot_in[0] - arch.inch[0]), r3(sp.slot_in[1] - arch.inch[1])] },
@@ -77,12 +78,13 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}mm" height="${H
 <path d="${path_}" fill="none" stroke="#6f7884" stroke-width="${w.toFixed(3)}" stroke-linejoin="round"/>
 <path d="${path_}" fill="none" stroke="#111" stroke-width="0.06"/>
 ${dim(S.endA, S.clamp, 3, `IN TUBE ${S.clamp} mm`)}
-${dim(S.endA, S.b1, 6.5, `STRAIGHT ${sp.design.Ls.toFixed(1)} mm (this case)`)}
+${dim(S.endA, S.b0, 6.5, `TO STOP BEND ${(S.clamp + sp.design.exit).toFixed(1)} mm`)}
+${dim(S.arm0, S.b1, 10, `ARM ${sp.design.La.toFixed(1)} mm, ${sp.design.alpha_deg.toFixed(1)}° apical (this case)`)}
 ${dim(S.riser0, S.b2, 1.5, `RISER ${sp.riser} mm`, true)}
 <path d="${hp}" fill="none" stroke="#6f7884" stroke-width="${(2 * sec.b).toFixed(3)}"/><path d="${hp}" fill="none" stroke="#111" stroke-width="0.06"/>
 <text x="${hx - 2}" y="${hy - 2 * sp.hookR - 2}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">HOOK, SIDE VIEW (from mesial): ⌀ ${2 * sp.hookR} mm centreline, curls LINGUAL</text>
 <text x="1" y="${Hd - 9}" font-size="1.3" fill="#111" font-family="Helvetica,Arial">CK WIRE LAB EP02 · uprighting cantilever · ${sp.wire.material} ${sp.wire.section}″ · scale 1:1 (print at 100 %, check the 10 mm bar) · attachment ${sp.attachment}</text>
-<text x="1" y="${Hd - 6.5}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">x → mesial · y ↑ occlusal · B1 90° occlusal (Tweed) · B2 180° lingual hook (Bird Beak 139) · cut ${sp.tail} mm excess · total ${C.L.toFixed(1)} mm</text>
+<text x="1" y="${Hd - 6.5}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">x → mesial · y ↑ occlusal · STOP BEND ${sp.design.stopDeg}° apical + ${(sp.design.stopDeg - sp.design.alpha_deg).toFixed(1)}° back (Tweed) · B1 90° occlusal (Tweed) · B2 180° lingual hook (Bird Beak 139) · cut ${sp.tail} mm excess · total ${C.L.toFixed(1)} mm</text>
 <text x="1" y="${Hd - 4.2}" font-size="1.2" fill="#E56B52" font-family="Helvetica,Arial">THIS DEMO CASE ONLY — not a template for patients. Measure the patient and bend to those values.</text>
 <line x1="1" y1="${Hd - 1.5}" x2="11" y2="${Hd - 1.5}" stroke="#111" stroke-width="0.3"/><text x="12" y="${Hd - 1}" font-size="1.2" font-family="Helvetica,Arial">10 mm</text>
 </svg>`;
