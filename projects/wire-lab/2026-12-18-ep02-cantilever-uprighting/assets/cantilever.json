@@ -17,26 +17,14 @@
   0.028
  ],
  "rc": 0.396,
- "nance": {
-  "edgeR": 0.18,
-  "steps": [
-   3,
-   4,
-   5,
-   6
-  ]
- },
- "Lw": 6,
- "step": 4,
- "La": 19,
- "riser": 4,
+ "riser": 4.0,
  "hookR": 1.0,
  "tip": 0.4,
  "tubeLen": 4.0,
  "tubeOver": 1.0,
  "clinic": {
   "tilt_deg": 20,
-  "upright_to_deg": 6,
+  "upright_to_deg": 12.5,
   "extrusion_mm": 1.0,
   "anchor_intrusion_mm": 0.2,
   "bracketY": -4.2,
@@ -45,5 +33,27 @@
   "cr_root_fraction": 0.45
  },
  "space46_mm": 11.38,
+ "tweed": {
+  "edgeR": 0.18,
+  "faceW": 2.2,
+  "note": "schematic Tweed arch-bending beaks (design values; manufacturer catalogues not reachable from this environment). Fulcrum radius edgeR + a = rc."
+ },
+ "weingart": {
+  "note": "schematic Weingart utility plier (narrow tapered serrated beaks, angled tips); design values"
+ },
+ "tail": 6.0,
+ "attachment": "43-44",
+ "riser_note": "riser = height from the active arm to the archwire in the activated state; chosen so the arm stays apical to the 44/45 brackets (bracket half-height + clearance)",
+ "design": {
+  "Ls": 30.674,
+  "note": "Ls = straight part (in-tube 5 mm + tube exit to riser bend) solved in the film (designCase) so that the passive hook lies over the middle of the selected 43-44 interbracket gap of THIS demo dentition; recomputed at every film start; this copy is written for tools/design.mjs (template)",
+  "case": {
+   "attachment": "43-44",
+   "gap_width_mm": 3.652,
+   "exit_to_bend_mm": 25.674,
+   "drop_tube_axis_to_arch_at_point_mm": 10.481,
+   "passive_hook_below_arch_mm": 5.463
+  }
+ },
  "space46_source": "mesio-distal bbox of the Z-Anatomy 46 model (calibrated), the space of the missing tooth"
 }

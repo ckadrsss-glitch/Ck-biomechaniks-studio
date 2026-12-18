@@ -186,4 +186,43 @@ export function cutter(env, { a } = {}) {
   P.kind = 'cut'; return P.build(3.0);
 }
 
-export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter, nance: nancePlier };
+
+/** Tweed arch-bending plier (schematic, generic form): two long smooth FLAT beaks with parallel working faces and square
+ *  tips, for second- and third-order bends of rectangular wire. The wire is held across its small dimension between the
+ *  flat faces; the beak edge at x = 0 is the bend fulcrum (edge radius edgeR); the beaks cover the held wire x in [-w, 0].
+ *  Differs from rectPlier: longer slender beaks (about 14 mm), constant face width, square (not tapered) tips. Design values. */
+export function tweedPlier(env, { a, edgeR = 0.18, w = 2.2, tip = 1.6 } = {}) {
+  const P = new Plier('Tweed arch bending plier', env);
+  for (const side of [1, -1]) {
+    const zs = zsteps(JOINT_Z + 3.5, tip, 26);
+    const secs = zs.map((z) => {
+      const u = (z - (JOINT_Z + 3.5)) / (tip - (JOINT_Z + 3.5));
+      const hx = lerp(2.3, w / 2, Math.min(1, u * 1.6)), hy = lerp(1.6, 0.75, Math.pow(u, 0.7));
+      return rrect(-hx, side * (a + hy), hx, hy, Math.min(edgeR, hx * 0.5), 5);
+    });
+    P.addJaw(side, loft(secs, zs), P.mat.beak);
+  }
+  P.kind = 'tweed'; P.fulcrumR = edgeR + a; P.faceW = w; return P.build();
+}
+
+/** Weingart utility plier (schematic, generic form): narrow tapered beaks, tips angled (curved toward +X by `bend` over the
+ *  last 8 mm) with transverse serrations on the inner faces, for placing wire ends into tubes and brackets. Design values. */
+export function weingartPlier(env, { a, bend = 0.35, len = 16 } = {}) {
+  const P = new Plier('Weingart plier', env);
+  const z0 = JOINT_Z + 3.5, z1 = z0 + len - 3.5 + 1.2;
+  for (const side of [1, -1]) {
+    const zs = zsteps(z0, z1, 30);
+    const secs = zs.map((z) => {
+      const u = (z - z0) / (z1 - z0), cx = Math.max(0, z - (z1 - 8)) ** 2 * bend / 8;
+      const hx = lerp(2.1, 0.45, Math.pow(u, 0.8)), hy = lerp(1.5, 0.35, Math.pow(u, 0.8));
+      return rrect(cx, side * (a + hy), hx, hy, Math.min(0.25, hx * 0.5), 4);
+    });
+    P.addJaw(side, loft(secs, zs), P.mat.beak);
+    const ser = [];                              // serrations on the inner face near the tip
+    for (let k = 0; k < 6; k++) { const z = z1 - 0.6 - k * 0.55, cx = Math.max(0, z - (z1 - 8)) ** 2 * bend / 8, hx = lerp(2.1, 0.45, Math.pow((z - z0) / (z1 - z0), 0.8)); const g = new THREE.BoxGeometry(2 * hx * 0.95, 0.09, 0.16); g.translate(cx, side * (a + 0.06), z); ser.push(g.toNonIndexed()); }
+    const m = P.addJaw(side, mergeGeometries(ser), P.mat.dark); m.userData.beak = true;
+  }
+  P.kind = 'weingart'; P.tipZ = z1; P.bend = bend; return P.build(2.7);
+}
+
+export const LIBRARY = { rect: rectPlier, bird: birdBeak, loop: loopPlier, cut: cutter, nance: nancePlier, tweed: tweedPlier, weingart: weingartPlier };

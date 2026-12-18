@@ -1,31 +1,24 @@
 {
- "source": "assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after all four bends)",
+ "source": "assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after both bends)",
+ "case": {
+  "attachment": "43-44",
+  "gap_width_mm": 3.652,
+  "exit_to_bend_mm": 25.674,
+  "drop_tube_axis_to_arch_at_point_mm": 10.481,
+  "passive_hook_below_arch_mm": 5.463
+ },
  "items": [
   {
-   "name": "working_end_mm",
-   "design": 6,
-   "measured": 6,
-   "tol": 0.01,
-   "pass": true
-  },
-  {
-   "name": "step_mm",
-   "design": 4,
-   "measured": 4,
-   "tol": 0.01,
-   "pass": true
-  },
-  {
-   "name": "arm_mm",
-   "design": 19,
-   "measured": 19,
+   "name": "straight_part_mm",
+   "design": 30.674,
+   "measured": 30.674,
    "tol": 0.01,
    "pass": true
   },
   {
    "name": "riser_mm",
    "design": 4,
-   "measured": 3.996,
+   "measured": 3.997,
    "tol": 0.01,
    "pass": true
   },
@@ -37,24 +30,29 @@
    "pass": true
   },
   {
-   "name": "working_end_vs_arm_deg",
+   "name": "straight_part_straightness_deg",
    "design": 0,
-   "measured": 0,
+   "measured": 0.174,
+   "tol": 0.5,
+   "pass": true
+  },
+  {
+   "name": "riser_angle_to_straight_part_deg",
+   "design": 90,
+   "measured": 90,
    "tol": 0.5,
    "pass": true
   }
  ],
  "extra": {
-  "working_end_mm": 6,
-  "step_mm": 4,
-  "arm_mm": 19,
-  "riser_mm": 3.996,
+  "straight_part_mm": 30.674,
+  "riser_mm": 3.997,
   "hook_centreline_diameter_mm": 2,
-  "working_end_vs_arm_deg": 0,
-  "step_height_mm": 4.792,
-  "riser_height_mm": 4.392,
+  "straight_part_straightness_deg": 0.174,
+  "riser_angle_to_straight_part_deg": 90,
   "hook_out_of_plane_mm": -2,
-  "wire_total_mm": 38.408
+  "wire_total_mm": 38.838,
+  "blank_mm": 44.838
  },
  "wire_fits_tube_lumen": {
   "wire_in": [
@@ -86,6 +84,6 @@
    0.003
   ]
  },
- "note": "Demo dimensions for this 3D model (Z-Anatomy teeth). They are not universal: measure the patient (tube to 44/45 interbracket, vestibular depth) and adjust Lw, step, La, riser.",
+ "note": "THIS CASE ONLY (demo dentition, Z-Anatomy teeth). Not universal: choose the attachment point, measure tube exit -> point along the tube axis, the vertical difference tube axis -> arch and the hook, then bend.",
  "pass": true
 }

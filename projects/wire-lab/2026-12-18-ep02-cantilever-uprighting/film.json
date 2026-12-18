@@ -1,23 +1,74 @@
 {
- "title": "WIRE LAB EP02 — CANTILEVER: FABRICATION & MOLAR UPRIGHTING (47, lower right, 46 missing)",
- "topics": ["cantilever", "molar-uprighting", "one-couple", "force-system", "segmental-mechanics", "pliers", "wire", "anchorage"],
- "appliances": ["wire", "cantilever", "bracket", "tube"],
+ "title": "WIRE LAB EP02 — CANTILEVER: MEASURE · BEND · FIT · ACTIVATE — molar uprighting (47, 46 missing), individual design",
+ "topics": [
+  "cantilever",
+  "molar-uprighting",
+  "one-couple",
+  "force-system",
+  "segmental-mechanics",
+  "pliers",
+  "wire",
+  "anchorage"
+ ],
+ "appliances": [
+  "wire",
+  "cantilever",
+  "bracket",
+  "tube"
+ ],
  "anatomy": true,
  "scene_manifests": [],
- "geometry_reports": ["docs/qa/geometry_check.json", "docs/qa/qa_geometry_ep02.json"],
- "teeth": [43, 44, 45, 47],
- "studio": {"series": "wire-lab", "core": "legacy/ck-biomechanics-3d", "engine": "src/cantilever.js (own pure module)"},
+ "geometry_reports": [
+  "docs/qa/geometry_check.json",
+  "docs/qa/qa_geometry_ep02.json"
+ ],
+ "teeth": [
+  43,
+  44,
+  45,
+  47
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "src/cantilever.js (own pure module)"
+ },
  "duration_s": 40.0,
- "outro_t0": 37.9,
+ "outro_t0": 38.0,
  "voice": "none (author brief: plier / wire sounds + minimal music)",
- "status": "exported: outputs/wire-lab/CK_WIRE_LAB_EP02_CANTILEVER_MOLAR_UPRIGHTING_FINAL.mp4 (not in git)",
+ "status": "exported (major correction 2026-12-18): outputs/wire-lab/CK_WIRE_LAB_EP02_CANTILEVER_MOLAR_UPRIGHTING_FINAL.mp4 (not in git)",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
- "wire": {"cantilever": "TMA 0.017x0.025", "stabilising_segment": "SS 0.019x0.025 (43-44-45)", "slot_and_tube_lumen": "0.022x0.028"},
+ "wire": {
+  "cantilever": "TMA 0.017x0.025",
+  "stabilising_segment": "SS 0.019x0.025 (43-44-45)",
+  "slot_and_tube_lumen": "0.022x0.028"
+ },
  "evidence": {
-  "fabrication_geometry": "DESIGN (demo dimensions for the Z-Anatomy model, not universal)",
+  "fabrication_geometry": "DESIGN for THIS case (measured on the demo dentition; not a template)",
   "passive_and_activated_shapes_force_directions": "STATICS (planar elastica, one-couple, EI = 1, no material constants, no magnitudes on screen)",
   "force_value": "none shown: no validated value for this exact design (closest data: Jacob et al. 2021, different design)",
   "centre_of_resistance": "SCHEMATIC (0.45 root length below CEJ, labelled 'CR SCHEMATIC' on screen)",
-  "tooth_movement": "ILLUSTRATIVE (time-lapse, rigid poses, no FEM)"
+  "tooth_movement": "ILLUSTRATIVE (time-lapse, rigid poses, no FEM)",
+  "reference_example": "Tamer et al. 2020 Fig. 4 (75 gf x 16 mm = 1200 gf·mm): full text not reachable, not verified, not shown",
+  "lectures": "10-01 and 10-05 p. 7: not present in the session or the project",
+  "plier_models": "schematic generic forms (manufacturer catalogues not reachable)"
+ },
+ "tools": [
+  "millimetre ruler",
+  "Tweed arch bending pliers (riser bend)",
+  "Bird Beak 139 (hook)",
+  "hard-wire cutter (TMA excess)",
+  "Weingart pliers (insertion)",
+  "orthodontic dynamometer (principle, no reading)"
+ ],
+ "design": {
+  "attachment": "43-44 interbracket gap (selected)",
+  "straight_part_mm": 30.7,
+  "in_tube_mm": 5,
+  "exit_to_bend_mm": 25.7,
+  "riser_mm": 4,
+  "hook_diameter_mm": 2,
+  "activation_passive_offset_mm": 5.5,
+  "note": "THIS demo case only; solved from the measurement (src/film.js designCase)"
  }
 }

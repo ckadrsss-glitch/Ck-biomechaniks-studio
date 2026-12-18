@@ -22,17 +22,17 @@ import { worldTris, penetrations, inside } from '/engines/wire-lab/qa.js';
 import { project, arrow, momentArc, bendMarker, axisLine, pxPerMm } from '/engines/wire-lab/overlay.js';
 import { buildCantilever, finalTheta, integrate, placeI, rod3, solveHook, shapeWithF, loads, sectionOf } from './cantilever.js';
 import { WireMesh3 } from './wiremesh3.js';
-import { FPS, OUTRO_T0, SC, OPS, opTimes, HOOK, SHOW, SIDE, CHECK, INS, ACT, BIO, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
+import { FPS, OUTRO_T0, SC, isBench, SEL, MEAS, XFER, OPS, opTimes, CUT, DONE, SIDE, FIT, WEING, INS, ACT, BIO, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif';
 const TEETH = '/legacy/ck-biomechanics-3d/ck-assets/anatomy/teeth/zanatomy/';
 const SPEC = '../assets/cantilever.json';
 const INK = { blue: '#4AA3FF', blue2: '#2478C7', orange: '#FF9A3C', amber: '#FFB23E', gold: '#F2D06B', red: '#E56B52', white: '#ffffff', sub: 'rgba(235,242,255,0.78)', ghost: '#BFD9F2' };
 const D2R = Math.PI / 180;
-const PHI = { nance: 18 * D2R, bird: 10 * D2R };
+const PHI = { tweed: 16 * D2R, bird: 10 * D2R, weingart: 14 * D2R };
 const PIP = { x: 640, y: 262, s: 400 }, PQ = { x: 680, y: 530, s: 330 };
 const two = (n) => String(n).padStart(2, '0');
-const DIRW = { B1: 'GINGIVAL', B2: 'MESIAL', B3: 'OCCLUSAL', B4: 'LINGUAL' };
+const DIRW = { B1: 'OCCLUSAL', B2: 'LINGUAL' };
 
 function cr(p0, p1, p2, p3, t) { const t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); }
 function camAt(keys, t) {
@@ -63,13 +63,14 @@ export class Film {
     this.bgC = backgroundCanvas(); this.bgTex = new THREE.CanvasTexture(this.bgC); this.bgTex.colorSpace = THREE.SRGBColorSpace;
     this.spec = await fetch(new URL(SPEC, import.meta.url)).then((x) => x.json());
     this.sec = sectionOf(this.spec.wire.section); this.asec = sectionOf(this.spec.arch.section);
-    this.C = buildCantilever(this.spec);
+    await this.buildClinic();
+    this.designCase();                         // individual geometry from THIS case -> this.C
+    this.precomputeClinic();
     const fin = placeI(integrate(this.C, finalTheta(this.C)), 0, { x: 0, y: 0, h: 0 }); let xs = [], ys = [];
     for (let s = 0; s <= this.C.curl.s0; s += 0.1) { const q = fin(s); xs.push(q.x); ys.push(q.y); }
     this.A0 = { x: -(Math.max(...xs) + Math.min(...xs)) / 2, y: -(Math.max(...ys) + Math.min(...ys)) / 2 + 0.5, h: 0 };
     this.schedule();
     this.buildBench();
-    await this.buildClinic();
     this.buildGauge();
     this.buildCards();
     await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`), document.fonts.load('500 28px Inter')]);
@@ -82,13 +83,18 @@ export class Film {
     const C = this.C, byId = Object.fromEntries(C.B.map((b) => [b.id, b]));
     this.ops = OPS.map((o) => {
       const b = byId[o.b], m = { s0: C.S[o.meas[0]], s1: C.S[o.meas[1]] }; m.len = m.s1 - m.s0;
-      const deg = Math.round(Math.abs(b.angle) / D2R), mm = Math.round(m.len);
+      const deg = Math.round(Math.abs(b.angle) / D2R), mm = +m.len.toFixed(1);
       const op = { ...o, ...opTimes(o), b, bid: o.b, grip: b.s0, deg, meas: m, mm };
-      op.chip = `STEP ${two(o.n)} — ${o.name}`;
-      op.formula = o.tool === 'bird' ? `RULER ${mm} mm · BIRD BEAK 139 · ${deg}° ${DIRW[o.b]}` : o.ruler ? `RULER ${mm} mm · NANCE · ${deg}° ${DIRW[o.b]}` : `NANCE · ${o.step} mm STEP · ${deg}° ${DIRW[o.b]}`;
+      op.formula = `RULER ${mm} mm · ${o.tool === 'bird' ? 'BIRD BEAK 139' : 'TWEED'} · ${deg}° ${DIRW[o.b]}`;
       return op;
     });
-    this.steps = [...this.ops.map((o) => ({ n: o.n, t0: o.tM0, t1: o.tL, tB1: o.tB1, chip: o.chip, deg: o.deg })), { n: 5, t0: SC.check[0], t1: SC.check[1], tB1: SC.check[0] + 0.6, chip: 'STEP 05 — CHECK', deg: null }];
+    const tw = this.ops.find((o) => o.tool === 'tweed'), bd = this.ops.find((o) => o.tool === 'bird');
+    this.steps = [
+      { n: 1, t0: XFER[0], t1: XFER[1], tB1: XFER[1] - 0.2, chip: 'STEP 01 — TRANSFER THE MEASUREMENT', deg: 'mm' },
+      { n: 2, t0: tw.tM0, t1: tw.tL, tB1: tw.tB1, chip: 'STEP 02 — RISER BEND', deg: '90°', formula: tw.formula },
+      { n: 3, t0: bd.tM0, t1: bd.tL, tB1: bd.tB1, chip: 'STEP 03 — HOOK', deg: '180°', formula: bd.formula },
+      { n: 4, t0: CUT.in[0] - 0.2, t1: DONE[0], tB1: CUT.snap, chip: 'STEP 04 — CUT THE EXCESS', deg: 'cut', formula: 'HARD-WIRE CUTTER · BEHIND THE HOOK' },
+    ];
   }
   thAt(t) {
     const th = {}; for (const o of this.ops) th[o.bid] = o.b.angle * easeInOut((t - o.tB0) / (o.tB1 - o.tB0));
@@ -96,7 +102,7 @@ export class Film {
   }
   benchAt(t) {
     const th = this.thAt(t), at = placeI(integrate(this.C, th), 0, this.A0);
-    return { at, f3: rod3(this.C, at, th.B4, 0), th };
+    return { at, f3: rod3(this.C, at, th.B2, 0), th };
   }
 
   // =================================================================================================================
@@ -106,13 +112,14 @@ export class Film {
     const S = this.bench = new THREE.Scene(); S.environment = this.env; this.lights(S);
     this.wireMat = wireMaterial(this.menv);
     this.wire = new WireMesh3(this.sec, this.wireMat, { n: 900 }); S.add(this.wire.mesh);
-    const gm = new THREE.MeshBasicMaterial({ color: INK.ghost, transparent: true, opacity: 0, depthWrite: false });
-    this.ghost = new WireMesh3(this.sec, gm, { n: 500 }); S.add(this.ghost.mesh);
+    const om = wireMaterial(this.menv); om.transparent = true;
+    this.offcut = new WireMesh3(this.sec, om, { n: 120 }); this.offcut.mesh.visible = false; S.add(this.offcut.mesh);
     const fin = placeI(integrate(this.C, finalTheta(this.C)), 0, this.A0); this.finF3 = rod3(this.C, fin, Math.PI, -0.7); this.finAt = fin;
     const a = this.sec.a, sp = this.spec;
     this.pliers = {
-      nance: LIBRARY.nance(this.menv, { a, edgeR: sp.nance.edgeR, steps: sp.nance.steps }),
+      tweed: LIBRARY.tweed(this.menv, { a, edgeR: sp.tweed.edgeR, w: sp.tweed.faceW }),
       bird: LIBRARY.bird(this.menv, { a: this.sec.b, rBeak: this.C.R - this.sec.b, side: -1 }),
+      cut: LIBRARY.cut(this.menv, { a: this.sec.b }),
     };
     for (const p of Object.values(this.pliers)) { p.visible = false; S.add(p); }
     this.ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 2000);
@@ -128,25 +135,29 @@ export class Film {
   }
   gripFrame(o, at) { const g = at(o.grip); return { x: g.x, y: g.y, h: g.h }; }
   rig(g, x, y, z = 0) { const c = Math.cos(g.h), s = Math.sin(g.h); return new THREE.Vector3(g.x + c * x - s * y, g.y + s * x + c * y, z); }
-  stepZ(w = 5) { const L = this.pliers.nance.steps.find((q) => q.w === w) ?? this.pliers.nance.steps[2]; return (L.z0 + L.z1) / 2; }
-  /** Nance: in-plane bends, beak axis = world z, plier still while the free (mesial) side wraps the step edge */
-  nancePose(t, at) {
-    const p = this.pliers.nance, ops = this.ops.filter((o) => o.tool === 'nance'), first = ops[0];
-    let o = ops.find((q) => t >= q.tIn0 && t <= q.tL), g, v = 0, open = PHI.nance;
-    if (t < first.tIn1) {
-      o = first; g = this.gripFrame(o, at); v = keyed([[HOOK.plierIn[0], 0], [HOOK.plierIn[0] + 0.55, 1], [HOOK.plierIn[1], 2]], t);
-      open = keyed([[SHOW.whole[0] + 0.15, PHI.nance], [SHOW.whole[0] + 0.55, 0], [SHOW.whole[0] + 0.8, 0], [SHOW.whole[1] - 0.1, PHI.nance]], t);
-      if (t >= first.tC0) open = keyed([[first.tC0, PHI.nance], [first.tC1, 0]], t);
-    } else if (o) {
-      g = this.gripFrame(o, at);
-      v = keyed([[o.tIn0, 0], [lerp(o.tIn0, o.tIn1, 0.55), 1], [o.tIn1, 2]], t);
-      if (t > o.tO) v = keyed([[o.tO, 2], [lerp(o.tO, o.tL, 0.45), 1], [o.tL, 0]], t);
-      open = keyed([[o.tC0, PHI.nance], [o.tC1, 0], [o.tB1, 0], [o.tO, PHI.nance]], t);
-    }
-    p.visible = !!g && v > 0.01; if (!p.visible) return null;
-    const back = v >= 1 ? (2 - v) * 8 : 8, slide = v >= 1 ? 0 : (1 - v) * 80, zs = this.stepZ(o.step);
+  /** Tweed: in-plane bends, beak axis = world z (flat faces across the small dimension), plier still while the free
+   *  (downstream) side wraps the beak edge */
+  tweedPose(t, at) {
+    const p = this.pliers.tweed, o = this.ops.find((q) => q.tool === 'tweed' && t >= q.tIn0 && t <= q.tL);
+    p.visible = !!o; if (!o) return null;
+    const g = this.gripFrame(o, at);
+    let v = keyed([[o.tIn0, 0], [lerp(o.tIn0, o.tIn1, 0.55), 1], [o.tIn1, 2]], t); if (t > o.tO) v = keyed([[o.tO, 2], [lerp(o.tO, o.tL, 0.45), 1], [o.tL, 0]], t);
+    const open = keyed([[o.tC0, PHI.tweed], [o.tC1, 0], [o.tB1, 0], [o.tO, PHI.tweed]], t);
+    p.visible = v > 0.01; if (!p.visible) return null;
+    const back = v >= 1 ? (2 - v) * 8 : 8, slide = v >= 1 ? 0 : (1 - v) * 80, zs = 1.6 - 0.35;   // wire 0.35 mm behind the square tips
     p.position.set(g.x, g.y - slide, -back - zs); p.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), g.h); p.mandrel = 0; p.setOpen(open); p.updateMatrixWorld(true);
     return { o, g, v, engaged: v > 1.98 };
+  }
+  /** hard-wire cutter at the end of the tip (s = L), blades on the excess side; X = -tangent, Y = in-plane normal, Z = beak axis (from buccal) */
+  cutPose(t, f3) {
+    const p = this.pliers.cut; if (!(t >= CUT.in[0] && t <= CUT.out[1])) { p.visible = false; return null; }
+    const v = t < CUT.in[1] ? easeOut((t - CUT.in[0]) / (CUT.in[1] - CUT.in[0])) : t > CUT.out[0] ? 1 - easeInOut((t - CUT.out[0]) / (CUT.out[1] - CUT.out[0])) : 1;
+    const open = t < CUT.snap - 0.12 ? 22 * D2R : t < CUT.snap ? 22 * D2R * (1 - (t - CUT.snap + 0.12) / 0.12) : t < CUT.out[0] ? 0 : 22 * D2R * easeOut((t - CUT.out[0]) / 0.2);
+    // beaks approach from the far side of the tail and point toward the riser, tips only 0.5 mm past the wire (riser 2 mm away)
+    const q = f3(this.C.L), X = V3(q.t).negate().normalize(), Y = V3(q.u).normalize(), Z = new THREE.Vector3().crossVectors(X, Y).normalize();
+    const toRiser = V3(f3(this.C.S.riser0 + this.spec.riser / 2).p).sub(V3(q.p)); if (Z.dot(toRiser) < 0) { Y.negate(); Z.negate(); }
+    p.visible = v > 0.01; p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); p.position.copy(V3(q.p)).addScaledVector(Z, -1.7 - 30 * (1 - v)); p.setOpen(open); p.updateMatrixWorld(true);
+    return { q };
   }
   /** Bird Beak 139 for the out-of-plane hook: X = riser tangent, Y = buccal (+z), Z = X x Y (beak axis, tips mesial);
    *  round beak (lower jaw, -Y) on the lingual = inside of the curl */
@@ -163,13 +174,14 @@ export class Film {
   }
   renderBench(t, cam = true) {
     const { at, f3 } = this.benchAt(t); this.benchAt_ = at; this.benchF3 = f3;
-    this.wire.update(f3, 0, this.C.L);
-    const ga = win(t, HOOK.ghost[0], HOOK.ghost[1], 0.18, 0.3) * 0.45;
-    this.ghost.mesh.visible = ga > 0.01; if (ga > 0.01) { this.ghost.update(this.finF3, 0, this.C.L); this.ghost.mesh.material.opacity = ga; }
-    this.active = { nance: this.nancePose(t, at), bird: this.birdPose(t, f3) };
+    this.wire.update(f3, 0, t < CUT.snap ? this.C.Lblank : this.C.L);
+    const fa = t >= CUT.snap ? 1 - smooth((t - CUT.fall[0]) / (CUT.fall[1] - CUT.fall[0])) : 0;   // off-cut falls away
+    this.offcut.mesh.visible = fa > 0.01;
+    if (fa > 0.01) { const u = (t - CUT.snap), dy = -30 * u * u - 2 * u; this.offcut.update((s) => { const q = f3(s); return { ...q, p: [q.p[0], q.p[1] + dy, q.p[2]] }; }, this.C.L + 0.05, this.C.Lblank); this.offcut.mesh.material.opacity = fa; }
+    this.active = { tweed: this.tweedPose(t, at), bird: this.birdPose(t, f3), cut: this.cutPose(t, f3) };
     if (!cam) return;
     const side = t >= SIDE[0] && t < SIDE[1];
-    const C = t >= SC.tool[0] && t < SC.tool[1] ? this.showCam(t, at) : side ? this.sideCam(t) : this.orthoCam(t);
+    const C = side ? this.sideCam(t) : this.orthoCam(t);
     this.benchCam = C; this.isSide = side;
     if (!this.noRender) { this.renderer.clippingPlanes = side ? this.sideClip() : C === this.ortho ? this.clipBack : []; this.renderer.render(this.bench, C); this.renderer.clippingPlanes = []; }
   }
@@ -178,16 +190,16 @@ export class Film {
     if (this._fk) return this._fk;
     const K = [], at = (t, cx, cy, h) => K.push({ t, cx, cy, h }), fin = this.finAt;
     const st = placeI(integrate(this.C, {}), 0, this.A0);
-    const xm = st(this.C.L / 2).x; at(0, xm, -1.5, (this.C.L + 8) * H / W); at(SC.hook[1], xm, -1.5, (this.C.L + 8) * H / W);
+    const xm = st(this.C.Lblank / 2).x, hW = (this.C.Lblank + 10) * H / W; at(XFER[0], xm, -1.5, hW); at(XFER[1] - 0.05, xm, -1.5, hW);
     for (const o of this.ops) {
       const f = this.benchAt(o.tIn0 + 0.01).at, pts = [f(o.meas.s0), f(o.meas.s1), f(o.grip), f(o.grip + 3)];
       const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y), dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
       const h = Math.max(30, (dx + 10) * H / W, dy + 20), cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2 - 0.04 * h;
-      at(o.n === 1 ? SC.tool[1] - 0.01 : o.t + 0.15, cx, cy, h); at(o.tL - 0.45, cx, cy, h);
+      at(o.t + 0.15, cx, cy, h); at(o.tL - 0.45, cx, cy, h);
     }
     let xs = [], ys = []; for (let s = 0; s <= this.C.curl.s0; s += 0.2) { const q = fin(s); xs.push(q.x); ys.push(q.y); }
     const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2, h = (Math.max(...xs) - Math.min(...xs) + 11) * H / W;
-    at(SC.check[0] - 0.4, cx, cy + 0.06 * h, h); at(SC.check[1], cx, cy + 0.06 * h, h);
+    at(DONE[0] - 0.1, cx, cy + 0.06 * h, h); at(DONE[1], cx, cy + 0.06 * h, h);
     return (this._fk = K);
   }
   orthoCam(t) {
@@ -198,23 +210,16 @@ export class Film {
   /** section plane for the side view: everything mesial of the hook plane (+0.5 mm) is cut away (beak tips, plier body) */
   sideClip() { const o = this.ops.find((q) => q.side), x0 = this.finAt(o.grip).x; return [new THREE.Plane(new THREE.Vector3(-1, 0, 0), x0 + 0.5)]; }
   /** side view (from mesial, looking distally): the hook curl lies in this view plane; screen right = lingual */
-  sideCam(t, cam = this.ortho, hgt = 19) {
-    const o = this.ops.find((q) => q.side), q = this.finAt(o.grip), yc = q.y + 0.2, zc = -1.2, hh = hgt / 2, hw = hh * W / H;
+  sideCam(t, cam = this.ortho, hgt = 23) {
+    const o = this.ops.find((q) => q.side), q = this.finAt(o.grip), yc = q.y + 2.6, zc = -1.2, hh = hgt / 2, hw = hh * W / H;
     cam.left = -hw; cam.right = hw; cam.top = hh; cam.bottom = -hh; cam.position.set(q.x + 300, yc, zc); cam.up.set(0, 1, 0); cam.lookAt(q.x, yc, zc);
     cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.frame = { cx: -zc, cy: yc, h: hgt, hw, hh }; return cam;
   }
-  showCam(t, at) {
-    const g = this.gripFrame(this.ops[0], at), u = easeInOut((t - (SHOW.steps[0] - 0.35)) / 0.8);
-    const pos = [lerp(-260, -3.0, u), lerp(-40, 30, u), lerp(-56, 1.6, u)], tgt = [lerp(0, -3.0, u), 0, lerp(-36, 0.9, u)];
-    const C = this.persp; C.fov = 28; C.position.copy(this.rig(g, ...pos)); C.up.set(0, 0, 1); C.lookAt(this.rig(g, ...tgt)); C.updateProjectionMatrix(); C.updateMatrixWorld();
-    this.frame = null; return C;
-  }
-
   // ---------- bench overlays ------------------------------------------------------------------------------------------
   P(cam, p) { return project(cam, p, W, H); }
   grid(t) {
     const fr = this.frame; if (!fr) return;
-    const a = (1 - win(t, SC.tool[0] - 0.2, SC.tool[1] + 0.2, 0.2, 0.2)) * (1 - smooth((t - (SC.check[1] - 0.1)) / 0.2));
+    const a = 1 - smooth((t - (DONE[1] - 0.15)) / 0.2);
     if (a <= 0.01) return;
     const x = this.ctx, k = H / fr.h, X = (wx) => (wx - (fr.cx - fr.hw)) * k, Y = (wy) => (fr.cy + fr.hh - wy) * k;
     x.save(); x.globalAlpha = a;
@@ -248,6 +253,16 @@ export class Film {
     if (alpha <= 0.01) return; const x = this.ctx; x.save(); x.globalAlpha = alpha; x.font = `700 ${size}px ${F}`; x.textAlign = align; x.textBaseline = 'middle';
     if ('letterSpacing' in x) x.letterSpacing = '2px'; x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 10; x.fillStyle = color; x.fillText(s, p.x + dx, p.y + dy); x.restore();
   }
+  /** leader line from an anatomical point to a label placed in free space (labels never sit on the teeth) */
+  callout(p, l, s, { alpha = 1, color = '#ffffff', size = 26, align = 'center' } = {}) {
+    if (alpha <= 0.01) return; const x = this.ctx; x.save(); x.globalAlpha = alpha * 0.75; x.strokeStyle = color; x.lineWidth = 2; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(l.x, l.y + (l.y > p.y ? -size * 0.9 : 10)); x.stroke();
+    x.globalAlpha = alpha; x.fillStyle = color; x.beginPath(); x.arc(p.x, p.y, 5, 0, 7); x.fill(); x.restore();
+    this.tag(l, s, { alpha, dy: 0, color, size, align });
+  }
+  badge(p, n, { alpha = 1, color = INK.blue } = {}) {
+    if (alpha <= 0.01) return; const x = this.ctx; x.save(); x.globalAlpha = alpha; x.fillStyle = 'rgba(8,14,24,0.9)'; x.strokeStyle = color; x.lineWidth = 3; x.beginPath(); x.arc(p.x, p.y, 19, 0, 7); x.fill(); x.stroke();
+    x.font = `800 22px ${F}`; x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(n), p.x, p.y + 1); x.restore();
+  }
   dot(p, { r = 8, alpha = 1, color = '#ffffff', glow = INK.blue } = {}) { if (alpha <= 0.01) return; const x = this.ctx; x.save(); x.globalAlpha = alpha; x.fillStyle = color; x.shadowColor = glow; x.shadowBlur = 14; x.beginPath(); x.arc(p.x, p.y, r, 0, 7); x.fill(); x.restore(); }
   mark(cam, at, s, alpha) {
     if (alpha <= 0.01) return; const q = at(s), n = { x: -Math.sin(q.h), y: Math.cos(q.h) };
@@ -278,21 +293,30 @@ export class Film {
     x.restore();
   }
   overlayBench(t) {
-    const x = this.ctx, C = this.benchCam, at = this.benchAt_;
-    if (t >= SC.tool[0] && t < SC.tool[1]) return this.overlayShow(t, at);
+    const x = this.ctx, C = this.benchCam, at = this.benchAt_, S = this.C.S;
+    if (t < XFER[1] + 0.3) {   // STEP 01: the values measured in the mouth are marked on the straight blank
+      const a = win(t, XFER[0], XFER[1] + 0.25, 0.2, 0.25), A = at(0);
+      const mk = [[S.clamp, 'IN TUBE', '#ffffff'], [S.b1, 'TO RISER BEND', INK.blue], [S.riser0 + this.spec.riser, 'RISER TOP', '#ffffff']];
+      this.ruler(C, A, at(this.C.Lblank), a, 1); this.dot(this.P(C, A), { alpha: a });
+      mk.forEach(([sm, lab, col], i) => {
+        const ai = a * smooth((t - XFER[0] - 0.3 - 0.4 * i) / 0.25), p = this.P(C, at(sm)); this.mark(C, at, sm, ai);
+        this.tag(p, `${lab} ${sm.toFixed(1)} mm`, { alpha: ai, dy: -70 - 52 * i, color: col, size: 26 });
+      });
+      this.text('VALUES FROM THIS CASE · NOT A TEMPLATE', 24, 1500, { w: 600, a: a * smooth((t - XFER[0] - 1.2) / 0.3), sp: 2, color: INK.sub });
+    }
     for (const o of this.ops) {
       if (t < o.tM0 - 0.05 || t > o.tL + 0.3) continue;
       const g = this.gripFrame(o, at), sideNow = this.isSide;
       if (!sideNow || o.tool !== 'bird') {
         const a = win(t, o.tM0, o.tool === 'bird' ? SIDE[0] : o.tB0 + 0.1, 0.2, 0.3), grow = easeInOut((t - o.tM0) / 0.65), m = o.meas;
         const A = at(m.s0), Bp = at(m.s0 + (m.s1 - m.s0) * grow), side = this.dimSide(o, at);
-        if (o.ruler) this.ruler(C, A, at(m.s1), a * smooth((t - o.tM0) / 0.3), side);
+        if (o.ruler) this.ruler(C, A, at(m.s1), a * smooth((t - o.tM0) / 0.3) * (1 - smooth((t - o.tIn1 + 0.15) / 0.25)), side);
         this.dimLine(C, A, Bp, grow > 0.98 ? `${o.mm} mm` : '', { side: -side, alpha: a, off: 1.4 });
         this.dot(this.P(C, A), { alpha: a }); this.mark(C, at, m.s1, a * smooth((t - o.tM0 - 0.45) / 0.2));
       }
       const act = this.active[o.tool];
-      if (o.tool === 'nance' && act && act.o === o) {
-        const a = win(t, o.tIn1 - 0.1, o.tO + 0.1, 0.2, 0.2); this.stepOutline(C, g, o.step, a, o.gauge ? `${o.step} mm STEP` : '', this.pliers.nance.steps.find((q) => q.w === o.step)?.t);
+      if (o.tool === 'tweed' && act && act.o === o) {
+        const a = win(t, o.tIn1 - 0.1, o.tO + 0.1, 0.2, 0.2); this.stepOutline(C, g, this.spec.tweed.faceW, a, 'BEAK EDGE = BEND POINT', 0.75);
       }
       const ba = win(t, o.tC1 - 0.05, o.tB1 + 0.25, 0.12, 0.2);
       if (ba > 0.01) {
@@ -312,41 +336,19 @@ export class Film {
         const ab = win(t, o.tL - 0.2, SIDE[1], 0.2, 0.15); this.tag(p, 'BUCCAL', { alpha: ab * 0.9, dx: -250, dy: 300, size: 24 }); this.tag(p, 'LINGUAL', { alpha: ab * 0.9, dx: 250, dy: 300, size: 24 });
       }
     }
-    const da = win(t, SC.check[0] - 0.1, SC.check[1] + 0.1, 0.3, 0.25); if (da > 0.01) this.overlayCheck(da, t);
+    if (this.isSide && t >= CUT.in[0] - 0.3 && t < CUT.out[1]) { const p = this.P(C, V3(this.benchF3(this.C.L).p)); this.tag(p, 'CUT', { alpha: win(t, CUT.in[0], CUT.out[1], 0.2, 0.2), dx: 130, dy: 0, color: INK.blue, size: 30, align: 'left' }); }
+    const da = win(t, DONE[0], DONE[1] + 0.1, 0.3, 0.25); if (da > 0.01) this.overlayCheck(da, t);
   }
   dimSide(o, at) {
-    const m = o.meas, A = at(m.s0), B = at(m.s1), cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2, n = { x: -(B.y - A.y), y: B.x - A.x }, mid = this.finAt(this.C.S.arm0 + 8);
+    const m = o.meas, A = at(m.s0), B = at(m.s1), cx = (A.x + B.x) / 2, cy = (A.y + B.y) / 2, n = { x: -(B.y - A.y), y: B.x - A.x }, mid = this.finAt(this.C.S.b1 + 2);
     return -(Math.sign(n.x * (cx - mid.x) + n.y * (cy - mid.y)) || 1);
   }
   overlayCheck(a, t) {
-    const C = this.benchCam, f = this.finAt ? this.benchAt_ : null, S = this.C.S;
-    if (!f) return;
-    const A = f(S.endA), B1 = f(S.b1), arm0 = f(S.arm0), b3 = f(S.b3), top = f(S.b4);
-    this.dimLine(C, A, B1, 'WORKING END 6 mm', { side: -1, alpha: a, off: 2.4, font: `700 30px ${F}`, labelOff: 34 });
-    this.dimLine(C, arm0, b3, `ARM ${Math.round(S.b3 - S.arm0)} mm`, { side: 1, alpha: a, off: 2.2, font: `700 30px ${F}`, labelOff: 34 });
-    this.tag(this.P(C, top), `HOOK ⌀ ${2 * this.C.R} mm`, { alpha: a, dy: -64, color: '#ffffff', size: 30 });
-    // side view of the hook (picture-in-picture, rendered in renderTime)
-    const pa = win(t, CHECK.pip[0], CHECK.pip[1], 0.25, 0.2); if (pa <= 0.01) return;
-    const x = this.ctx; x.save(); x.globalAlpha = pa;
-    x.fillStyle = 'rgba(10,16,26,0.92)'; x.strokeStyle = 'rgba(120,170,230,0.55)'; x.lineWidth = 2; x.beginPath(); x.roundRect(PQ.x - 6, PQ.y - 6, PQ.s + 12, PQ.s + 12, 14); x.fill(); x.stroke();
-    x.drawImage(this.pipCv, PQ.x, PQ.y, PQ.s, PQ.s);
-    x.font = `700 20px ${F}`; x.fillStyle = '#ffffff'; x.textAlign = 'left'; x.textBaseline = 'top'; if ('letterSpacing' in x) x.letterSpacing = '1px'; x.fillText('HOOK · SIDE VIEW', PQ.x + 14, PQ.y + 12);
-    x.restore();
-  }
-  overlayShow(t, at) {
-    const C = this.benchCam, g = this.gripFrame(this.ops[0], at), P = (u, v, w) => this.P(C, this.rig(g, u, v, w));
-    const a1 = win(t, SHOW.whole[0] + 0.3, SHOW.steps[0] - 0.1, 0.25, 0.2);
-    this.tag(P(0, 0, -15), 'HINGE', { alpha: a1, dx: 120, dy: 0, align: 'left', color: '#ffffff', size: 28 });
-    this.tag(P(0, 14, -100), 'HANDLES', { alpha: a1, dx: 110, dy: 0, align: 'left', color: '#ffffff', size: 28 });
-    this.tag(P(0, 0, 1.5), 'STEPPED BEAKS', { alpha: a1, dx: 120, dy: 150, align: 'left', color: '#ffffff', size: 28 });
-    const a2 = win(t, SHOW.steps[0] + 0.35, SHOW.steps[1] + 0.05, 0.25, 0.15), lv = this.pliers.nance.steps;
-    if (a2 <= 0.01) return;
-    lv.forEach((L) => {
-      const zc = (L.z0 + L.z1) / 2, sel = L.w === 6, col = sel ? INK.blue : 'rgba(235,242,255,0.9)';
-      this.dimLine(C, this.rig(g, -L.w, 2.0, zc), this.rig(g, 0, 2.0, zc), '', { side: 1, off: 0, alpha: a2 * (sel ? 1 : 0.75), color: col });
-      this.tag(P(-L.w, 2.0, zc), `${L.w} mm`, { alpha: a2, dx: -24, dy: 0, align: 'right', color: col, size: sel ? 34 : 28 });
-    });
-    this.tag(P(0, 2.0, this.stepZ(6)), 'WORKING STEP', { alpha: a2, dx: 26, dy: 0, align: 'left', color: INK.blue, size: 26 });
+    const C = this.benchCam, f = this.benchAt_, S = this.C.S; if (!f) return;
+    this.dimLine(C, f(S.endA), f(S.b1), `STRAIGHT ${S.b1.toFixed(1)} mm`, { side: 1, alpha: a, off: 2.4, font: `700 30px ${F}`, labelOff: 34 });
+    this.dimLine(C, f(S.riser0), f(S.b2), `RISER ${this.spec.riser} mm`, { side: -1, alpha: a, off: 2.0, font: `700 28px ${F}`, labelOff: 30 });
+    this.tag(this.P(C, f(S.b2)), `HOOK ⌀ ${2 * this.C.R} mm`, { alpha: a, dy: -64, color: '#ffffff', size: 30 });
+    this.text('THIS CASE ONLY · REMEASURE EVERY PATIENT', 24, 1500, { w: 640, a, sp: 2, color: INK.sub });
   }
   // ---------- tool cards: name + working part, before each tool is first used ---------------------------------------------
   buildCards() {
@@ -359,10 +361,14 @@ export class Film {
       obj.removeFromParent(); obj.position.copy(sv.p); obj.quaternion.copy(sv.q); obj.visible = vis; parent?.add(obj);
     };
     shoot('bird', this.pliers.bird, (p, C) => { p.position.set(0, 0, 0); p.quaternion.identity(); p.setOpen(PHI.bird); C.position.set(-380, -60, -45); C.up.set(0, 0.7, 0.7); C.lookAt(0, 0, -45); C.updateProjectionMatrix(); });
+    shoot('tweed', this.pliers.tweed, (p, C) => { p.position.set(0, 0, 0); p.quaternion.identity(); p.setOpen(PHI.tweed); C.position.set(-380, -60, -45); C.up.set(0, 0.7, 0.7); C.lookAt(0, 0, -45); C.updateProjectionMatrix(); });
+    shoot('cut', this.pliers.cut, (p, C) => { p.position.set(0, 0, 0); p.quaternion.identity(); p.setOpen(0.3); C.position.set(-380, -60, -45); C.up.set(0, 0.7, 0.7); C.lookAt(0, 0, -45); C.updateProjectionMatrix(); });
+    shoot('weingart', this.weing, (p, C) => { p.position.set(0, 0, 0); p.quaternion.identity(); p.setOpen(PHI.weingart); C.position.set(-380, -60, -45); C.up.set(0, 0.7, 0.7); C.lookAt(0, 0, -45); C.updateProjectionMatrix(); });
     shoot('gauge', this.gauge, (g, C) => { g.position.set(0, 0, 0); g.quaternion.identity(); g.traverse((m) => { if (m.isMesh) m.material.opacity = 1; }); C.position.set(10, 36, 105); C.up.set(0, 1, 0); C.lookAt(10, 0, 0); C.updateProjectionMatrix(); });
   }
   card(t, k, t0, t1, lines, sub) {
     const a = win(t, t0, t1, 0.2, 0.2); if (a <= 0.01) return;
+    if (!isBench(t)) return this.cardStrip(a, k, lines, sub);
     const x = this.ctx; x.save(); x.globalAlpha = a;
     x.fillStyle = 'rgba(10,16,26,0.92)'; x.strokeStyle = 'rgba(120,170,230,0.55)'; x.lineWidth = 2; x.beginPath(); x.roundRect(PIP.x - 6, PIP.y - 6, PIP.s + 12, PIP.s + 12, 14); x.fill(); x.stroke();
     if (k === 'ruler') {
@@ -375,14 +381,27 @@ export class Film {
     x.fillStyle = INK.blue; x.font = `700 18px ${F}`; x.fillText('TOOL', PIP.x + PIP.s / 2 + 34, PIP.y + PIP.s - 40);
     x.restore();
   }
+  cardStrip(a, k, lines, sub) {
+    const x = this.ctx, R = { x: 330, y: 560, w: 420, h: 150 }; x.save(); x.globalAlpha = a;
+    x.fillStyle = 'rgba(10,16,26,0.92)'; x.strokeStyle = 'rgba(120,170,230,0.55)'; x.lineWidth = 2; x.beginPath(); x.roundRect(R.x, R.y, R.w, R.h, 14); x.fill(); x.stroke();
+    if (k === 'ruler') { const x0 = R.x + 14, y0 = R.y + 52, w = 118; x.fillStyle = '#c9d2dc'; x.fillRect(x0, y0, w, 40); x.strokeStyle = '#1b2430'; for (let i = 0; i <= 20; i++) { x.lineWidth = i % 5 ? 1 : 1.8; x.beginPath(); x.moveTo(x0 + 6 + i * 5.3, y0); x.lineTo(x0 + 6 + i * 5.3, y0 + (i % 5 ? 10 : 17)); x.stroke(); } }
+    else x.drawImage(this.cards[k], 0, (H - W) / 2, W, W, R.x + 4, R.y + 4, R.h - 8, R.h - 8);
+    x.font = `800 22px ${F}`; x.fillStyle = '#ffffff'; x.textAlign = 'left'; x.textBaseline = 'top'; if ('letterSpacing' in x) x.letterSpacing = '1px';
+    lines.forEach((l, i) => x.fillText(l, R.x + R.h + 10, R.y + 18 + i * 28));
+    x.font = `600 16px ${F}`; x.fillStyle = INK.sub; sub.slice(0, 2).forEach((l, i) => x.fillText(l, R.x + R.h + 10, R.y + 30 + lines.length * 28 + i * 21));
+    x.restore();
+  }
   toolCards(t) {
-    const r = this.ops.find((o) => o.ruler), b = this.ops.find((o) => o.tool === 'bird');
-    this.card(t, 'ruler', r.tM0, r.tM1, ['MILLIMETRE', 'RULER'], ['MEASURES THE', 'ACTIVE ARM']);
+    const b = this.ops.find((o) => o.tool === 'bird'), tw = this.ops.find((o) => o.tool === 'tweed');
+    this.card(t, 'ruler', MEAS.tube[0], MEAS.axis[0] + 0.6, ['MILLIMETRE', 'RULER'], ['MEASURE ON THE', 'DENTITION FIRST']);
+    this.card(t, 'tweed', tw.tM0, tw.tIn1 + 0.3, ['TWEED ARCH', 'BENDING', 'PLIERS'], ['FLAT BEAKS', 'SQUARE EDGE', '= BEND POINT']);
     this.card(t, 'bird', SIDE[0] + 0.05, b.tIn1 + 0.3, ['139', 'BIRD BEAK', 'PLIER'], ['ROUND BEAK', 'FORMS THE HOOK']);
+    this.card(t, 'cut', CUT.in[0] - 0.35, CUT.out[0], ['HARD-WIRE', 'CUTTER'], ['FOR RECTANGULAR', 'TMA WIRE']);
+    this.card(t, 'weingart', WEING.in[0] - 0.1, INS.cant[0] + 0.9, ['WEINGART', 'PLIERS'], ['SERRATED ANGLED TIPS', 'GUIDE THE END', 'INTO THE TUBE']);
     this.card(t, 'gauge', ACT.gauge[0], ACT.lift[0] + 0.35, ['ORTHODONTIC', 'DYNAMOMETER'], ['PUSH-PULL GAUGE', 'SCHEMATIC MODEL']);
   }
   sequenceStrip(t) {
-    const a = win(t, SC.bending[0] + 0.1, SC.check[1], 0.3, 0.3); if (a <= 0.01) return;
+    const a = win(t, SC.bending[0] + 0.1, DONE[1], 0.3, 0.3); if (a <= 0.01) return;
     const x = this.ctx, x0 = 78, y0 = 600, dx = 72;
     x.save(); x.globalAlpha = a; x.textAlign = 'center'; x.textBaseline = 'middle';
     this.steps.forEach((q, i) => {
@@ -390,7 +409,7 @@ export class Film {
       x.lineWidth = 3; x.strokeStyle = cur || done ? INK.blue : 'rgba(200,215,235,0.45)'; x.fillStyle = done ? INK.blue2 : 'rgba(12,18,28,0.7)';
       x.beginPath(); x.arc(cx, y0, cur ? 27 : 23, 0, 7); x.fill(); x.stroke();
       x.font = `700 24px ${F}`; x.fillStyle = done || cur ? '#ffffff' : 'rgba(220,230,245,0.6)'; x.fillText(two(q.n), cx, y0 + 1);
-      if (q.deg) { x.font = `600 16px ${F}`; x.fillStyle = INK.sub; x.fillText(`${q.deg}°`, cx, y0 + 44); }
+      if (q.deg) { x.font = `600 16px ${F}`; x.fillStyle = INK.sub; x.fillText(String(q.deg), cx, y0 + 44); }
     });
     x.restore();
   }
@@ -459,9 +478,25 @@ export class Film {
     this.ghost47 = new THREE.Mesh(this.teeth[47].g, this.ghostMat); this.ghost47.renderOrder = 5; S.add(this.ghost47);
     this.makeBone();
     // installed geometry: hook centre target (the curl wraps the archwire, its inner radius touches the two top edges)
-    const Ri = this.C.R - this.sec.b; this.hookDy = this.asec.a - Math.sqrt(Ri * Ri - this.asec.b * this.asec.b);
+    const Ri = this.spec.hookR - this.sec.b; this.hookDy = this.asec.a - Math.sqrt(Ri * Ri - this.asec.b * this.asec.b);
+    // Weingart pliers (insertion): grip the step from buccal-mesial, tips just past the wire; jaws close across the step
+    this.weing = LIBRARY.weingart(this.menv, { a: 0.4 }); this.weing.traverse((m) => { if (m.isMesh) { m.userData.tool = true; m.material = m.material.clone(); m.material.transparent = true; } }); this.weing.visible = false; S.add(this.weing);
     this.clinicCam = new THREE.PerspectiveCamera(24, W / H, 1, 3000);
-    this.precomputeClinic();
+  }
+  /** INDIVIDUAL DESIGN from the case: attachment point = middle of the selected interbracket gap on the SS arch; the straight
+   *  part Ls (working end + arm along the tube axis) is solved so that the passive hook lies exactly over that point.
+   *  The riser height is the only chosen value (arm apical to the 44/45 brackets in the activated state). */
+  designCase() {
+    const sp = this.spec, xs = this.xs, bw = this.bw, gap = (m, d) => ({ x0: xs[d] + bw / 2, x1: xs[m] - bw / 2 });
+    const g34 = gap(43, 44), g45 = gap(44, 45), sel = sp.attachment === '44-45' ? g45 : g34, alt = sel === g34 ? g45 : g34;
+    const xAtt = (sel.x0 + sel.x1) / 2, T0 = this.tubePose(this.pose47(0));
+    const hookX = (Ls) => { sp.design.Ls = Ls; const C = buildCantilever(sp); return shapeWithF(C, T0, 0).xh; };
+    let a = 12, b = 60; for (let k = 0; k < 60; k++) { const m = (a + b) / 2; if (hookX(m) < xAtt) a = m; else b = m; }
+    sp.design.Ls = +((a + b) / 2).toFixed(3); this.C = buildCantilever(sp);
+    const pas = shapeWithF(this.C, T0, 0), exitS = this.C.S.clamp, ex = pas.at(exitS), bend = pas.at(this.C.S.b1);
+    const axisY = (x) => T0.y + Math.tan(T0.h) * (x - T0.x);   // tube axis line (world)
+    this.case = { sel: sp.attachment, gapSel: sel, gapAlt: alt, xAtt, xAlt: (alt.x0 + alt.x1) / 2, gapWidth_mm: sel.x1 - sel.x0, Ls: sp.design.Ls,
+      exit: { x: ex.x, y: ex.y }, bend: { x: bend.x, y: bend.y }, exitToBend_mm: this.C.S.b1 - exitS, axisY, dropAtPoint_mm: this.yB - axisY(xAtt) };
   }
   /** schematic alveolar bone + gingiva (lower jaw): translucent slabs behind the buccal plane of the wires; roots inside */
   makeBone() {
@@ -513,8 +548,9 @@ export class Film {
   }
   zfLift(Z) { const S = this.C.S, s0 = S.clamp, s1 = this.C.curl.s0; return Z <= 1e-4 ? null : (s) => { const u = clamp01((s - s0) / (s1 - s0)); return Z * (3 * u * u - u * u * u) / 2; }; }
   clinicState(t) {
-    if (t < INS.cant[0]) return null;
     const C = this.C;
+    if (t >= FIT.show[0] && t < SC.fit[1]) { const zf = this.zfLift(this.ZB); return { sol: this.passive, f3: rod3(C, this.passive.at, Math.PI, this.zT, zf), zf, phase: 'fit', alpha: 0.85 * win(t, FIT.show[0], SC.fit[1] - 0.05, 0.35, 0.3) }; }
+    if (t < INS.cant[0]) return null;
     if (t < INS.passive[0]) {   // working end slides into the 47 tube along its axis (from mesial)
       const u = (t - INS.cant[0]) / (INS.cant[1] - INS.cant[0]), o = 9 * (1 - easeInOut(u)), T = { x: this.T0.x + Math.cos(this.T0.h) * o, y: this.T0.y + Math.sin(this.T0.h) * o, h: this.T0.h };
       const sol = shapeWithF(C, T, 0), zf = this.zfLift(this.ZB); return { sol, f3: rod3(C, sol.at, Math.PI, this.zT, zf), zf, phase: 'insert', alpha: smooth(u / 0.2) };
@@ -534,18 +570,16 @@ export class Film {
     this.g47.rotation.z = P.th; const pos = { x: this.CR0.x + Math.sin(P.th) * this.CRl.y, y: this.CRl.y + P.ext - Math.cos(P.th) * this.CRl.y };
     this.g47.position.set(pos.x, pos.y, 0); this.anc.position.y = -P.intr;
     const show = (o, a) => { o.visible = a > 0.01; o.traverse((m) => { if (m.isMesh) { m.material.opacity = a; m.material.transparent = true; } }); };
-    const ta = smooth((t - INS.teeth[0]) / (INS.teeth[1] - INS.teeth[0]));
-    for (const n of this.FDI) show(this.teeth[n].mesh, ta);
-    for (const n of [43, 44, 45]) { const b = this.br[n], a = smooth((t - INS.brackets[0] - (45 - n) * 0.08) / 0.25); show(b.mesh, a); b.mesh.position.z = 2.5 * (1 - a); show(b.lig, smooth((t - INS.lig[0]) / (INS.lig[1] - INS.lig[0]))); }
-    const tu = smooth((t - INS.tube[0]) / (INS.tube[1] - INS.tube[0])); show(this.tube, tu); this.tube.position.z = 2.5 * (1 - tu);
-    const aa = smooth((t - INS.arch[0]) / (INS.arch[1] - INS.arch[0])); show(this.arch.mesh, aa); this.arch.mesh.position.z = 3.0 * (1 - aa);
-    const ba = smooth((t - INS.teeth[0]) / 0.6); this.bone.material.opacity = 0.55 * ba; this.bone.visible = ba > 0.01; this.ging.material.opacity = 0.5 * ba; this.ging.visible = ba > 0.01;
+    for (const n of this.FDI) show(this.teeth[n].mesh, 1);
+    for (const n of [43, 44, 45]) { const b = this.br[n]; show(b.mesh, 1); b.mesh.position.z = 0; show(b.lig, 1); }
+    show(this.tube, 1); this.tube.position.z = 0; show(this.arch.mesh, 1); this.arch.mesh.position.z = 0;
+    this.bone.material.opacity = 0.55; this.bone.visible = true; this.ging.material.opacity = 0.5; this.ging.visible = true;
     // ghost of the initial molar during uprighting
     const ga = 0.22 * win(t, BIO.p[0] - 0.1, 99, 0.4, 0.1); this.ghostMat.opacity = ga; this.ghost47.visible = ga > 0.01;
     if (this.ghost47.visible) { const P0 = this.pose47(0), m = this.teeth[47].mesh; this.ghost47.rotation.z = P0.th; this.ghost47.position.set(this.CR0.x + Math.sin(P0.th) * this.CRl.y, this.CRl.y - Math.cos(P0.th) * this.CRl.y, m.position.z); }
     const st = this.clinicState(t); this.cstate = st; this.P47 = P;
     this.cwire.mesh.visible = !!st; if (st) { this.cwire.update(st.f3, 0, this.C.L); this.cwire.mesh.material.transparent = (st.alpha ?? 1) < 1; this.cwire.mesh.material.opacity = st.alpha ?? 1; }
-    this.gstate = this.gaugeAt(t, st);
+    this.gstate = this.gaugeAt(t, st); this.wstate = this.weingAt(t, st);
     const C = this.clinicCam, k = camAt(this.clinicKeys(), t);
     C.position.set(...k.p); C.lookAt(...k.q); C.fov = k.f; C.updateProjectionMatrix(); C.updateMatrixWorld();
     if (!this.noRender) this.renderer.render(this.clinic, C);
@@ -553,9 +587,21 @@ export class Film {
   clinicKeys() {
     if (this._ck) return this._ck;
     const K = (t, c, z, f = 24) => ({ t, p: [c[0], c[1], z], q: [c[0], c[1], 0], f });
-    const wide = [-3.6, -9.5], arm = [-5.5, -9.5];
-    this._ck = [K(SC.ins[0], wide, 222), K(INS.cant[0], wide, 212), K(INS.passive[1], wide, 212), K(ACT.lift[0], arm, 190), K(ACT.drop[1], arm, 190), K(ACT.forces[0] + 0.4, wide, 212), K(OUTRO_T0, wide, 214)];
+    const wide = [-4.5, -11.5], arm = [-4.5, -11.5];
+    this._ck = [K(0, wide, 262), K(SC.measure[1], wide, 262), K(FIT.show[0], wide, 262), K(SC.ins[0], wide, 262), K(INS.cant[0], wide, 262), K(INS.passive[1], wide, 262), K(ACT.lift[0], arm, 248), K(ACT.drop[1], arm, 248), K(ACT.forces[0] + 0.4, wide, 262), K(OUTRO_T0, wide, 262)];
     return this._ck;
+  }
+  /** Weingart pose: holds the straight arm 2 mm mesial of the tube exit (s = clamp + 2) while the working end slides into the tube */
+  weingAt(t, st) {
+    const W_ = this.weing, a = win(t, WEING.in[0], WEING.out[1], 0.25, 0.3);
+    W_.visible = a > 0.01 && !!st; if (!W_.visible) return null;
+    const sG = this.C.S.clamp + 2, q = st.f3(sG), X = V3(q.t).normalize(), back = new THREE.Vector3(0.4, -0.35, 0.85).normalize();
+    const Z = back.clone().negate().addScaledVector(X, back.dot(X)).normalize(), Y = new THREE.Vector3().crossVectors(Z, X).normalize();
+    const away = 14 * (1 - easeOut(clamp01((t - WEING.in[0]) / (WEING.in[1] - WEING.in[0])))) + 14 * easeInOut(clamp01((t - WEING.out[0]) / (WEING.out[1] - WEING.out[0])));
+    const open = t < WEING.in[1] ? PHI.weingart : t < WEING.out[0] ? 0 : PHI.weingart * easeOut(clamp01((t - WEING.out[0]) / 0.25));
+    W_.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)); W_.position.copy(V3(q.p)).addScaledVector(Z, -(W_.tipZ - 0.45)).addScaledVector(back, away);
+    W_.setOpen(open); W_.traverse((m) => { if (m.isMesh) m.material.opacity = a; }); W_.updateMatrixWorld(true);
+    return { a, grip: q.p };
   }
   /** schematic push-pull dynamometer under the free end (pushes it occlusally); the indicator moves, no value is shown */
   buildGauge() {
@@ -576,7 +622,7 @@ export class Film {
   gaugeAt(t, st) {
     const a = win(t, ACT.gauge[0], ACT.drop[1], 0.3, 0.25), G = this.gauge;
     G.visible = a > 0.01 && !!st; if (!G.visible) return null;
-    const sG = this.C.S.b3 - 1.2, q = st.f3(sG), u = clamp01((t - ACT.lift[0]) / (ACT.lift[1] - ACT.lift[0])), inn = easeOut(clamp01((t - ACT.gauge[0]) / 0.35));
+    const sG = this.C.S.b1 - 1.2, q = st.f3(sG), u = clamp01((t - ACT.lift[0]) / (ACT.lift[1] - ACT.lift[0])), inn = easeOut(clamp01((t - ACT.gauge[0]) / 0.35));
     const contact = new THREE.Vector3(q.p[0], q.p[1] - this.sec.a - 0.45, q.p[2]);
     G.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), this.gaugeDir); G.position.copy(contact).addScaledVector(this.gaugeDir, 10 * (1 - inn));
     G.traverse((o) => { if (o.isMesh) o.material.opacity = a; });
@@ -585,16 +631,73 @@ export class Film {
   }
 
   // ---------- clinic overlays ------------------------------------------------------------------------------------------
+  /** clinical start, attachment-point selection, individual measurement on the dentition, fit check (all THIS case) */
+  overlayCase(t, C) {
+    const x = this.ctx, cs = this.case, S = this.C.S, T0 = this.T0, yB = this.yB, zW = this.zW, zT = this.zT;
+    const W3 = (px, py, pz = zW) => this.P(C, { x: px, y: py, z: pz });
+    const top = (px) => ({ x: Math.min(940, Math.max(140, W3(px, yB).x)), y: 690 });
+    // 0-3 s: the case
+    const ca = win(t, 0.4, SC.case[1], 0.3, 0.25);
+    if (ca > 0.01) {
+      const T47 = this.tubePose(this.pose47(0)), x46 = (this.xs[45] - this.bw / 2 + T47.x + 2) / 2, p46 = W3(x46, yB + 1);
+      this.tag({ x: p46.x, y: 700 }, '46 MISSING', { alpha: ca, dy: 0, color: '#ffffff', size: 30 });
+      this.callout(W3(this.xs[47] + 1.5, yB + 4.5, 3), { x: 200, y: 610 }, '47 TIPPED MESIALLY', { alpha: ca * smooth((t - 0.8) / 0.3), size: 28, align: 'center' });
+      this.callout(W3(T47.x, T47.y - 0.6, zT), { x: 210, y: 1360 }, 'TUBE 47', { alpha: ca * smooth((t - 1.2) / 0.3), size: 26 });
+      this.callout(W3(this.xs[44], yB - 0.6), { x: 760, y: 1360 }, 'SS 0.019 × 0.025″ · 43–45', { alpha: ca * smooth((t - 1.5) / 0.3), size: 26 });
+      const P0 = this.pose47(0), occ = this.toWorld47(P0, { x: 0, y: 1.0 }), apex = this.toWorld47(P0, { x: 0, y: -(this.cej[47] + this.rootL[47]) });
+      axisLine(x, W3(occ.x, occ.y, 3), W3(apex.x, apex.y, 3), { alpha: ca * 0.8 * smooth((t - 0.8) / 0.3), dash: [10, 10], width: 3, color: 'rgba(220,232,248,0.9)' });
+    }
+    // 3-7 s: candidate attachment points on the stabilising arch
+    const sa = win(t, SEL.show[0], SC.select[1], 0.25, 0.25);
+    if (sa > 0.01) {
+      const ch = smooth((t - SEL.choose[0]) / (SEL.choose[1] - SEL.choose[0])), alt = cs.sel === '43-44' ? '44–45' : '43–44';
+      [[cs.xAtt, cs.sel.replace('-', '–'), true], [cs.xAlt, alt, false]].forEach(([px, lab, chosen], i) => {
+        const p = W3(px, yB), a = sa * smooth((t - SEL.show[0] - 0.3 * i) / 0.3), on = chosen ? ch : 0, dim = chosen ? 1 : 1 - 0.55 * ch;
+        x.save(); x.globalAlpha = a * dim; x.lineWidth = 4; x.strokeStyle = on > 0.5 ? INK.blue : '#ffffff'; x.fillStyle = on > 0.5 ? INK.blue2 : 'rgba(12,18,28,0.75)';
+        x.beginPath(); x.arc(p.x, p.y, 14 + 5 * on, 0, 7); x.fill(); x.stroke(); x.restore();
+        this.callout({ x: p.x, y: p.y - 22 }, { x: p.x, y: 650 + 52 * i }, lab, { alpha: a * dim, color: on > 0.5 ? INK.blue : '#ffffff', size: 30 });
+      });
+      const wa = win(t, SEL.why[0], SC.select[1], 0.25, 0.25);
+      this.text(`CHOSEN: ${cs.sel.replace('-', '–')}`, 40, 1440, { a: wa, sp: 3, color: INK.blue });
+      this.text('LONGER d → SAME MOMENT WITH LESS FORCE', 26, 1500, { w: 700, a: wa * smooth((t - SEL.why[0] - 0.3) / 0.3), sp: 2 });
+      this.text('LESS EXTRUSION · LESS LOAD ON THE ANCHOR UNIT', 22, 1546, { w: 600, a: wa * smooth((t - SEL.why[0] - 0.7) / 0.3), sp: 2, color: INK.sub });
+      this.text(`GAP ${cs.gapWidth_mm.toFixed(1)} mm BETWEEN BRACKETS · ROOM FOR THE HOOK`, 22, 1586, { w: 600, a: wa * smooth((t - SEL.why[0] - 1.1) / 0.3), sp: 2, color: INK.sub });
+    }
+    // 7-11 s: individual measurement on the dentition (numbered dimensions + legend in free space)
+    if (t >= MEAS.tube[0] - 0.1 && t < SC.measure[1]) {
+      const ax = (d) => ({ x: T0.x + Math.cos(T0.h) * d, y: T0.y + Math.sin(T0.h) * d });
+      const half = this.spec.tubeLen / 2, endW = ax(-(half + this.spec.tubeOver)), exit = ax(half), bend = cs.bend, hk = { x: cs.xAtt, y: yB };
+      const A = [MEAS.tube, MEAS.axis, MEAS.drop, MEAS.hook].map((m) => win(t, m[0], SC.measure[1], 0.25, 0.25));
+      const n = { x: -Math.sin(T0.h), y: Math.cos(T0.h) }, off = (p, k) => ({ x: p.x + n.x * k, y: p.y + n.y * k, z: zT });
+      this.dimLine(C, { ...endW, z: zT }, { ...exit, z: zT }, '', { side: 1, off: 2.6, alpha: A[0] });
+      this.badge(this.P(C, off({ x: (endW.x + exit.x) / 2, y: (endW.y + exit.y) / 2 }, 5.2)), 1, { alpha: A[0] });
+      const pE = W3(exit.x, exit.y, zT), pF = W3(cs.xAtt, cs.axisY(cs.xAtt), zT);
+      x.save(); x.globalAlpha = A[1] * 0.8; x.setLineDash([10, 8]); x.strokeStyle = INK.blue; x.lineWidth = 2.5; x.beginPath(); x.moveTo(pE.x, pE.y); x.lineTo(pF.x, pF.y); x.stroke(); x.restore();
+      this.dimLine(C, { ...exit, z: zT }, { ...bend, z: zT }, '', { side: -1, off: 2.4, alpha: A[1] });
+      this.badge(this.P(C, off({ x: (exit.x + bend.x) / 2, y: (exit.y + bend.y) / 2 }, -5.0)), 2, { alpha: A[1] });
+      this.dimLine(C, { x: cs.xAtt, y: cs.axisY(cs.xAtt), z: zW }, { ...hk, z: zW }, '', { side: 1, off: 2.4, alpha: A[2] });
+      this.badge(W3(cs.xAtt + 4.6, (yB + cs.axisY(cs.xAtt)) / 2), 3, { alpha: A[2] });
+      const ph = W3(hk.x, hk.y), kk = pxPerMm(C, hk, W, H);
+      x.save(); x.globalAlpha = A[3]; x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.arc(ph.x, ph.y, this.spec.hookR * kk + 6, 0, 7); x.stroke(); x.restore();
+      this.badge({ x: ph.x, y: ph.y - this.spec.hookR * kk - 34 }, 4, { alpha: A[3], color: '#ffffff' });
+      const rows = [[`IN TUBE ${S.clamp.toFixed(0)} mm (4 mm TUBE + 1 mm DISTAL)`], [`TUBE EXIT → BEND ${cs.exitToBend_mm.toFixed(1)} mm (ALONG TUBE AXIS)`], [`Δ TUBE AXIS → ARCH ${cs.dropAtPoint_mm.toFixed(1)} mm`], [`HOOK ⌀ ${2 * this.spec.hookR} mm AROUND THE SS ARCH`]];
+      rows.forEach(([r], i) => { const yy = 1290 + 50 * i; this.badge({ x: 120, y: yy }, i + 1, { alpha: A[i], color: i === 3 ? '#ffffff' : INK.blue }); this.tag({ x: 160, y: yy + 10 }, r, { alpha: A[i], dy: 0, color: '#ffffff', size: 26, align: 'left' }); });
+      this.text('WIRE LENGTH ≠ FORCE ARM d · DEMO VALUES, NOT UNIVERSAL', 22, 1520, { w: 600, a: A[1], sp: 2, color: INK.sub });
+    }
+    // 22-25 s: the finished cantilever is tried against the case
+    const fa = win(t, FIT.show[0], SC.fit[1], 0.3, 0.25);
+    if (fa > 0.01) {
+      const pt = W3(cs.xAtt, yB + 9), pb = W3(cs.xAtt, yB - 16), hk = this.passive, off = Math.abs(hk.xh - cs.xAtt);
+      x.save(); x.globalAlpha = fa * 0.85; x.setLineDash([8, 8]); x.strokeStyle = INK.blue; x.lineWidth = 2.5; x.beginPath(); x.moveTo(pt.x, pt.y); x.lineTo(pb.x, pb.y); x.stroke(); x.restore();
+      this.tag(pt, `SELECTED POINT ${cs.sel.replace('-', '–')}`, { alpha: fa, dy: -24, color: INK.blue, size: 26 });
+      const a2 = fa * smooth((t - FIT.hold[0]) / 0.3);
+      this.text(`HOOK OVER THE POINT: ${off < 0.05 ? '✓' : off.toFixed(2) + ' mm'}`, 30, 1440, { a: a2, sp: 2 });
+      this.text(`FREE END ${(this.hookTarget() - hk.yh).toFixed(1)} mm APICAL TO THE ARCH ✓`, 24, 1500, { w: 700, a: fa * smooth((t - FIT.hold[0] - 0.5) / 0.3), sp: 2, color: INK.sub });
+    }
+  }
   overlayClinic(t) {
     const C = this.clinicCam, x = this.ctx, st = this.cstate, k = pxPerMm(C, { x: -5, y: -8 }, W, H);
-    // installation order
-    const seq = [['TEETH', INS.teeth[0]], ['BRACKETS', INS.brackets[0]], ['TUBE', INS.tube[0]], ['ARCH', INS.arch[0]], ['CANTILEVER', INS.cant[0]]], sa = win(t, INS.teeth[0], INS.passive[0] + 0.2, 0.2, 0.25);
-    if (sa > 0.01) { const x0 = 540 - 2 * 190; seq.forEach(([s, t0], i) => { const on = t >= t0; this.tag({ x: x0 + i * 190, y: 1440 }, s, { alpha: sa * (on ? 1 : 0.35), dy: 0, size: 26, color: on ? '#ffffff' : INK.sub }); if (i < 4) this.tag({ x: x0 + i * 190 + 95, y: 1440 }, '›', { alpha: sa * 0.6, dy: 0, size: 26 }); }); }
-    if (t >= INS.tube[0] && t < ACT.gauge[0]) {
-      const tp = this.tubePose(this.pose47(t)), a = win(t, INS.tube[0] + 0.2, INS.cant[1], 0.2, 0.3); this.tag(this.P(C, { ...tp, z: this.zT }), 'TUBE 47', { alpha: a, dy: -64, dx: -40, color: '#ffffff', size: 26 });
-      const aa = win(t, INS.arch[0] + 0.2, INS.cant[0] + 0.5, 0.2, 0.3); this.tag(this.P(C, { x: this.xs[44], y: this.yB, z: this.zW }), 'SS 0.019 × 0.025″', { alpha: aa, dy: -70, color: '#ffffff', size: 24 });
-    }
-    if (st?.phase === 'insert') this.tag(this.P(C, { ...this.T0, z: this.zT }), 'INTO THE TUBE LUMEN', { alpha: win(t, INS.cant[0] + 0.3, INS.cant[1] + 0.1, 0.2, 0.2), dy: 70, dx: 30, color: INK.blue, size: 24 });
+    this.overlayCase(t, C);
     if (t >= INS.passive[0] && t < ACT.lift[0] + 0.2) {   // passive: free end apical to the arch level
       const a = win(t, INS.passive[0], ACT.lift[0] + 0.2, 0.2, 0.2), hk = this.passive, pA = this.P(C, { x: hk.xh + 2.2, y: hk.yh, z: this.zT }), pB = this.P(C, { x: hk.xh + 2.2, y: this.hookTarget(), z: this.zT });
       x.save(); x.globalAlpha = a; x.setLineDash([8, 8]); x.strokeStyle = 'rgba(235,242,255,0.75)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(pB.x - 120, pB.y); x.lineTo(pB.x + 40, pB.y); x.stroke(); x.restore();
@@ -605,19 +708,37 @@ export class Film {
       this.text('DYNAMOMETER: READ AT ARCH LEVEL', 36, 1440, { w: 700, a, sp: 2 });
       this.text('NO VALIDATED FORCE VALUE FOR THIS DESIGN', 24, 1500, { w: 600, a: a * 0.85, sp: 2, color: INK.sub });
     }
+    // activation: initial (passive) position as a translucent dashed line, the activated wire is the silver one
+    const ga = win(t, ACT.lift[0], BIO.p[0] + 0.8, 0.3, 0.4);
+    if (ga > 0.01) {
+      const f = this.passiveF3 ?? (this.passiveF3 = rod3(this.C, this.passive.at, Math.PI, this.zT, this.zfLift(this.ZB)));
+      x.save(); x.globalAlpha = ga * 0.6; x.setLineDash([10, 9]); x.strokeStyle = '#dce9f7'; x.lineWidth = 3; x.beginPath();
+      for (let s = this.C.S.clamp; s <= this.C.L; s += 0.25) { const q = this.P(C, V3(f(s).p)); s === this.C.S.clamp ? x.moveTo(q.x, q.y) : x.lineTo(q.x, q.y); }
+      x.stroke(); x.restore();
+      const pe = this.P(C, V3(f(this.C.curl.s0).p)); this.callout({ x: pe.x, y: pe.y + 8 }, { x: Math.min(pe.x, 820), y: 1340 }, 'INITIAL (PASSIVE) POSITION', { alpha: ga * 0.85, size: 24, color: INK.sub });
+    }
+    // M = F x d: d = perpendicular distance from the tube centre to the line of action (vertical) at the hook
+    const da = win(t, ACT.drop[1] + 0.4, BIO.p[0] + 1.2, 0.3, 0.3);
+    if (da > 0.01 && st?.sol?.contact) {
+      const tp = st.sol.tube, yd = Math.min(tp.y, this.yB) - 13.5, A = { x: tp.x, y: yd, z: this.zT }, B = { x: st.sol.xh, y: yd, z: this.zW }, pa = this.P(C, A), pb = this.P(C, B), pt = this.P(C, { x: tp.x, y: tp.y, z: this.zT }), ph = this.P(C, { x: st.sol.xh, y: this.yB, z: this.zW });
+      x.save(); x.globalAlpha = da * 0.7; x.setLineDash([6, 8]); x.strokeStyle = INK.blue; x.lineWidth = 2; x.beginPath(); x.moveTo(pt.x, pt.y); x.lineTo(pa.x, pa.y); x.moveTo(ph.x, ph.y); x.lineTo(pb.x, pb.y); x.stroke(); x.restore();
+      this.dimLine(C, A, B, 'd', { side: 1, off: 0, alpha: da, labelOff: 30, font: `800 40px ${F}` });
+      this.text('M = F × d', 44, 1440, { a: da, sp: 3, color: INK.amber });
+      this.text('d = PERPENDICULAR DISTANCE TUBE → LINE OF FORCE, NOT WIRE LENGTH', 22, 1500, { w: 600, a: da * 0.9, sp: 1, color: INK.sub });
+    }
     // force system (one couple): directions from the statics, lengths relative (no magnitudes)
     const fa = win(t, ACT.forces[0], OUTRO_T0 + 0.1, 0.3, 0.3);
     if (fa > 0.01 && st?.sol?.contact) {
       const L = loads(st.sol), r = L.F / this.L0.F, tp = st.sol.tube, ptT = this.P(C, { x: tp.x, y: tp.y, z: this.zT }), kk = pxPerMm(C, tp, W, H);
       const lab = win(t, ACT.forces[0] + 0.1, BIO.p[0] + 1.6, 0.25, 0.3);
       arrow(x, { x: ptT.x, y: ptT.y - 1.4 * kk }, { x: 0, y: -1 }, Math.max(14, 5.0 * kk * r), { alpha: fa, color: INK.blue, width: 8, headSize: 26 });
-      this.tag({ x: ptT.x, y: ptT.y - 1.4 * kk - 5.0 * kk * r }, 'EXTRUSIVE FORCE', { alpha: fa * lab, dy: -34, dx: -40, color: INK.blue, size: 28 });
+      this.tag({ x: ptT.x, y: ptT.y - 1.4 * kk - 5.0 * kk * r }, 'EXTRUSIVE FORCE', { alpha: fa * lab, dy: -34, dx: 0, color: INK.blue, size: 28 });
       const mA = fa * (1 - smooth((t - BIO.p[0] - 0.8) / 0.6));
       momentArc(x, ptT, 3.0 * kk, Math.PI * 0.15, -(0.6 + 1.7 * Math.min(1.1, r)), { color: INK.amber, width: 7, alpha: mA, headSize: 24 });
       this.tag({ x: Math.max(250, ptT.x), y: ptT.y + 420 }, 'UPRIGHTING MOMENT', { alpha: mA * lab, dy: 0, color: INK.amber, size: 28 });
       const hp = this.P(C, { x: st.sol.xh, y: this.yB - (st.P?.intr ?? 0) + this.asec.a, z: this.zW });
       arrow(x, { x: hp.x, y: hp.y - 1.2 * kk - 5.0 * kk * r }, { x: 0, y: 1 }, Math.max(14, 5.0 * kk * r), { alpha: fa, color: INK.orange, width: 8, headSize: 26 });
-      this.tag({ x: hp.x, y: hp.y - 1.2 * kk - 5.0 * kk * r }, 'REACTIVE INTRUSIVE FORCE', { alpha: fa * lab, dy: -36, dx: 30, color: INK.orange, size: 26 });
+      this.tag({ x: hp.x, y: hp.y - 1.2 * kk - 5.0 * kk * r }, 'REACTIVE INTRUSIVE FORCE', { alpha: fa * lab, dy: -36, dx: 0, color: INK.orange, size: 26 });
     }
     // uprighting: CR (schematic, gold), initial axis (faint, dashed), current axis, moment about the CR
     const ba = win(t, BIO.p[0] - 0.1, OUTRO_T0 + 0.1, 0.35, 0.3);
@@ -625,11 +746,11 @@ export class Film {
       const P = this.P47, P0 = this.pose47(0), crW = this.toWorld47(P, this.CRl), apex = (Q) => this.toWorld47(Q, { x: 0, y: -(this.cej[47] + this.rootL[47]) }), occ = (Q) => this.toWorld47(Q, { x: 0, y: 1.0 });
       axisLine(x, this.P(C, { ...occ(P0), z: 3 }), this.P(C, { ...apex(P0), z: 3 }), { alpha: ba * 0.45, dash: [10, 10], width: 3, color: 'rgba(220,232,248,0.9)' });
       axisLine(x, this.P(C, { ...occ(P), z: 3 }), this.P(C, { ...apex(P), z: 3 }), { alpha: ba, width: 3.5 });
-      const pc = this.P(C, { ...crW, z: 3 }); this.dot(pc, { r: 11, alpha: ba, color: INK.gold, glow: INK.gold }); this.tag(pc, 'CR', { alpha: ba, dx: -40, dy: 0, color: INK.gold, size: 26 });
+      const pc = this.P(C, { ...crW, z: 3 }); this.dot(pc, { r: 11, alpha: ba, color: INK.gold, glow: INK.gold }); this.tag(pc, 'CR', { alpha: ba, dx: -24, dy: 0, color: INK.gold, size: 28, align: 'right' });
       if (st?.sol?.contact) { const Lc = loads(st.sol, crW), rc = Lc.onToothAboutCR.M / this.L0.onToothAboutCR.M, mb = ba * smooth((t - BIO.p[0] - 0.6) / 0.6); momentArc(x, pc, 5.2 * k, Math.PI * 0.2, -(0.6 + 1.9 * Math.min(1.1, rc)), { color: INK.amber, width: 6, alpha: mb, headSize: 22 }); }
       this.text('SPACE FOR 46 OPENS', 40, 1440, { a: win(t, BIO.p[0] + 1.6, OUTRO_T0 + 0.1, 0.3, 0.3), sp: 3 });
       this.text('47 EXTRUDES · ANCHOR UNIT INTRUDES SLIGHTLY', 24, 1500, { w: 600, a: win(t, BIO.p[0] + 2.6, OUTRO_T0 + 0.1, 0.3, 0.3) * 0.9, sp: 2, color: INK.sub });
-      this.text('NO GUARANTEED OUTCOME · CR SCHEMATIC', 20, 1556, { w: 600, a: win(t, BIO.p[0] + 3.4, OUTRO_T0 + 0.1, 0.3, 0.3) * 0.75, sp: 2, color: INK.sub });
+      this.text('FORCE DECAYS AS 47 UPRIGHTS · REACTIVATE · CR SCHEMATIC', 20, 1556, { w: 600, a: win(t, BIO.p[0] + 3.4, OUTRO_T0 + 0.1, 0.3, 0.3) * 0.75, sp: 2, color: INK.sub });
     }
   }
 
@@ -639,25 +760,19 @@ export class Film {
   renderFrame(i) { this.renderTime(i / FPS); }
   renderTime(t) {
     const x = this.ctx; x.clearRect(0, 0, W, H); this._tNow = t;
-    const clinic = t >= SC.ins[0];
+    const clinic = !isBench(t);
     if (clinic) { this.renderClinic(t); x.drawImage(this.renderer.domElement, 0, 0, W, H); }
     else {
-      if (t >= CHECK.pip[0] - 0.3 && t < CHECK.pip[1] + 0.2) {   // side view of the hook for the picture-in-picture
-        this.renderBench(t, false); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 2000); this.sideCam(t, cam, 7.5); this.frame = null;
-        this.renderer.clippingPlanes = this.sideClip(); this.renderer.render(this.bench, cam); this.renderer.clippingPlanes = []; const c = this.pipCv.getContext('2d'); c.clearRect(0, 0, 600, 600); c.drawImage(this.renderer.domElement, 0, (H - W) / 2, W, W, 0, 0, 600, 600);
-      }
       x.drawImage(this.bgC, 0, 0, W, H);
       this.renderBench(t);
       this.grid(t);
       x.drawImage(this.renderer.domElement, 0, 0, W, H);
     }
-    const dips = [[SC.tool[0], 0.16], [SC.tool[1], 0.16], [SIDE[0], 0.14], [SIDE[1], 0.14], [SC.ins[0], 0.24]];
+    const dips = [[SC.bending[0], 0.24], [SIDE[0], 0.14], [SIDE[1], 0.14], [SC.bending[1], 0.24]];
     const dip = Math.max(0, ...dips.map(([c, d]) => win(t, c - d, c + d, d, d)));
     if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.drawImage(this.bgC, 0, 0, W, H); x.restore(); }
     const sb = win(t, SIDE[0], SIDE[1], 0.2, 0.2);   // caption backdrop over the plier in the side view
     if (sb > 0.01) { x.save(); x.globalAlpha = sb * 0.82; const g = x.createLinearGradient(0, 1230, 0, 1490); g.addColorStop(0, 'rgba(6,12,24,0)'); g.addColorStop(0.2, 'rgba(6,12,24,1)'); g.addColorStop(0.8, 'rgba(6,12,24,1)'); g.addColorStop(1, 'rgba(6,12,24,0)'); x.fillStyle = g; x.fillRect(0, 1230, W, 260); x.restore(); }
-    const tb = win(t, SC.tool[0] + 0.2, SC.tool[1], 0.25, 0.2);   // caption backdrop over the plier close-up (2-5 s)
-    if (tb > 0.01) { x.save(); x.globalAlpha = tb * 0.82; const g = x.createLinearGradient(0, 1370, 0, 1620); g.addColorStop(0, 'rgba(6,12,24,0)'); g.addColorStop(0.2, 'rgba(6,12,24,1)'); g.addColorStop(0.85, 'rgba(6,12,24,1)'); g.addColorStop(1, 'rgba(6,12,24,0)'); x.fillStyle = g; x.fillRect(0, 1370, W, 250); x.restore(); }
     if (clinic) { this.overlayClinic(t); this.toolCards(t); } else { this.overlayBench(t); this.toolCards(t); this.sequenceStrip(t); }
     this.typography(t);
     if (t < OUTRO_T0 + 0.9) drawTopCaption(x, 1 - smooth((t - OUTRO_T0) / 0.9), W);
@@ -691,13 +806,13 @@ export class Film {
       else if (st === 'tag') text(s, 30, 700, { w: 700, a: a * 0.9, sp: 6, color: INK.sub });
     }
     for (const q of this.steps) { const a = win(t, q.t0 + 0.05, q.t1 + 0.1, 0.18, 0.2); if (a > 0.01) text(q.chip, 46, 1372, { a, sp: 4, color: INK.blue }); }
-    for (const o of this.ops) { const a = win(t, o.tM0 + 0.05, o.tL + 0.1, 0.18, 0.2); if (a > 0.01) text(o.formula, 34, 1440, { w: 800, a, sp: 2 }); }
+    for (const q of this.steps) { if (!q.formula) continue; const a = win(t, q.t0 + 0.05, q.t1 + 0.1, 0.18, 0.2); if (a > 0.01) text(q.formula, 34, 1440, { w: 800, a, sp: 2 }); }
   }
 
   // ---------- geometric QA (tools/qa.cjs) -------------------------------------------------------------------------
   qa({ dtBench = 0.05, dtClinic = 0.1 } = {}) {
-    this.noRender = true; const C = this.C, rep = { bench: { frames: 0, hits: [], self: null, grips: [], static: [] }, template: {}, clinic: { frames: 0, hits: [], bone: [], ging: [], tube: [], hook: [], roots: [], teeth: [], gauge: [] } };
-    for (let t = 0; t < SC.check[1]; t += dtBench) {
+    this.noRender = true; const C = this.C, rep = { bench: { frames: 0, hits: [], self: null, grips: [], static: [] }, template: {}, clinic: { frames: 0, hits: [], bone: [], ging: [], tube: [], hook: [], roots: [], teeth: [], gauge: [], weingart: [] } };
+    for (let t = SC.bending[0]; t < SC.bending[1]; t += dtBench) {
       this.renderBench(t, false);
       const beaks = []; for (const p of Object.values(this.pliers)) if (p.visible) p.traverse((m) => { if (m.isMesh && m.userData.beak) beaks.push(worldTris(m)); });
       if (!beaks.length) continue; rep.bench.frames++;
@@ -705,7 +820,7 @@ export class Film {
     }
     // wire against itself (3D)
     const self = { frames: 0, worst_gap_mm: 1e9, hits: [] };
-    for (let t = SC.bending[0]; t < SC.check[1]; t += 0.1) {
+    for (let t = SC.bending[0]; t < SC.bending[1]; t += 0.1) {
       const { f3 } = this.benchAt(t), Q = []; for (let s = 0; s <= C.L; s += 0.1) Q.push([s, ...f3(s).p]); self.frames++;
       for (let i = 0; i < Q.length; i++) for (let j = i + 25; j < Q.length; j++) { const d = Math.hypot(Q[i][1] - Q[j][1], Q[i][2] - Q[j][2], Q[i][3] - Q[j][3]) - 2 * this.sec.b; if (d < self.worst_gap_mm) self.worst_gap_mm = +d.toFixed(4); if (d < 0 && self.hits.length < 5) self.hits.push({ t: +t.toFixed(2), s1: +Q[i][0].toFixed(1), s2: +Q[j][0].toFixed(1) }); }
     }
@@ -713,19 +828,20 @@ export class Film {
     for (const o of this.ops) {
       const f0 = this.benchAt(o.tB0).at, f1 = this.benchAt(o.tB1).at, g0 = f0(o.grip), g1 = f1(o.grip), u0 = f0(o.meas.s0), u1 = f1(o.meas.s0);
       rep.bench.static.push({ op: o.id, grip_drift_mm: +Math.hypot(g1.x - g0.x, g1.y - g0.y).toFixed(5), held_part_drift_mm: +Math.hypot(u1.x - u0.x, u1.y - u0.y).toFixed(5), grip_turn_deg: +((g1.h - g0.h) / D2R).toFixed(3) });
-      rep.bench.grips.push({ op: o.id, shown_text: o.formula, measured_mm: +o.meas.len.toFixed(3), shown_mm: o.mm, step_used_mm: o.gauge ? o.step : null, gauge_ok: o.gauge ? Math.abs(o.meas.len - o.step) < 1e-6 : null });
+      rep.bench.grips.push({ op: o.id, shown_text: o.formula, measured_mm: +o.meas.len.toFixed(3), shown_mm: o.mm, shown_matches_model: Math.abs(o.meas.len - o.mm) < 0.051 });
     }
     // finished cantilever on the template: straight lengths measured on the bench shape
-    const fT = this.benchAt(SC.check[0] + 0.5), at = fT.at, S = C.S, len = (a, b) => Math.hypot(at(b).x - at(a).x, at(b).y - at(a).y);
+    const fT = this.benchAt(DONE[0] + 0.5), at = fT.at, S = C.S, len = (a, b) => Math.hypot(at(b).x - at(a).x, at(b).y - at(a).y);
     const hookPts = []; for (let s = C.curl.s0; s <= C.curl.s0 + C.R * Math.PI; s += 0.05) hookPts.push(fT.f3(s).p);
     const zs = hookPts.map((p) => p[2]);
-    rep.template = { working_end_mm: +len(S.endA, S.b1).toFixed(3), step_straight_mm: +len(S.step0, S.b2).toFixed(3), arm_mm: +len(S.arm0, S.b3).toFixed(3), riser_mm: +len(S.riser0, S.b4).toFixed(3), hook_centreline_diameter_mm: +(Math.max(...zs) - Math.min(...zs)).toFixed(3), wire_total_mm: +C.L.toFixed(2),
-      working_end_parallel_to_arm_deg: +((at(S.arm0 + 1).h - at(1).h) / D2R).toFixed(3) };
+    rep.template = { note: 'THIS CASE ONLY (demo dentition); values follow from the measurement, not a template', attachment: this.spec.attachment, straight_part_mm: +len(S.endA, S.b1).toFixed(3), in_tube_mm: S.clamp, exit_to_bend_mm: +(S.b1 - S.clamp).toFixed(3), riser_mm: +len(S.riser0, S.b2).toFixed(3), hook_centreline_diameter_mm: +(Math.max(...zs) - Math.min(...zs)).toFixed(3), wire_total_mm: +C.L.toFixed(2), blank_mm: +C.Lblank.toFixed(2), straight_part_straightness_deg: +((at(S.b1 - 0.01).h - at(0.01).h) / D2R).toFixed(4) };
+    const cs = this.case; rep.case = { attachment: cs.sel, gap_selected_mm: [+cs.gapSel.x0.toFixed(3), +cs.gapSel.x1.toFixed(3)], gap_width_mm: +cs.gapWidth_mm.toFixed(3), x_attachment: +cs.xAtt.toFixed(3), x_alternative: +cs.xAlt.toFixed(3), Ls_mm: cs.Ls, exit_to_bend_mm: +cs.exitToBend_mm.toFixed(3), drop_tube_axis_to_arch_at_point_mm: +cs.dropAtPoint_mm.toFixed(3), riser_mm: this.spec.riser, passive_hook_x_minus_point_mm: +(this.passive.xh - cs.xAtt).toFixed(4), passive_hook_below_arch_mm: +(this.hookTarget() - this.passive.yh).toFixed(3) };
     // clinic
     const lumen = this.lumen, boneT = worldTris(this.bone), gingT = worldTris(this.ging);
-    for (let t = SC.ins[0] + 0.2; t < OUTRO_T0; t += dtClinic) {
+    for (let t = 0.05; t < OUTRO_T0; t += dtClinic) {
+      if (isBench(t)) continue;
       this.renderClinic(t); rep.clinic.frames++; const st = this.cstate;
-      const solids = []; this.clinic.traverse((m) => { if (m.isMesh && m.visible && !m.userData.gauge && m !== this.cwire.mesh && m !== this.bone && m !== this.ging && m !== this.ghost47 && m.material.opacity > 0.5) solids.push(worldTris(m)); });
+      const solids = []; this.clinic.traverse((m) => { if (m.isMesh && m.visible && !m.userData.gauge && !m.userData.tool && m !== this.cwire.mesh && m !== this.bone && m !== this.ging && m !== this.ghost47 && m.material.opacity > 0.5) solids.push(worldTris(m)); });
       if (st && this.cwire.mesh.visible) {
         const pr = this.cwire.probes(0.85, 1); const p1 = penetrations(pr, solids); if (p1.count) rep.clinic.hits.push({ t: +t.toFixed(2), phase: st.phase, ...p1 });
         const pb = penetrations(pr, [boneT]); if (pb.count) rep.clinic.bone.push({ t: +t.toFixed(2), phase: st.phase, count: pb.count });
@@ -735,16 +851,17 @@ export class Film {
           for (const q of this.cwire.P) { const b = V3(q.p).applyMatrix4(inv); if (Math.abs(b.x) < this.spec.tubeLen / 2 - 0.05) { n++; ey = Math.max(ey, Math.abs(b.y) + this.sec.a - lumen.hy); ez = Math.max(ez, Math.abs(b.z - this.zT) + this.sec.b - lumen.hz); } }
           rep.clinic.tube.push({ t: +t.toFixed(2), samples: n, excess_y_mm: +ey.toFixed(4), excess_z_mm: +ez.toFixed(4) });
         }
-        if (st.sol?.contact) {   // hook on the arch: between the 44 and 45 brackets, contact gap at the archwire top
-          const xh = st.sol.xh, gap0 = this.xs[45] + this.bw / 2, gap1 = this.xs[44] - this.bw / 2;
+        if (st.sol?.contact) {   // hook on the arch: inside the selected interbracket gap, contact gap at the archwire top
+          const xh = st.sol.xh, gap0 = this.case.gapSel.x0, gap1 = this.case.gapSel.x1;
           let dmin = 1e9; const yA = this.yB - (st.P?.intr ?? 0); for (let s = C.curl.s0; s <= C.curl.s0 + C.R * Math.PI; s += 0.02) { const q = st.f3(s); const dy = Math.abs(q.p[1] - yA) - this.asec.a, dz = Math.abs(q.p[2] - this.zW) - this.asec.b; const d = Math.hypot(Math.max(0, dy), Math.max(0, dz)) - this.sec.b; dmin = Math.min(dmin, d); }
-          rep.clinic.hook.push({ t: +t.toFixed(2), phase: st.phase, xh: +xh.toFixed(3), clear_to_45_bracket_mm: +(xh - gap0 - this.sec.a).toFixed(3), clear_to_44_bracket_mm: +(gap1 - xh - this.sec.a).toFixed(3), hook_to_arch_gap_mm: +dmin.toFixed(4), F_rel: +(st.sol.F / this.L0.F).toFixed(4) });
+          rep.clinic.hook.push({ t: +t.toFixed(2), phase: st.phase, xh: +xh.toFixed(3), clear_to_distal_bracket_mm: +(xh - gap0 - this.sec.a).toFixed(3), clear_to_mesial_bracket_mm: +(gap1 - xh - this.sec.a).toFixed(3), offset_from_point_mm: +(xh - this.case.xAtt).toFixed(3), hook_to_arch_gap_mm: +dmin.toFixed(4), F_rel: +(st.sol.F / this.L0.F).toFixed(4) });
         }
       }
       // roots of 47 in bone; 47 vs 45 crowns
       const m47 = this.teeth[47].mesh, Pp = m47.geometry.attributes.position; m47.updateWorldMatrix(true, false); let nr = 0, ni = 0, nt = 0; const t45 = worldTris(this.teeth[45].mesh);
       for (let i = 0; i < Pp.count; i += 3) { const y = Pp.getY(i), q = new THREE.Vector3().fromBufferAttribute(Pp, i).applyMatrix4(m47.matrixWorld); if (y < -this.cej[47] - 2) { nr++; if (inside(boneT, q)) ni++; } if (inside(t45, q)) nt++; }
       rep.clinic.roots.push({ t: +t.toFixed(2), root_vertices: nr, inside_bone: ni, frac: +(ni / nr).toFixed(4) }); rep.clinic.teeth.push({ t: +t.toFixed(2), m47_in_45: nt });
+      if (this.weing.visible) { let n = 0, ng = 0, nb = 0; this.weing.traverse((m) => { if (!m.isMesh) return; m.updateWorldMatrix(true, false); const G = m.geometry.attributes.position; for (let i = 0; i < G.count; i += 2) { const q = new THREE.Vector3().fromBufferAttribute(G, i).applyMatrix4(m.matrixWorld); if (solids.some((S2) => inside(S2, q))) n++; if (inside(gingT, q)) ng++; if (inside(boneT, q)) nb++; } }); rep.clinic.weingart.push({ t: +t.toFixed(2), in_teeth_appliances: n, in_gingiva: ng, in_bone: nb }); }
       if (this.gauge.visible) { let n = 0; this.gauge.traverse((m) => { if (!m.isMesh) return; m.updateWorldMatrix(true, false); const G = m.geometry.attributes.position; for (let i = 0; i < G.count; i += 2) { const q = new THREE.Vector3().fromBufferAttribute(G, i).applyMatrix4(m.matrixWorld); if (solids.some((S2) => inside(S2, q)) || inside(boneT, q)) n++; } }); rep.clinic.gauge.push({ t: +t.toFixed(2), gauge_vertices_inside: n }); }
     }
     rep.mech = this.mechReport();

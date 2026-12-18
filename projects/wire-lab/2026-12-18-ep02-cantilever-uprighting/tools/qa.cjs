@@ -16,8 +16,9 @@ const { serve, launch, openFilm, freePort } = require(path.join(ROOT, 'legacy/ck
   const c = rep.clinic;
   console.log('clinic frames', c.frames, '| wire-in-solid', c.hits.length, JSON.stringify(c.hits.slice(0, 3)), '| wire-in-bone', c.bone.length, JSON.stringify(c.bone.slice(0, 2)), '| wire-in-gingiva', c.ging.length, JSON.stringify(c.ging.slice(0, 2)));
   console.log('tube: samples min', mn(c.tube, 'samples'), 'excess y max', mx(c.tube, 'excess_y_mm'), 'excess z max', mx(c.tube, 'excess_z_mm'));
-  console.log('hook: clear45 min', mn(c.hook, 'clear_to_45_bracket_mm'), 'clear44 min', mn(c.hook, 'clear_to_44_bracket_mm'), 'gap min', mn(c.hook, 'hook_to_arch_gap_mm'), 'gap max(loaded)', mx(c.hook.filter((h) => h.phase === 'loaded' || h.phase === 'uprighting'), 'hook_to_arch_gap_mm'));
-  console.log('roots 47 in bone: frac min', mn(c.roots, 'frac'), '| 47 in 45 max', mx(c.teeth, 'm47_in_45'), '| gauge max', c.gauge.length ? mx(c.gauge, 'gauge_vertices_inside') : 'n/a');
+  console.log('case', JSON.stringify(rep.case));
+  console.log('hook: clear distal min', mn(c.hook, 'clear_to_distal_bracket_mm'), 'clear mesial min', mn(c.hook, 'clear_to_mesial_bracket_mm'), 'offset from point', mn(c.hook, 'offset_from_point_mm'), '..', mx(c.hook, 'offset_from_point_mm'), 'gap min', mn(c.hook, 'hook_to_arch_gap_mm'), 'gap max(loaded)', mx(c.hook.filter((h) => h.phase === 'loaded' || h.phase === 'uprighting'), 'hook_to_arch_gap_mm'));
+  console.log('roots 47 in bone: frac min', mn(c.roots, 'frac'), '| 47 in 45 max', mx(c.teeth, 'm47_in_45'), '| gauge max', c.gauge.length ? mx(c.gauge, 'gauge_vertices_inside') : 'n/a', '| weingart teeth/ging/bone max', c.weingart.length ? [mx(c.weingart, 'in_teeth_appliances'), mx(c.weingart, 'in_gingiva'), mx(c.weingart, 'in_bone')] : 'n/a');
   console.log('mech', JSON.stringify(rep.mech));
   await browser.close(); srv.close();
 })();

@@ -1,7 +1,7 @@
 // node projects/wire-lab/2026-12-18-ep02-cantilever-uprighting/tools/design.mjs
 // From assets/cantilever.json (the same numbers the film uses):
 //   docs/TEMPLATE_1to1.svg        scale template on a millimetre grid (print at 100 %: 1 SVG unit = 1 mm) + hook side view
-//   docs/qa/dimensions.json       dimension table (straight parts, bends, radii, hook, total length, landmarks)
+//   docs/qa/dimensions.json       dimension table of THIS case (straight part, riser, bends, hook, total, blank, landmarks)
 //   docs/qa/geometry_check.json   measured on the sampled centreline (not copied from the spec) + pass/fail per item
 //   docs/qa/force_system.json     one-couple statics at contact, EI = 1 (signs, distances and ratios only)
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
@@ -15,24 +15,24 @@ const r3 = (v) => +v.toFixed(3), P = (s) => at(s), dist = (a, b) => Math.hypot(P
 const deg = (r) => r * 180 / Math.PI;
 
 // ---- measured checks ------------------------------------------------------------------------------------------------
-const hookPts = []; for (let s = S.b4; s <= S.tip0 + 1e-9; s += 0.01) hookPts.push(R3(s).p);
+if (!(sp.design?.Ls > 0)) throw new Error('spec.design.Ls missing: run tools/qa.cjs (film designCase) first');
+const hookPts = []; for (let s = S.b2; s <= S.tip0 + 1e-9; s += 0.01) hookPts.push(R3(s).p);
 const hookDia = Math.max(...hookPts.map((p) => Math.hypot(p[0] - hookPts[0][0], p[1] - hookPts[0][1], p[2] - hookPts[0][2])));
 const meas = {
-  working_end_mm: dist(S.endA, S.b1), step_mm: dist(S.step0, S.b2), arm_mm: dist(S.arm0, S.b3), riser_mm: dist(S.riser0, S.b4),
-  hook_centreline_diameter_mm: hookDia, working_end_vs_arm_deg: Math.abs(deg(P(S.endA + 1).h - P(S.arm0 + 1).h)),
-  step_height_mm: Math.abs(P(S.arm0).y - P(S.b1).y), riser_height_mm: P(S.b4).y - P(S.arm0).y,
-  hook_out_of_plane_mm: Math.min(...hookPts.map((p) => p[2])), wire_total_mm: C.L,
+  straight_part_mm: dist(S.endA, S.b1), riser_mm: dist(S.riser0, S.b2), hook_centreline_diameter_mm: hookDia,
+  straight_part_straightness_deg: Math.abs(deg(P(S.b1 - 0.01).h - P(0.01).h)), riser_angle_to_straight_part_deg: Math.abs(deg(P(S.riser0 + 0.5).h - P(1).h)),
+  hook_out_of_plane_mm: Math.min(...hookPts.map((p) => p[2])), wire_total_mm: C.L, blank_mm: C.Lblank,
 };
-const want = { working_end_mm: sp.Lw, step_mm: sp.step, arm_mm: sp.La, riser_mm: sp.riser, hook_centreline_diameter_mm: 2 * sp.hookR, working_end_vs_arm_deg: 0 };
+const want = { straight_part_mm: sp.design.Ls, riser_mm: sp.riser, hook_centreline_diameter_mm: 2 * sp.hookR, straight_part_straightness_deg: 0, riser_angle_to_straight_part_deg: 90 };
 const items = Object.entries(want).map(([k, v]) => ({ name: k, design: v, measured: r3(meas[k]), tol: k.endsWith('deg') ? 0.5 : 0.01, pass: Math.abs(meas[k] - v) <= (k.endsWith('deg') ? 0.5 : 0.01) }));
 const slot = sp.tube_lumen_in, fits = (w) => w.inch[0] <= slot[0] && w.inch[1] <= slot[1];
 const arch = sectionOf(sp.arch.section);
 const check = {
-  source: 'assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after all four bends)',
+  source: 'assets/cantilever.json -> src/cantilever.js (sampled centreline, ds 0.02 mm, after both bends)', case: sp.design.case,
   items, extra: Object.fromEntries(Object.entries(meas).map(([k, v]) => [k, r3(v)])),
   wire_fits_tube_lumen: { wire_in: sec.inch, lumen_in: slot, pass: fits(sec), play_in: [r3(slot[0] - sec.inch[0]), r3(slot[1] - sec.inch[1])] },
   arch_fits_bracket_slot: { wire_in: arch.inch, slot_in: sp.slot_in, pass: fits(arch), play_in: [r3(sp.slot_in[0] - arch.inch[0]), r3(sp.slot_in[1] - arch.inch[1])] },
-  note: 'Demo dimensions for this 3D model (Z-Anatomy teeth). They are not universal: measure the patient (tube to 44/45 interbracket, vestibular depth) and adjust Lw, step, La, riser.',
+  note: 'THIS CASE ONLY (demo dentition, Z-Anatomy teeth). Not universal: choose the attachment point, measure tube exit -> point along the tube axis, the vertical difference tube axis -> arch and the hook, then bend.',
 };
 check.pass = items.every((x) => x.pass) && check.wire_fits_tube_lumen.pass && check.arch_fits_bracket_slot.pass;
 
@@ -41,10 +41,10 @@ const tube = { x: 0, y: 0, h: Math.PI };       // working end points distally fr
 const passive = solveHook(C, { x: 0, y: 0, h: 0 }, -1e9);
 const fsys = { units: 'EI = 1 (relative). Only signs, distances (mm) and ratios are meaningful; no force value is claimed.' };
 {
-  const t0 = { x: 0, y: 0, h: 0 }, free = solveHook(C, t0, -1e9), yTarget = free.yh + 8.3;   // film: passive hook 8.3 mm apical of contact
+  const dz = sp.design.case.passive_hook_below_arch_mm, t0 = { x: 0, y: 0, h: 0 }, free = solveHook(C, t0, -1e9), yTarget = free.yh + dz;   // film: passive hook apical of contact (this case)
   const sol = solveHook(C, t0, yTarget), L = loads(sol);
   Object.assign(fsys, {
-    passive_hook_below_contact_mm: 8.3, contact: sol.contact,
+    passive_hook_below_contact_mm: dz, contact: sol.contact,
     on_47: { force_direction: L.onTooth.Fy > 0 ? 'occlusal (EXTRUSIVE)' : 'apical', couple_at_tube: L.onTooth.M > 0 ? 'counter-clockwise in the film view = distal crown tip (UPRIGHTING)' : 'mesial crown tip' },
     on_anchor_unit: { force_direction: L.onArch.Fy < 0 ? 'apical (REACTIVE INTRUSIVE)' : 'occlusal' },
     equilibrium: { sum_Fy: r3(L.onTooth.Fy + L.onArch.Fy), note: 'the reactive force on the anchor unit equals the extrusive force on 47; the couple at the tube is balanced by the moment of this force pair, M = F x d' },
@@ -69,22 +69,21 @@ const dim = (a, b, off, label, vert = false) => {
   const xx = X(Math.max(A.x, B.x)) + off; return `<line x1="${xx}" y1="${Y(A.y)}" x2="${xx}" y2="${Y(B.y)}" stroke="#2478C7" stroke-width="0.15"/><text x="${xx + 0.8}" y="${(Y(A.y) + Y(B.y)) / 2 + 0.5}" font-size="1.4" fill="#2478C7" font-family="Helvetica,Arial">${label}</text>`;
 };
 // hook side view inset (centred on the riser end), real scale
-const hx = X(P(S.b4).x) + 9, hy = Y(P(S.b4).y) - 2;
-const tb = P(S.b4), tx = Math.cos(tb.h), ty = Math.sin(tb.h), q0 = hookPts[0];
-const hp = `M${hx},${(hy + 2.5).toFixed(3)}` + hookPts.map((p) => `L${(hx - (p[2] - q0[2])).toFixed(3)},${(hy - ((p[0] - q0[0]) * tx + (p[1] - q0[1]) * ty)).toFixed(3)}`).join('');   // horizontal: lingual to the right; vertical: along the riser
+const hx = X(P(S.b2).x) + 16, hy = Y(P(S.b2).y) - 2;
+const tb = P(S.b2), tx = Math.cos(tb.h), ty = Math.sin(tb.h), q0 = hookPts[0];
+const hp = `M${hx},${(hy + 2.5).toFixed(3)}` + hookPts.map((p) => `L${(hx - (p[2] - q0[2])).toFixed(3)},${(hy - ((p[0] - q0[0]) * tx + (p[1] - q0[1]) * ty)).toFixed(3)}`).join('');
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Wd}mm" height="${Hd}mm" viewBox="0 0 ${Wd} ${Hd}">
 <rect width="100%" height="100%" fill="#ffffff"/>${g}
 <path d="${path_}" fill="none" stroke="#6f7884" stroke-width="${w.toFixed(3)}" stroke-linejoin="round"/>
 <path d="${path_}" fill="none" stroke="#111" stroke-width="0.06"/>
-${dim(S.endA, S.b1, -4.5, `WORKING END ${sp.Lw} mm (into the 47 tube)`)}
-${dim(S.arm0, S.b3, 3, `ARM ${sp.La} mm`)}
-${dim(S.step0, S.b2, 1.5, `STEP ${sp.step} mm`, true)}
-${dim(S.riser0, S.b4, 1.5, `RISER ${sp.riser} mm`, true)}
+${dim(S.endA, S.clamp, 3, `IN TUBE ${S.clamp} mm`)}
+${dim(S.endA, S.b1, 6.5, `STRAIGHT ${sp.design.Ls.toFixed(1)} mm (this case)`)}
+${dim(S.riser0, S.b2, 1.5, `RISER ${sp.riser} mm`, true)}
 <path d="${hp}" fill="none" stroke="#6f7884" stroke-width="${(2 * sec.b).toFixed(3)}"/><path d="${hp}" fill="none" stroke="#111" stroke-width="0.06"/>
 <text x="${hx - 2}" y="${hy - 2 * sp.hookR - 2}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">HOOK, SIDE VIEW (from mesial): ⌀ ${2 * sp.hookR} mm centreline, curls LINGUAL</text>
-<text x="1" y="${Hd - 9}" font-size="1.3" fill="#111" font-family="Helvetica,Arial">CK WIRE LAB EP02 · uprighting cantilever · ${sp.wire.material} ${sp.wire.section}″ · scale 1:1 (print at 100 %, check the 10 mm bar)</text>
-<text x="1" y="${Hd - 6.5}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">x → mesial · y ↑ occlusal · bends B1 −90° gingival, B2 +90°, B3 +90° occlusal (Nance), B4 180° lingual (Bird Beak 139) · total ${C.L.toFixed(1)} mm</text>
-<text x="1" y="${Hd - 4.2}" font-size="1.2" fill="#E56B52" font-family="Helvetica,Arial">DEMO DIMENSIONS for the 3D model — not universal. Measure the patient and adjust before bending.</text>
+<text x="1" y="${Hd - 9}" font-size="1.3" fill="#111" font-family="Helvetica,Arial">CK WIRE LAB EP02 · uprighting cantilever · ${sp.wire.material} ${sp.wire.section}″ · scale 1:1 (print at 100 %, check the 10 mm bar) · attachment ${sp.attachment}</text>
+<text x="1" y="${Hd - 6.5}" font-size="1.2" fill="#111" font-family="Helvetica,Arial">x → mesial · y ↑ occlusal · B1 90° occlusal (Tweed) · B2 180° lingual hook (Bird Beak 139) · cut ${sp.tail} mm excess · total ${C.L.toFixed(1)} mm</text>
+<text x="1" y="${Hd - 4.2}" font-size="1.2" fill="#E56B52" font-family="Helvetica,Arial">THIS DEMO CASE ONLY — not a template for patients. Measure the patient and bend to those values.</text>
 <line x1="1" y1="${Hd - 1.5}" x2="11" y2="${Hd - 1.5}" stroke="#111" stroke-width="0.3"/><text x="12" y="${Hd - 1}" font-size="1.2" font-family="Helvetica,Arial">10 mm</text>
 </svg>`;
 fs.mkdirSync(path.join(EP, 'docs/qa'), { recursive: true });

@@ -4,56 +4,39 @@
   0.432,
   0.635
  ],
- "straight": {
-  "working_end": 6,
-  "step": 4,
-  "arm": 19,
-  "riser": 4,
-  "tip": 0.4
- },
+ "note": "INDIVIDUAL: straight part and attachment point come from the measurement of THIS case (film.designCase); not universal values",
+ "attachment": "43-44",
+ "straight_part_mm": 30.67,
+ "of_which_in_tube_mm": 5,
+ "riser_mm": 4,
+ "tip_mm": 0.4,
+ "tail_cut_mm": 6,
  "bends": [
   {
    "id": "B1",
-   "angle_deg": -90,
+   "angle_deg": 90,
    "centreline_radius_mm": 0.396,
-   "plane": "in plane (small dimension)",
-   "arc_mm": 0.622
+   "plane": "in plane, occlusal (small dimension)",
+   "tool": "Tweed arch bending pliers"
   },
   {
    "id": "B2",
-   "angle_deg": 90,
-   "centreline_radius_mm": 0.396,
-   "plane": "in plane (small dimension)",
-   "arc_mm": 0.622
-  },
-  {
-   "id": "B3",
-   "angle_deg": 90,
-   "centreline_radius_mm": 0.396,
-   "plane": "in plane (small dimension)",
-   "arc_mm": 0.622
-  },
-  {
-   "id": "B4",
    "angle_deg": 180,
    "centreline_radius_mm": 1,
    "plane": "out of plane, lingual (large dimension)",
-   "arc_mm": 3.142
+   "tool": "Bird Beak 139"
   }
  ],
  "hook_centreline_diameter_mm": 2,
  "hook_inner_opening_mm": 1.365,
- "total_length_mm": 38.41,
+ "total_length_mm": 38.84,
+ "blank_length_mm": 44.84,
  "landmarks_s_mm": {
   "endA": 0,
-  "b1": 6,
-  "step0": 6.622,
-  "b2": 10.622,
-  "arm0": 11.244,
-  "b3": 30.244,
-  "riser0": 30.866,
-  "b4": 34.866,
-  "tip0": 38.008,
+  "b1": 30.674,
+  "riser0": 31.296,
+  "b2": 35.296,
+  "tip0": 38.438,
   "tubeC": 3,
   "clamp": 5
  }

@@ -1,83 +1,80 @@
-# FINAL QA — WIRE LAB EP02 · CANTILEVER · MOLAR UPRIGHTING
+# FINAL QA — WIRE LAB EP02 · CANTILEVER · MOLAR UPRIGHTING (major correction, 2026-12-18)
 
-**File:** `outputs/wire-lab/CK_WIRE_LAB_EP02_CANTILEVER_MOLAR_UPRIGHTING_FINAL.mp4` (not in git).
+**File:** `outputs/wire-lab/CK_WIRE_LAB_EP02_CANTILEVER_MOLAR_UPRIGHTING_FINAL.mp4` (not in git; overwrites the previous export, no intermediate versions).
 
 Every line below was checked on a real report, frame or file in this session. Nothing is marked PASS without a check.
 
 ## Technical — PASS
 
-ffprobe output:
-- Video: h264 High, 1080×1920, yuv420p, 30/1.
-- Audio: aac LC.
-- Duration 40.000 s; size 15 714 728 B (15.0 MiB, under 25 MB); bit rate 3.14 Mb/s.
-- 1200 frames counted.
+- ffprobe: h264 High, 1080×1920, yuv420p, 30/1; aac LC 161 kb/s.
+- Duration 40.000 s, 1200 frames; size 16 296 713 B (15.5 MiB, under 25 MB).
+- Decode check `ffmpeg -v error -f null`: no errors.
+- Loudness (ebur128): I = −16.1 LUFS, true peak −1.5 dBFS, LRA 1.5 LU.
+- Voice: none (brief). Sound: procedural plier/wire foley + minimal pad (`tools/sfx_mix.py`, 41 cues on visual events, `tools/cues.mjs`).
 
-Decode check: `ffmpeg -v error -f null` gave no errors.
-
-Loudness (ebur128):
-- I = −16.4 LUFS
-- true peak −1.4 dBFS
-- LRA 1.5 LU
-
-Voice: none, as the brief asks. Sound: procedural plier/wire foley plus a minimal pad, with no samples (`tools/sfx_mix.py`, 41 cues tied to visual events).
-
-## Geometry (computed) — PASS (`qa/qa_geometry_ep02.json`, bench dt 0.05 s, clinic dt 0.1 s)
+## Design matches the selected attachment point — PASS (`qa/qa_geometry_ep02.json → case, template`)
 
 | Check | Result |
 | --- | --- |
-| Wire in plier jaws (283 bench frames) | 0 hits |
+| Selected point | 43–44 gap middle (gap 3.65 mm) |
+| Passive hook x − point | −0.0005 mm |
+| Straight part / in tube / exit → bend | 30.674 / 5 / 25.674 mm (screen: 30.7 / 5 / 25.7) |
+| Δ tube axis → arch at the point | 10.48 mm (screen 10.5) |
+| Passive free end apical to the arch | 5.46 mm (screen 5.5) |
+| Measured on the centreline (`qa/geometry_check.json`) | straight 30.674, riser 3.997, hook ⌀ 2.000, straightness 0.17°, riser ⟂ 90.0° — all PASS |
+| Ruler values shown = model | 30.7 = 30.674, 4 = 4.000 |
+
+## Geometry (computed) — PASS (bench dt 0.05 s, clinic dt 0.1 s)
+
+| Check | Result |
+| --- | --- |
+| Wire in Tweed / Bird Beak / cutter jaws (107 bench frames) | 0 hits (the cutter first hit the riser: fixed, beaks now approach from the tail side, tips 0.5 mm past the wire) |
 | Wire self-intersection | 0; worst gap 1.25 mm |
-| Plier stays fixed during each bend | grip drift ≤ 0.0001 mm, turn ≤ 0.47° |
-| Shown text = measured | 6 = 6 (gauge), 4 = 4 (gauge), 19 = 19, 4 = 4 |
-| Template (measured on the centreline) | working end 6, step 4, arm 19, riser 3.996, hook ⌀ 2.000, working end ∥ arm 0° (`qa/geometry_check.json`) |
-| Wire / slot compatibility | TMA 0.017×0.025 and SS 0.019×0.025 both fit 0.022×0.028 |
-| Clinic: wire in teeth / bone / gingiva (147 frames) | 0 / 0 / 0 |
-| Working end inside the 47 tube lumen | ≥ 91 samples per frame; maximum excess y −0.064 mm, z −0.038 mm (inside) |
-| Hook clearance to brackets | 45: 1.38 mm min; 44: 0.62 mm min |
-| Hook on the arch when loaded | gap 0.006–0.018 mm (contact, no penetration) |
-| 47 roots in bone | fraction 1.000 in every frame. Fixed in this session: the crest distal of 47 was lowered by 0.4–0.7 mm. |
-| 47 vs 45, dynamometer vs teeth | 0 / 0 |
+| Held part fixed during bends | drift ≤ 0.0001 mm; grip turn ≤ 0.61° |
+| Clinic: wire in teeth+appliances / bone / gingiva (270 frames, 0–11 s and 22–38 s) | 0 / 0 / 0 |
+| Working end in the 47 tube lumen (143 frames) | ≥ 90 samples per frame; max excess y −0.064 mm, z −0.038 mm (inside) |
+| Hook inside the 43–44 gap (86 frames with contact) | clearance to 44 bracket ≥ 0.96 mm, to 43 bracket ≥ 1.51 mm; offset from the point −0.65…+0.10 mm (slides distally while 47 uprights) |
+| Hook on the arch | gap 0.002–0.017 mm (contact, no penetration) |
+| 47 roots in bone | fraction 1.000 in every frame |
+| 47 vs 45 | 0 |
+| Weingart vs teeth/appliances / gingiva / bone (17 frames) | 0 / 0 / 0 |
+| Dynamometer vs teeth/bone (23 frames) | 0 |
 
 ## Biomechanics — PASS (`FORCE_SYSTEM_VALIDATION_EP02.md`, `qa/force_system.json`)
 
-- One-couple system:
-  - extrusive force on 47;
-  - uprighting couple at the tube, M = F×d;
-  - reactive intrusive force on 43–45, with ΣFy = 0.
-- The couple in the tube is shown separately from the moment about the CR. The CR is labelled schematic.
-- Brief §10 contradiction: corrected (passive free end apical, activation occlusal). This is documented.
-- No force value on screen. The measuring principle is shown with "NO VALIDATED FORCE VALUE FOR THIS DESIGN".
-- The anchor unit is not fixed (slight intrusion shown). Text says "NO GUARANTEED OUTCOME".
+- One-couple system: extrusive force on 47; uprighting couple at the tube, M = F × d; reactive intrusive force on 43–45; ΣFy = 0.
+- Directions in the jaw: extrusive = occlusal (up on screen, lower jaw), reactive intrusive = apical on the anchor unit; couple = distal crown tip.
+- d = 27.7 mm (perpendicular, at contact) ≠ wire length 30.7 mm; stated on screen.
+- Activation: free end apical in the passive state, one smooth occlusal lift onto the arch; passive position shown dashed.
+- No force value on screen; dynamometer principle only. Tamer 2020 Fig. 4 numbers not shown (not verified).
+- Uprighting ends at 12.5° where F/F0 ≈ 0.04 (deactivation), text "REACTIVATE". Corrected in this session (earlier: continued with zero force).
+- Extrusion of 47 and slight anchor intrusion are shown, not hidden.
 
-## Science — PASS (`SCIENTIFIC_REFERENCES_EP02.md`)
+## Science — PASS with stated gaps (`SCIENTIFIC_REFERENCES_EP02.md`)
 
-- All PMIDs and DOIs were opened in this session.
-- Lectures 10-01 and 10-05 are absent and are not cited.
-- No FEM claims. Levels: DESIGN / STATICS / ILLUSTRATIVE / SCHEMATIC.
+- All PMIDs and DOIs listed were opened in this session.
+- Lectures 10-01 and 10-05 (p. 7): **not present** in the session or the project; not cited, design not taken from them.
+- Tamer 2020: record and abstract opened; full text and Fig. 4 not reachable; numbers not used.
+- Levels: DESIGN (this case) / STATICS / ILLUSTRATIVE / SCHEMATIC (CR, plier models). No FEM.
 
-## Visual — checked frame by frame
-
-Method: a contact sheet of 1 frame per second over the whole render, plus 14 control stills in `qa/stills/` and `qa/CONTACT_SHEET.jpg`.
+## Visual — checked on control stills (`qa/stills/`, 16 frames from the final render, `qa/CONTACT_SHEET.jpg`)
 
 | Item | Status |
 | --- | --- |
-| Hook frame (0 s) readable without sound | OK |
-| Tool names and working parts before first use | OK (Nance steps, Bird Beak card, ruler card) |
-| One stable orthographic view; side view only for the hook | OK |
-| Silver wire throughout; graphite-blue background; white text; blue forces and dimensions; amber moment; gold CR | OK |
-| Force labels | Only the three from the brief |
-| Brand line at the top; outro from `drawOutro` unchanged + WIRE LAB line | OK |
+| First frame readable without sound (CLINICAL CASE + case labels) | OK |
+| Labels not on the teeth (callouts and numbered legend in free space) | OK after fixes in this session |
+| Nance absent (models, animation, text) | OK (grep: no "Nance" in `src/`, `tools/`) |
+| Tool shown before/at its use; each tool does a real step | ruler, Tweed, Bird Beak 139, cutter, Weingart, dynamometer |
+| Colours: silver wire, graphite-blue background, white text, blue dimensions/forces, orange reaction, amber moments, gold CR | OK |
+| Brand line on top; outro `drawOutro` unchanged + WIRE LAB line | OK |
 
-Fixed after review in this session:
-- side-view zoom (the plier filled the frame);
-- caption backdrops at 2–5 s and in the side view (text over the plier);
-- "UPRIGHTING MOMENT" moved off the 47 roots;
-- "ROUND BEAK INSIDE THE HOOK" moved from under the tool card.
+Fixed after review in this session: clinic camera too tight (43 cut), case/selection labels over crowns, measurement labels
+over teeth (→ numbered legend), tool cards over titles (→ strip under the title in the clinic), Weingart handle across the
+title, "REACTIVE INTRUSIVE FORCE" overlapping "EXTRUSIVE FORCE", passive tags off the frame, side view too tight.
 
 ## Not checked / limitations
 
-- Lectures 10-01 and 10-05: not available.
-- Plier models are schematic.
-- Dimensions are demo values fitted to the Z-Anatomy teeth.
-- Movement is a rigid-pose time-lapse, not a simulation of bone remodelling.
-- Preflight of the legacy core (`preflight.py`) expects the legacy `films/` structure. It was not run for this studio project, the same as for EP01.
+- Plier models are schematic generic forms (catalogues not reachable).
+- All dimensions are THIS demo case (Z-Anatomy teeth, schematic 20° tilt). Not universal.
+- Movement is a rigid-pose time-lapse, not bone remodelling. CR schematic.
+- Legacy `preflight.py` expects the legacy `films/` structure; not run for this studio project (same as EP01).

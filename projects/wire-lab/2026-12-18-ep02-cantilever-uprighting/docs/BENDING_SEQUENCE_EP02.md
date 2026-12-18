@@ -1,41 +1,30 @@
-# BENDING SEQUENCE — EP02
+# BENDING SEQUENCE — EP02 (MEASURE · BEND · FIT · ACTIVATE)
 
-The sequence uses one straight TMA 0.017×0.025″ wire, bent from end A (the working end) toward the hook.
+Author's major correction (2026-12-18): no universal template, no Nance, no arbitrary 90° steps. The cantilever is measured
+on the case and bent with only the functional bends. Timings: `src/timeline.js`.
 
-Before each bend the film shows:
-1. the start and end of the measured part (dimension line);
-2. the size in mm;
-3. the tool and its working part;
-4. the grip point (blue dot);
-5. the direction of the bend.
+| Film time | Scene | What is shown | Tool |
+| --- | --- | --- | --- |
+| 0–3 s | CLINICAL CASE | 46 missing, 47 tipped mesially (axis), tube 47, SS 0.019 × 0.025″ on 43–45 | — |
+| 3–7 s | SELECT ATTACHMENT POINT | candidates 43–44 and 44–45; 43–44 chosen: longer d → same moment with less force; gap 3.7 mm leaves room for the hook | — |
+| 7–11 s | MEASURE INDIVIDUALLY | ① in tube 5 mm ② tube exit → bend 25.7 mm along the tube axis ③ Δ tube axis → arch 10.5 mm ④ hook ⌀ 2 mm; "WIRE LENGTH ≠ FORCE ARM d · DEMO VALUES, NOT UNIVERSAL" | millimetre ruler |
+| 11–12.8 s | STEP 01 TRANSFER | marks on the straight TMA blank: in tube 5.0, to riser bend 30.7, riser top 35.3 mm | ruler |
+| 12.9–15.6 s | STEP 02 RISER BEND | 90° occlusal at 30.7 mm; beak edge = bend point | Tweed arch bending pliers |
+| 15.7–19.4 s | STEP 03 HOOK | 4 mm riser, 180° lingual curl around the round beak (side view) | Bird Beak 139 |
+| 19.5–20.6 s | STEP 04 CUT | excess (6 mm) cut behind the hook, off-cut falls | hard-wire cutter (rectangular TMA) |
+| 20.7–22 s | CANTILEVER READY | straight 30.7 mm, riser 4 mm, hook ⌀ 2 mm; "THIS CASE ONLY · REMEASURE EVERY PATIENT" | — |
+| 22–25 s | CHECK THE FIT | finished cantilever over the case: hook over the selected point ✓, free end 5.5 mm apical to the arch ✓ | — |
+| 25–29 s | INSERTION | working end into the 47 tube; passive position, free end apical | Weingart pliers |
+| 29–33 s | ACTIVATION & FORCE CONTROL | free end lifted occlusally in one smooth movement, hooked onto the arch between 43 and 44; dynamometer principle, no reading | orthodontic dynamometer |
+| 33–38 s | MOLAR UPRIGHTING | uprighting moment, extrusive force, reactive intrusive force; time-lapse, force decays | — |
 
-The view is one stable orthographic front view. Only STEP 04 uses a side view, because the hook curls out of the plane.
+Rules applied:
+- Only functional bends: one in-plane 90° riser bend (Tweed) and the out-of-plane hook (Bird Beak). No helix, no step bends.
+- Every tool is used for a real step: ruler (measure, transfer), Tweed (riser), Bird Beak (hook), cutter (excess), Weingart (insertion), dynamometer (activation check).
+- Nance is removed from models, animation and text.
+- Tool models are **schematic generic forms** (manufacturer catalogues were not reachable from this environment).
+- The hook is made after the riser bend, with the round beak inside the curl; the tail is cut only after the hook is formed.
 
-The timings come from `src/timeline.js`. The shown text, measured length and step used are checked in `qa/qa_geometry_ep02.json` (`bench.grips`).
-
-| Step | Film time | Measure (start → end) | Tool, working part | Grip | Bend | On-screen text |
-| --- | --- | --- | --- | --- | --- | --- |
-| 01 WORKING END | 5.0–8.1 s | endA → B1 = **6 mm** (Nance step gauge) | Nance, 6 mm step | at 6 mm from end A | **90° gingival**, R 0.396 | NANCE · 6 mm STEP · 90° GINGIVAL |
-| 02 TRANSITION | 8.3–11.4 s | after B1 → B2 = **4 mm** (Nance step gauge) | Nance, 4 mm step | at 4 mm after B1 | **90° back to mesial** | NANCE · 4 mm STEP · 90° MESIAL |
-| 03 ACTIVE ARM | 11.6–14.95 s | after B2 → B3 = **19 mm** (ruler) | ruler + Nance (3 mm step as the bending edge) | at 19 mm | **90° occlusal** | RULER 19 mm · NANCE · 90° OCCLUSAL |
-| 04 HOOK | 15.2–18.9 s | after B3 → B4 = **4 mm** (ruler) | Bird Beak 139, round beak inside the hook | at 4 mm (riser end) | **180° lingual** around the round beak, ⌀ 2 mm | RULER 4 mm · BIRD BEAK 139 · 180° LINGUAL |
-| 05 CHECK | 20–23 s | grid check: WORKING END 6 mm, ARM 19 mm, HOOK ⌀ 2 mm (side-view PiP) | mm grid | — | — | CANTILEVER READY |
-
-## Physical feasibility (checked)
-
-**Nance is used only for in-plane 90° bends.** The wire is gripped across its small dimension between the stepped beak and the flat beak. Measured grip drift is ≤ 0.0001 mm and turn ≤ 0.47° (`bench.static`). No wire–jaw penetration was found in 283 bench frames.
-
-**The 180° out-of-plane hook is made only with the Bird Beak round beak.** It is never made with Nance, because a curl of ⌀ 2 mm is not possible on a stepped beak.
-
-**The wire never crosses itself.** The worst self-gap is 1.25 mm.
-
-## Tool cards (name + working part before the first use)
-
-| Card | Text |
-| --- | --- |
-| Nance | stepped beak 3 / 4 / 5 / 6 mm |
-| Bird Beak 139 | round beak forms the hook |
-| Ruler | 19 mm and 4 mm |
-| Push-pull gauge | at activation |
-
-The plier models are schematic, and this is stated on screen.
+QA of the bench (`qa/qa_geometry_ep02.json → bench`): 107 frames with jaws on the wire, 0 wire-in-jaw hits (cutter included);
+wire self-clearance ≥ 1.25 mm; held part does not move while bending (drift ≤ 0.0001 mm); on-screen ruler values equal the
+model (30.7 / 4 mm).
