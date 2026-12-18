@@ -12,6 +12,8 @@ export const isClinic = (t) => t >= SC.clinic[0] && t < SC.outro[0];
 export const MARK = { ruler: [5.05, 6.4], dot: [5.55, 5.9] };
 // plier moves: approach (from behind the wire, along the beak axis), close, [bends], open, back off, travel, approach ...
 // each op: grip = bend id where the round beak sits; dTh = angle increment (deg, sign of the bend); phases (absolute s)
+// V2/V3 (author corrections): Ω — extra wrap at the MESIAL neck and the same at the crown (round top); distal plain 90 (deg)
+export const OMEGA_EXTRA = 20;
 export const OPS = [
   { step: 2, bend: 'N', dTh: -20, in: [6.45, 7.1], close: [7.1, 7.35], bend_t: [7.45, 8.55] },
   { step: 3, bend: 'N', dTh: -10, regrip: [9.05, 9.5], bend_t: [10.9, 11.6] },                     // same place: wire set 1-1.5 mm from the beak end
@@ -19,9 +21,9 @@ export const OPS = [
   { step: 5, bend: 'G2', dTh: 0, move: [14.6, 15.6], close: [15.6, 15.8] },                        // reposition only
   { step: 6, bend: 'G2', dTh: +45, bend_t: [16.25, 17.25] },
   { step: 7, bend: 'G2', dTh: +45, bend_t: [18.6, 19.6] },
-  { step: 8, bend: 'N', dTh: 0, move: [20.4, 21.5], close: [21.5, 21.7] },                          // final repositioning (back to the mark)
-  { step: 9, bend: 'N', dTh: -60, bend_t: [22.3, 23.5] },                                           // MESIAL 60
-  { step: 9, bend: 'D', dTh: -90, move: [23.8, 24.9], close: [24.9, 25.1], bend_t: [25.3, 26.6], out: [26.8, 27.5] },   // DISTAL 90
+  { step: 8, bend: 'N', dTh: -(60 + OMEGA_EXTRA), move: [20.35, 21.2], close: [21.2, 21.35], bend_t: [21.45, 22.5] },   // V2: back at the mark, MESIAL 60 + 30 (narrowing)
+  { step: 8, bend: 'G3', dTh: +OMEGA_EXTRA, move: [22.65, 23.45], close: [23.45, 23.6], bend_t: [23.7, 24.6] },  // V2: plier more backward on the crown, round the loop (Ω)
+  { step: 9, bend: 'D', dTh: -90, move: [24.75, 25.45], close: [25.45, 25.6], bend_t: [25.7, 26.85], out: [26.9, 27.5] },   // V3: DISTAL 90 from the vertical leg: arms level
 ];
 export const CLOSEUP = [9.5, 10.85];      // side macro of the grip level (1-1.5 mm from the beak end), step 3
 export const DONE = [27.5, 29.0];
@@ -37,8 +39,8 @@ export const STEPS = [
   { n: 5, t: [14.55, 16.1], chip: 'STEP 05 — REPOSITION THE PLIERS', hs: 6 },
   { n: 6, t: [16.1, 18.4], chip: 'STEP 06 — INCREASE THE CANT', hs: 7 },
   { n: 7, t: [18.4, 20.3], chip: 'STEP 07 — CONTINUE THE LOOP', hs: 8 },
-  { n: 8, t: [20.3, 22.15], chip: 'STEP 08 — FINAL REPOSITIONING', hs: 9 },
-  { n: 9, t: [22.15, 27.5], chip: 'STEP 09 — COMPLETE THE OMEGA', hs: 10 },
+  { n: 8, t: [20.3, 24.7], chip: 'STEP 08 — FINAL REPOSITIONING', hs: 9 },
+  { n: 9, t: [24.7, 27.5], chip: 'STEP 09 — COMPLETE THE OMEGA', hs: 10 },
   { n: 10, t: [29.0, 31.95], chip: 'STEP 10 — FINAL CHECK', hs: 11 },
 ];
 

@@ -22,17 +22,17 @@ import { worldTris, penetrations, inside } from '/engines/wire-lab/qa.js';
 import { project, arrow, pxPerMm } from '/engines/wire-lab/overlay.js';
 import { buildOmega, integrate, frames, finalDims, D2R } from './omega.js';
 import { WireMesh3 } from './wiremesh3.js';
-import { FPS, OUTRO_T0, SC, isClinic, MARK, OPS, CLOSEUP, DONE, CHECK, CLIN, STEPS, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
+import { FPS, OUTRO_T0, SC, isClinic, MARK, OPS, CLOSEUP, DONE, CHECK, CLIN, STEPS, TYPE, OMEGA_EXTRA, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif';
 const TEETH = '/legacy/ck-biomechanics-3d/ck-assets/anatomy/teeth/zanatomy/';
 const SPEC = '../assets/omega.json';
 const INK = { blue: '#4AA3FF', blue2: '#2478C7', orange: '#FF9A3C', red: '#E56B52', white: '#ffffff', sub: 'rgba(235,242,255,0.78)', ghost: '#BFD9F2' };
 const PHI_OPEN = 9 * D2R, BACK = 2.3, TILT = 10 * D2R;
-const SIG = { N: -1, G1: +1, G2: +1, D: -1 };
+const SIG = { N: -1, G1: +1, G2: +1, G3: +1, D: -1 };
 // which jaw opens: at the neck and at the distal bend the concave beak would swing into the loop / the free arm, so the
 // round beak opens away from the wire there (QA: wire-in-beak); inside the crown the concave beak opens (free space)
-const OPENS_BEAK = { N: true, D: true, G1: false, G2: false };          // bend sign: -1 = round beak on the right of the running direction
+const OPENS_BEAK = { N: true, D: true, G1: false, G2: false, G3: false };          // bend sign: -1 = round beak on the right of the running direction
 const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const two = (n) => String(n).padStart(2, '0');
 function keyed(keys, t) {
@@ -50,7 +50,7 @@ export class Film {
     const pm = new THREE.PMREMGenerator(R); this.env = pm.fromScene(new RoomEnvironment(), 0.035).texture; this.menv = studioEnv(R);
     this.bgC = backgroundCanvas(); this.bgTex = new THREE.CanvasTexture(this.bgC); this.bgTex.colorSpace = THREE.SRGBColorSpace;
     this.spec = await fetch(new URL(SPEC, import.meta.url)).then((x) => x.json());
-    this.O = buildOmega(this.spec); this.sec = this.O.sec; this.dims = finalDims(this.O);
+    this.spec.omega_extra_deg = OMEGA_EXTRA; this.O = buildOmega(this.spec); this.sec = this.O.sec; this.dims = finalDims(this.O);
     this.schedule();
     this.buildBench();
     await this.buildClinic();
@@ -75,7 +75,7 @@ export class Film {
     this.track = T;
   }
   thAt(t) {
-    const th = { N: 0, G1: 0, G2: 0, D: 0 };
+    const th = { N: 0, G1: 0, G2: 0, G3: 0, D: 0 };
     for (const b of this.bends) th[b.id] += b.d * easeInOut((t - b.t0) / (b.t1 - b.t0));
     return th;
   }
@@ -102,7 +102,8 @@ export class Film {
       const p = A.p.clone().lerp(B.p, tr).add(new THREE.Vector3(0, 0, -back)), q = A.q.clone().slerp(B.q, tr);
       return { vis: true, p, q, open: u > 0.97 ? PHI_OPEN : op, id: tr < 0.5 ? g.from : g.to, moving: true, tr, A, B };
     }
-    if (g.k === 'out') { const s = st(g.from); if (u >= 1) return { vis: false }; const op = keyed([[0, 0], [0.2, 1]], u) * PHI_OPEN, back = keyed([[0.15, 0], [0.4, BACK], [1, BACK + 45]], u); return { vis: true, p: s.p.clone().add(new THREE.Vector3(0, 0, -back)), q: s.q, open: op, id: g.from }; }
+    if (g.k === 'out') {   // V2: slides off along the beak axis first (distal neck wrapped > 90 deg), opens once clear
+      const s = st(g.from); if (u >= 1) return { vis: false }; const op = keyed([[0.3, 0], [0.45, 1]], u) * PHI_OPEN, back = keyed([[0.15, 0], [0.4, BACK], [1, BACK + 45]], u); return { vis: true, p: s.p.clone().add(new THREE.Vector3(0, 0, -back)), q: s.q, open: op, id: g.from }; }
     // after 'close' of the last segment: engaged and still while the bend happens
     const s = st(g.to ?? g.from); return { vis: true, p: s.p, q: s.q, open: 0, engaged: true, id: s.id };
   }
@@ -113,7 +114,7 @@ export class Film {
   buildBench() {
     const S = this.bench = new THREE.Scene(); S.environment = this.env; this.lights(S);
     this.wire = new WireMesh3(this.sec, wireMaterial(this.menv), { n: 1400 }); this.wire.mesh.name = 'wire'; S.add(this.wire.mesh);
-    this.plier = LIBRARY.tweedLoop(this.menv, { a: this.sec.a, rb: this.O.rb, taper: this.spec.plier.taper_mm_per_mm, tipZ: this.spec.plier.wire_from_beak_end_mm, side: 1, held: 0 });
+    this.plier = LIBRARY.tweedLoop(this.menv, { a: this.sec.a, rb: this.O.rb, taper: this.spec.plier.taper_mm_per_mm, tipZ: this.spec.plier.wire_from_beak_end_mm, side: 1, held: 0, tipH: 0.25 });
     this.plier.visible = false; S.add(this.plier);
     this.ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 2000);
     this.persp = new THREE.PerspectiveCamera(20, W / H, 1, 3000);
@@ -141,7 +142,7 @@ export class Film {
     if (this.markMesh.visible) { const q = I.at(this.O.S.mark), n = [-Math.sin(q.h), Math.cos(q.h)]; this.markMesh.position.set(q.x + n[0] * (this.sec.a + 0.01), q.y + n[1] * (this.sec.a + 0.01), 0); }
     const P = this.pp = this.plierAt(t, I), pl = this.plier;
     pl.visible = !!P.vis && t >= SC.fab[0] && t < DONE[1];
-    if (pl.visible) { pl.position.copy(P.p); pl.quaternion.copy(P.q); pl.mandrel = OPENS_BEAK[P.id] ? -1 : 1; pl.setOpen(P.open); pl.updateMatrixWorld(true); }
+    if (pl.visible) { pl.position.copy(P.p); pl.quaternion.copy(P.q); pl.mandrel = OPENS_BEAK[P.id] && !(P.id === 'N' && Math.abs(this.th.N) > 92 * D2R) ? -1 : 1; pl.setOpen(P.open); pl.updateMatrixWorld(true); }   // V2: neck wrapped > 90 deg round the beak -> the concave beak opens
     if (!cam) return;
     const close = t >= CLOSEUP[0] && t < CLOSEUP[1];
     const C = close ? this.closeCam(t) : this.orthoCam(t); this.benchCam = C; this.isClose = close;
@@ -282,12 +283,15 @@ export class Film {
     if (a6 > 0.01) this.angle(cam, g2, dir(hg2 + Math.PI), dir(hl), `${Math.round(180 - this.th.G2 / D2R)}°`, { alpha: a6, r: 1.5, lab: 1.95, ref: dir(hg2) });
     if (a7 > 0.01) this.angle(cam, g2, dir(hg2 + Math.PI), dir(hl), `${Math.round(180 - this.th.G2 / D2R)}°`, { alpha: a7, r: 1.5, lab: 1.95 });
     // STEP 08: grip point + direction of the coming bend
-    const a8 = win(t, 21.3, 22.4, 0.2, 0.2); if (a8 > 0.01) { const st = this.station('N', I); this.bendArrow(cam, st, -1, a8, 2.0); this.tag({ x: W / 2, y: 1330 }, 'PLIERS BACK AT THE MARK · NEXT BEND ↻', { dy: 0, alpha: a8, color: '#ffffff', size: 28, bg: true }); }
+    const a8c = win(t, 23.75, 24.75, 0.2, 0.25), g3c = pt(S.g3c), hg3c = at(S.g3c).h;
+    if (a8c > 0.01) this.angle(cam, g3c, dir(hg3c), dir(at(S.g3c + O.R * this.th.G3 + 0.05).h), ' ', { alpha: a8c, r: 1.6, lab: 2.2, ref: dir(hg3c), size: 28 });
+    if (a8c > 0.01) this.tag({ x: W / 2, y: 1330 }, `PLIERS MORE BACKWARD · ROUND THE TOP +${Math.round(this.th.G3 / D2R)}°`, { dy: 0, alpha: a8c, color: '#ffffff', size: 28, bg: true });
+    const a8 = win(t, 20.85, 21.5, 0.2, 0.2); if (a8 > 0.01) { const st = this.station('N', I); this.bendArrow(cam, st, -1, a8, 2.0); this.tag({ x: W / 2, y: 1330 }, 'PLIERS BACK AT THE MARK · MORE BACKWARD', { dy: 0, alpha: a8, color: '#ffffff', size: 28, bg: true }); }
     // STEP 09: MESIAL 60 then DISTAL 90 (dotted previous positions)
-    const a9 = win(t, 22.45, 25.2, 0.2, 0.25);
-    if (a9 > 0.01) { const hn = at(S.mark + O.R * Math.abs(this.th.N) + 0.02).h, h0 = Math.PI - 30 * D2R; this.angle(cam, N0, dir(h0), dir(hn), 'MESIAL 60°', { alpha: a9, r: 2.4, lab: 1.75, ref: { x: Math.cos(h0) * 4, y: Math.sin(h0) * 4 }, size: 30 }); }
-    const a10 = win(t, 25.45, 27.4, 0.2, 0.25), g3 = pt(S.g3), hg3 = at(S.g3).h;
-    if (a10 > 0.01) this.angle(cam, g3, { x: 0, y: -1 }, dir(at(S.g3 + O.R * Math.abs(this.th.D) + 0.05).h), 'DISTAL 90°', { alpha: a10, r: 2.4, lab: 1.15, ref: { x: 0, y: -4 }, size: 30 });
+    const a9 = win(t, 21.5, 22.95, 0.2, 0.25);
+    if (a9 > 0.01) { const hn = at(S.mark + O.R * Math.abs(this.th.N) + 0.02).h, h0 = Math.PI - 30 * D2R; this.tag({ x: W / 2, y: 1330 }, `MESIAL 60° + ${OMEGA_EXTRA}°`, { dy: 0, alpha: a9, color: '#ffffff', size: 30, bg: true }); this.angle(cam, N0, dir(h0), dir(hn), ' ', { alpha: a9, r: 2.4, lab: 1.75, ref: { x: Math.cos(h0) * 4, y: Math.sin(h0) * 4 }, size: 30 }); }
+    const a10 = win(t, 25.8, 27.4, 0.2, 0.25), g3 = pt(S.g3), hg3 = at(S.g3).h;
+    if (a10 > 0.01) this.angle(cam, g3, dir(hg3), dir(at(S.g3 + O.R * Math.abs(this.th.D) + 0.05).h), 'DISTAL 90°', { alpha: a10, r: 2.4, lab: 1.15, ref: { x: Math.cos(hg3) * 4, y: Math.sin(hg3) * 4 }, size: 30 });
     // DONE: straight-edge through both arms
     const ad = win(t, DONE[0] + 0.1, SC.check[0] + 0.2, 0.3, 0.25);
     if (ad > 0.01) {
@@ -299,11 +303,13 @@ export class Film {
     const ac = win(t, CHECK.dims[0], SC.check[1], 0.3, 0.25);
     if (ac > 0.01 && this.flip > 0.99) {
       const d = this.dims, a = this.sec.a, f = (s) => { const q = this.f3(s).p; return { x: q[0], y: q[1] }; };
-      let xmin = 1e9, xmax = -1e9, ymin = 1e9; for (let s = S.mark; s <= S.g3 + O.R * Math.PI / 2; s += 0.02) { const q = f(s); xmin = Math.min(xmin, q.x); xmax = Math.max(xmax, q.x); ymin = Math.min(ymin, q.y); }
+      let xmin = 1e9, xmax = -1e9, ymin = 1e9; for (let s = S.mark; s <= S.loopEnd; s += 0.02) { const q = f(s); xmin = Math.min(xmin, q.x); xmax = Math.max(xmax, q.x); ymin = Math.min(ymin, q.y); }
       this.dimLine(cam, { x: xmax + a, y: ymin - a }, { x: xmin - a, y: ymin - a }, `${d.loop_outer_width_mm.toFixed(1)} mm`, { side: -1, off: 0.9, alpha: ac });
       this.dimLine(cam, { x: xmin - a, y: a }, { x: xmin - a, y: ymin - a }, `${(d.loop_outer_height_mm).toFixed(1)} mm`, { side: 1, off: 1.0, alpha: ac, labelOff: 46 });
-      const cc = f(S.g2), inner = this.P(cam, { x: cc.x, y: cc.y + O.R });
+      const c1 = f(S.g1), c2 = f(S.g1 + O.R * Math.PI), inner = this.P(cam, { x: (c1.x + c2.x) / 2, y: (c1.y + c2.y) / 2 });   // crown circle centre
       this.callout(inner, { x: inner.x + 120, y: inner.y + 450 }, `INNER Ø ${d.loop_inner_d_mm.toFixed(1)} mm = ROUND BEAK`, { alpha: ac, size: 24 });
+      const n1 = f(S.mark + O.R * (Math.PI / 2 + O.al)), n2 = f(S.g3), neck = this.P(cam, { x: (n1.x + n2.x) / 2, y: (n1.y + n2.y) / 2 });
+      this.callout(neck, { x: neck.x + 330, y: neck.y + 170 }, `NECK ${d.neck_inner_gap_mm.toFixed(1)} mm · Ω`, { alpha: ac, size: 24 });
       this.tag({ x: W / 2, y: 1610 }, 'DEMO SIZE · SET BY THE PLIER BEAK AT 1–1.5 mm', { dy: 0, alpha: ac * 0.9, size: 22 });
       const L0 = this.P(cam, { x: 1.6, y: 0 }), L1 = this.P(cam, { x: -6.4, y: 0 });
       x.save(); x.globalAlpha = ac * 0.8; x.strokeStyle = INK.blue; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(L0.x, L0.y - 22); x.lineTo(L1.x, L1.y - 22); x.stroke(); x.restore();
@@ -376,7 +382,7 @@ export class Film {
     }
     // archwire with the omega: the finished bench shape turned over (loop gingival), arms extended mesially / distally
     const Of = this.O, Ifin = integrate(Of, Object.fromEntries(Of.B.map((b) => [b.id, b.final])));
-    let xmin = 1e9; for (let s = Of.S.mark; s <= Of.S.g3 + Of.R * Math.PI / 2; s += 0.01) xmin = Math.min(xmin, Ifin.at(s).x);
+    let xmin = 1e9; for (let s = Of.S.mark; s <= Of.S.loopEnd; s += 0.01) xmin = Math.min(xmin, Ifin.at(s).x);
     const xLoopDistal = xmin - this.sec.a;                                     // outer distal face of the loop (bench x)
     this.cx0 = this.tubeX[1] + CL.stop_gap_mm - xLoopDistal;                    // bench x -> clinic x shift
     const ext = 30, sEnd = Of.L, distalEnd = this.tubeX[0] - 1.2;               // distal end 1.2 mm beyond the tube
@@ -386,7 +392,7 @@ export class Film {
     };
     this.cS = [-ext, sEnd + (Ifin.at(sEnd).x + this.cx0 - distalEnd)];
     this.cwire = new WireMesh3(this.sec, wireMaterial(this.menv, { color: '#9aa4b1', roughness: 0.3 }), { n: 1600 }); this.cwire.mesh.name = 'archwire with omega'; this.cwire.update(this.cwireF, ...this.cS); S.add(this.cwire.mesh);
-    this.loopX = [xmin + this.cx0, null]; let xmax = -1e9, ymax = -1e9; for (let s = Of.S.mark; s <= Of.S.g3 + Of.R * Math.PI / 2; s += 0.01) { const q = Ifin.at(s); xmax = Math.max(xmax, q.x); ymax = Math.max(ymax, q.y); }
+    this.loopX = [xmin + this.cx0, null]; let xmax = -1e9, ymax = -1e9; for (let s = Of.S.mark; s <= Of.S.loopEnd; s += 0.01) { const q = Ifin.at(s); xmax = Math.max(xmax, q.x); ymax = Math.max(ymax, q.y); }
     this.loopX[1] = xmax + this.cx0; this.loopBottom = yB - ymax - this.sec.a;
     this.makeGums();
     this.clinicCam = new THREE.PerspectiveCamera(24, W / H, 1, 3000);
@@ -564,7 +570,7 @@ export class Film {
       rep.bench.engaged.push({ step: o.step, bend: o.bend, angle_now_deg: +(this.th[o.bend] / D2R).toFixed(1), wire_to_beak_axis_min_mm: +dmin.toFixed(3), expected_R_mm: +O.R.toFixed(3), beak_surface_gap_mm: +(dmin - a - O.rb).toFixed(3) });
     }
     // states at the end of each handout step (angles)
-    rep.bench.states = STEPS.map((q) => { this.renderBench(q.t[1] - 0.02, false); return { step: q.n, handout: q.hs, N: +(this.th.N / D2R).toFixed(1), G1: +(this.th.G1 / D2R).toFixed(1), G2: +(this.th.G2 / D2R).toFixed(1), D: +(this.th.D / D2R).toFixed(1), distal_end_heading_deg: +((this.I.at(O.L).h / D2R) % 360).toFixed(2) }; });
+    rep.bench.states = STEPS.map((q) => { this.renderBench(q.t[1] - 0.02, false); return { step: q.n, handout: q.hs, N: +(this.th.N / D2R).toFixed(1), G1: +(this.th.G1 / D2R).toFixed(1), G2: +(this.th.G2 / D2R).toFixed(1), G3: +(this.th.G3 / D2R).toFixed(1), D: +(this.th.D / D2R).toFixed(1), distal_end_heading_deg: +((this.I.at(O.L).h / D2R) % 360).toFixed(2) }; });
     // wire length invariance (integrated arc length = L at every state)
     rep.bench.length_mm = +O.L.toFixed(3);
     // clinic: archwire vs teeth, brackets, tube, gingiva, bone
@@ -576,7 +582,7 @@ export class Film {
     rep.clinic.loop_x = this.loopX.map((v) => +v.toFixed(2)); rep.clinic.tube_x = this.tubeX.map((v) => +v.toFixed(2)); rep.clinic.loop_to_tube_gap_mm = +(this.loopX[0] - this.tubeX[1]).toFixed(3);
     rep.clinic.loop_to_45_bracket_mm = +((this.xs[45] - this.bw / 2) - this.loopX[1]).toFixed(3); rep.clinic.loop_bottom_y = +this.loopBottom.toFixed(2);
     // loop clearance to the teeth surfaces (loop points only): min distance probe
-    let inTeethLoop = 0; for (const q of probes) if (q.s >= O.S.mark - 0.1 && q.s <= O.S.g3 + O.R * 1.6) for (const S of solids.map((m) => worldTris(m))) if (inside(S, q)) inTeethLoop++;
+    let inTeethLoop = 0; for (const q of probes) if (q.s >= O.S.mark - 0.1 && q.s <= O.S.loopEnd + 0.2) for (const S of solids.map((m) => worldTris(m))) if (inside(S, q)) inTeethLoop++;
     rep.clinic.loop_in_teeth = inTeethLoop;
     this.noRender = false; return rep;
   }

@@ -39,3 +39,18 @@ N −20 −10 −60 = −90 · G1 +90 · G2 +45 +45 = +90 · D −90 · **sum 0�
 | No self-intersection | min. wire-to-wire clearance | PASS (worst 1.40 mm) |
 | Shape kept during regrips / repositioning | bend angles constant through steps 05 and 08 | PASS (states table) |
 | Arms horizontal at the end | distal arm y and heading | PASS (y 0.000, 180°) |
+
+## Author corrections (2026-12-18)
+
+**V2 — STEP 08, Ω instead of an inverted U.** "Increase the bend… rounder top, pronounced narrowing at the base". Contour screenshot was not received; geometry chosen by us:
+- STEP 08 (handout 9, "plier more backward"): back at the mark, **MESIAL 60° + 20°** (neck total 110°: the mesial leg leans outward → narrowing), then the plier moves further back on the crown and wraps **+20°** (round top, 200° around the round beak).
+- Order matters (QA): rounding the top first, with the neck still at 30°, swept the long distal arm through the mesial arm (self-intersection) — so the mesial neck is bent first.
+
+**V3 — STEP 09, distal side.** "No extra 20° on the distal side, a plain 90° bend; the distal leg without tilt; both arms on one level; label DISTAL 90°".
+- Crown wrap at step 08 = +20° exactly brings the distal leg VERTICAL (heading 270°); without it the leg would lean, and removing the lean later would need an extra kink. The round top and the mesial narrowing of V2 are kept.
+- DISTAL **90°** plain; the distal leg length (1.29 mm) is solved so the distal arm lands on y = 0.
+- Sum: −(20 + 10 + 80) + (90 + 90 + 20) − 90 = 0 → arms collinear (QA: distal arm y 0.000 mm, heading 180°).
+- Final (demo): outer width 4.09 mm, height 3.51 mm, inner Ø 1.4 mm (round beak), narrowest neck gap 1.06 mm, blank length unchanged 44.11 mm.
+
+QA after V3: 0 wire-in-beak hits (526 frames), all grips on the beak (gap 0), wire self-clearance ≥ 1.06 mm, clinic penetrations 0.
+Plier: concave-beak tip half-thickness 0.25 mm (was 0.6) so the jaw fits inside the narrow neck; at a neck wrapped > 90° the concave beak opens, and after the distal bend the plier slides off along the beak axis before opening.

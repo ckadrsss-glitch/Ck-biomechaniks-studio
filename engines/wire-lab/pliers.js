@@ -231,7 +231,7 @@ export function weingartPlier(env, { a, bend = 0.35, len = 16 } = {}) {
  *  The concave beak presses the HELD (upstream) wire against the round beak: it covers local x in [held * 1.6, 0] only,
  *  so the free side wraps around the round beak without touching it (held = 0: a narrow centred pad, 1.2 mm at the tip,
  *  usable for both bend directions by turning the plier over about its beak axis). Design values (no manufacturer geometry). */
-export function tweedLoopPlier(env, { a, rb = 0.7, taper = 0.08, tipZ = 1.25, side = 1, held = -1 } = {}) {
+export function tweedLoopPlier(env, { a, rb = 0.7, taper = 0.08, tipZ = 1.25, side = 1, held = -1, tipH = 0.6 } = {}) {   // tipH: half-thickness of the concave beak at the tip
   const P = new Plier('Tweed loop forming plier', env);
   const cy = side * (a + rb);
   const zs = zsteps(JOINT_Z + 4, tipZ - 0.12, 30).concat([tipZ - 0.06, tipZ]);
@@ -240,7 +240,7 @@ export function tweedLoopPlier(env, { a, rb = 0.7, taper = 0.08, tipZ = 1.25, si
   P.addJaw(side, loft(cone, zs), P.mat.beak);
   const zc = zsteps(JOINT_Z + 4, tipZ - 0.05, 22);
   const conc = zc.map((z) => {
-    const u = (z - (JOINT_Z + 4)) / (tipZ - 0.05 - (JOINT_Z + 4)), h = lerp(1.9, 0.6, Math.pow(u, 0.6)), w = lerp(2.0, 1.55, u);
+    const u = (z - (JOINT_Z + 4)) / (tipZ - 0.05 - (JOINT_Z + 4)), h = lerp(1.9, tipH, Math.pow(u, 0.6)), w = lerp(2.0, 1.55, u);
     if (!held) { const ws = lerp(2.4, 1.2, Math.pow(u, 0.5)); return rrect(0, -side * (a + h), ws / 2, h, Math.min(0.32, h * 0.6), 6); }   // narrow centred pad
     return rrect(held * (w / 2 + 0.04), -side * (a + h), w / 2, h, Math.min(0.32, h * 0.6), 6);
   });

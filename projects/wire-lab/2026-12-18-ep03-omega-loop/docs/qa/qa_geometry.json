@@ -3,11 +3,11 @@
   "frames": 526,
   "hits": [],
   "self": {
-   "worst_gap_mm": 1.4,
-   "at": 19.56,
+   "worst_gap_mm": 1.058,
+   "at": 27.4,
    "s": [
-    18.6,
-    25.5
+    19.5,
+    25.2
    ]
   },
   "engaged": [
@@ -52,9 +52,17 @@
     "beak_surface_gap_mm": 0
    },
    {
-    "step": 9,
+    "step": 8,
     "bend": "N",
-    "angle_now_deg": -60,
+    "angle_now_deg": -70,
+    "wire_to_beak_axis_min_mm": 0.973,
+    "expected_R_mm": 0.973,
+    "beak_surface_gap_mm": 0
+   },
+   {
+    "step": 8,
+    "bend": "G3",
+    "angle_now_deg": 10,
     "wire_to_beak_axis_min_mm": 0.973,
     "expected_R_mm": 0.973,
     "beak_surface_gap_mm": 0
@@ -75,6 +83,7 @@
     "N": 0,
     "G1": 0,
     "G2": 0,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 180
    },
@@ -84,6 +93,7 @@
     "N": -20,
     "G1": 0,
     "G2": 0,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 160
    },
@@ -93,6 +103,7 @@
     "N": -30,
     "G1": 0,
     "G2": 0,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 150
    },
@@ -102,6 +113,7 @@
     "N": -30,
     "G1": 90,
     "G2": 0,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 240
    },
@@ -111,6 +123,7 @@
     "N": -30,
     "G1": 90,
     "G2": 0,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 240
    },
@@ -120,6 +133,7 @@
     "N": -30,
     "G1": 90,
     "G2": 45,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 285
    },
@@ -129,33 +143,37 @@
     "N": -30,
     "G1": 90,
     "G2": 90,
+    "G3": 0,
     "D": 0,
     "distal_end_heading_deg": 330
    },
    {
     "step": 8,
     "handout": 9,
-    "N": -30,
+    "N": -110,
     "G1": 90,
     "G2": 90,
+    "G3": 20,
     "D": 0,
-    "distal_end_heading_deg": 330
+    "distal_end_heading_deg": 270
    },
    {
     "step": 9,
     "handout": 10,
-    "N": -90,
+    "N": -110,
     "G1": 90,
     "G2": 90,
+    "G3": 20,
     "D": -90,
     "distal_end_heading_deg": 180
    },
    {
     "step": 10,
     "handout": 11,
-    "N": -90,
+    "N": -110,
     "G1": 90,
     "G2": 90,
+    "G3": 20,
     "D": -90,
     "distal_end_heading_deg": 180
    }
@@ -170,9 +188,9 @@
   ],
   "loop_inner_d_mm": 1.4,
   "centreline_R_mm": 0.973,
-  "loop_outer_width_mm": 4.43,
-  "loop_outer_height_mm": 3.22,
-  "loop_wire_length_mm": 8.11,
+  "loop_outer_width_mm": 4.09,
+  "loop_outer_height_mm": 3.51,
+  "loop_wire_length_mm": 8.74,
   "blank_length_mm": 44.11,
   "arms": {
    "mesial_end": [
@@ -180,19 +198,20 @@
     0
    ],
    "distal_end": [
-    -21.89,
+    -20.921,
     0
    ],
    "distal_heading_deg": 180,
    "distal_arm_y_mm": 0,
    "neck_mesial_x": 0,
-   "neck_distal_x": -3.892
+   "neck_distal_x": -3.549
   },
+  "neck_inner_gap_mm": 1.06,
   "bends": [
    {
     "id": "N",
     "s0": 18,
-    "final_deg": -90,
+    "final_deg": -110,
     "R_mm": 0.973
    },
    {
@@ -208,8 +227,14 @@
     "R_mm": 0.973
    },
    {
+    "id": "G3",
+    "s0": 23.585,
+    "final_deg": 20,
+    "R_mm": 0.973
+   },
+   {
     "id": "D",
-    "s0": 24.585,
+    "s0": 25.211,
     "final_deg": -90,
     "R_mm": 0.973
    }
@@ -234,15 +259,15 @@
   },
   "loop_x": [
    -6.77,
-   -2.88
+   -3.23
   ],
   "tube_x": [
    -11.19,
    -7.19
   ],
   "loop_to_tube_gap_mm": 0.423,
-  "loop_to_45_bracket_mm": 1.181,
-  "loop_bottom_y": -7.42,
+  "loop_to_45_bracket_mm": 1.53,
+  "loop_bottom_y": -7.71,
   "loop_in_teeth": 0
  }
 }

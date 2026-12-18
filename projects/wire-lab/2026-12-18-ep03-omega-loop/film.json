@@ -1,19 +1,47 @@
 {
  "title": "WIRE LAB EP03 — OMEGA LOOP: STEP-BY-STEP FABRICATION (handout 'Wire bending — Omega loop exercise', items 1–11)",
- "topics": ["wire", "loop", "omega-loop", "pliers", "wire-bending"],
- "appliances": ["wire", "bracket", "tube"],
+ "topics": [
+  "wire",
+  "loop",
+  "omega-loop",
+  "pliers",
+  "wire-bending"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
  "anatomy": true,
  "scene_manifests": [],
- "geometry_reports": ["docs/qa/qa_geometry.json"],
- "teeth": [43, 44, 45, 46],
- "studio": {"series": "wire-lab", "core": "legacy/ck-biomechanics-3d", "engine": "src/omega.js (own pure module) + engines/wire-lab/pliers.js tweedLoopPlier"},
+ "geometry_reports": [
+  "docs/qa/qa_geometry.json"
+ ],
+ "teeth": [
+  43,
+  44,
+  45,
+  46
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "src/omega.js (own pure module) + engines/wire-lab/pliers.js tweedLoopPlier"
+ },
  "duration_s": 40.0,
  "outro_t0": 38.0,
  "voice": "none (author brief: ASMR tool sounds, minimal bed)",
  "status": "exported: outputs/wire-lab/CK_WIRE_LAB_EP03_OMEGA_LOOP_FINAL.mp4 (not in git)",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
- "wire": {"loop_wire": "SS 0.0215x0.025 (handout item 1)", "slot_and_tube_lumen": "0.022x0.028 (clinic demo)"},
- "tools": ["Tweed loop forming pliers (handout item 2)", "marking pencil", "millimetre ruler"],
+ "wire": {
+  "loop_wire": "SS 0.0215x0.025 (handout item 1)",
+  "slot_and_tube_lumen": "0.022x0.028 (clinic demo)"
+ },
+ "tools": [
+  "Tweed loop forming pliers (handout item 2)",
+  "marking pencil",
+  "millimetre ruler"
+ ],
  "evidence": {
   "bending_sequence": "HANDOUT (author's photo, items 1–11); angle bookkeeping = our reading, see docs/OMEGA_SEQUENCE_VALIDATION.md",
   "loop_size": "DEMO: set by the plier geometry (round beak Ø 1.4 mm at 1–1.5 mm from the beak end, schematic plier); not a clinical norm",
@@ -21,5 +49,24 @@
   "forces_moments": "none shown",
   "plier_model": "schematic generic Tweed loop-forming plier (no manufacturer drawing)"
  },
- "design": {"round_beak_d_at_wire_mm": 1.4, "loop_outer_width_mm": 4.43, "loop_outer_height_mm": 3.22, "loop_inner_d_mm": 1.4, "loop_wire_length_mm": 8.11, "note": "demo values from the schematic plier"}
+ "design": {
+  "round_beak_d_at_wire_mm": 1.4,
+  "loop_outer_width_mm": 4.09,
+  "loop_outer_height_mm": 3.51,
+  "loop_inner_d_mm": 1.4,
+  "neck_inner_gap_mm": 1.06,
+  "loop_wire_length_mm": 8.74,
+  "bends_final_deg": {
+   "N": -110,
+   "G1": 90,
+   "G2": 90,
+   "G3": 20,
+   "D": -90
+  },
+  "note": "V3 (author corrections): round top 200 deg, mesial neck 110 deg (narrowing), distal leg vertical + plain 90 deg; demo values from the schematic plier"
+ },
+ "corrections": [
+  "V2 2026-12-18: STEP 08 — Ω instead of an inverted U (round top, narrowing at the base)",
+  "V3 2026-12-18: STEP 09 — distal side a plain 90 deg from a vertical leg, label 'DISTAL 90°'"
+ ]
 }
