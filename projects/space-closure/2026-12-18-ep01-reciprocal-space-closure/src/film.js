@@ -1,7 +1,9 @@
-// CK BIOMECHANICS STUDIO · EP01 — RECIPROCAL SPACE CLOSURE WITHOUT INCISOR EXTRUSION. Deterministic Three.js film
-// (window.CK contract of ck-core/tools/render.cjs). Lower arch after extraction of 34 / 44, three segments
-// (33-43 | 35-37 | 45-47) consolidated by passive SS 0.019 x 0.025 segments, two centered TMA 0.017 x 0.025 T-loops
-// between the canine and first-molar auxiliary tubes (Group B, reciprocal). No voice-over.
+// CK BIOMECHANICS STUDIO · EP01 — RECIPROCAL SPACE CLOSURE WITH VERTICAL CONTROL (V2, author corrections 2026-12-18).
+// Deterministic Three.js film (window.CK contract of ck-core/tools/render.cjs). Lower arch after extraction of 34 / 44,
+// leveled. ONE TMA 0.017 x 0.025 archwire: anterior part in the main slots 33-43, two T-loops, posterior ends in the
+// auxiliary lumens of the 36 / 46 double tubes (gingival step in each posterior arm: computed necessity, docs/MECHANICS.md).
+// Posterior segments 35-37 / 45-47 stabilised by SS 0.019 x 0.025 in the main slots. No canine auxiliary tubes, never two
+// rectangular wires in one slot. Group B, reciprocal. No voice-over; sound design in tools/sound/.
 //
 // Mechanics = STATICS of a planar beam model (engines/wire-lab/elastica.js through src/mech.js, EI = 1): the loop shape
 // on screen IS the solved elastica, developed along the arch form (out-of-plane arch-form bends do not enter the planar
@@ -19,13 +21,14 @@ import { WireMesh, wireMaterial } from '/engines/wire-lab/wiremesh.js';
 import { steel } from '/engines/wire-lab/pliers.js';
 import { worldTris, inside } from '/engines/wire-lab/qa.js';
 import { project, arrow, momentArc } from '/engines/wire-lab/overlay.js';
-import { makeMech, continuation } from './mech.js';
+import { makeMech, continuation, stepArcs } from './mech.js';
 import { buildArch, ANT } from './arch.js';
 import { FPS, DURATION, OUTRO_T0, SC, UNC, WHY, SEG, ACT, CLO, SUP, HANDLE, COAUTHOR, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 // colours: brief §7 (turquoise controlled forces, red undesired effects, contrasting moments); CR gold (author answer,
 // CK-BIOMECHANICS-3D branch project-thread-z0xpek). Logged in docs/ASSUMPTIONS.md.
+const STEP_FROM_TUBE = 2.5, STEP_MIN = 0.4;   // centre of the gingival step, mm mesial of the 36 / 46 auxiliary tube entrance (activated state)
 const INK = { tq: '#2DE2D0', red: '#E8574A', amber: '#FFB23E', gold: '#F2D06B', white: '#ffffff', sub: 'rgba(235,242,255,0.80)', ghost: '#cfe3f7' };
 const SPEC = '../assets/tloop.json';
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -40,7 +43,7 @@ function camAt(keys, t) {
   return { p: m('p'), q: m('q'), f: lerp(k1.f, k2.f, u) };
 }
 
-/** Developed loop surface: horizontal path from the canine auxiliary tube (a = 0) through the molar auxiliary tube
+/** Developed loop surface: horizontal path from the canine slot centre (a = 0) through the molar auxiliary tube
  *  (a = ibd) to the 37 / 47 region; a < 0 continues straight mesially. at(a) -> {p, t (toward +a), n (outward)}. */
 class DevPath {
   build(Ca, tA, Ma, tM, P7, t7, bulge, outSign) {
@@ -116,8 +119,12 @@ export class Film {
     this.G = { A: grp(), L: grp(), R: grp() };
     const unitOf = (n) => (ANT.includes(n) ? 'A' : n < 40 ? 'L' : 'R');
     for (const [n, t] of Object.entries(A.teeth)) this.G[unitOf(+n)].add(t.mesh);
-    for (const [n, a] of Object.entries(A.att)) { this.G[unitOf(+n)].add(a.mesh); if (a.auxMesh) this.G[unitOf(+n)].add(a.auxMesh); }
-    this.segs = A.segs; for (const k of ['A', 'L', 'R']) { const m = A.segs[k]; m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0; m.visible = false; this.G[k].add(m); }
+    for (const [n, a] of Object.entries(A.att)) this.G[unitOf(+n)].add(a.mesh);
+    this.segs = A.segs; for (const k of ['L', 'R']) { const m = A.segs[k]; m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0; m.visible = false; this.G[k].add(m); }
+    // anterior part of the TMA archwire (main slots 43 ... 33), same material as the loop parts
+    this.tmaMat = wireMaterial(this.menv); this.tmaMat.transparent = true; this.tmaMat.opacity = 0;
+    this.tmaA = A.sweepRect(A.tmaAnt.P, A.tmaAnt.U, this.sec.a, this.sec.b, this.tmaMat); this.tmaA.name = 'tma_anterior'; this.tmaA.matrixAutoUpdate = false; this.G.A.add(this.tmaA);
+    this.ligs = [...ANT, 35, 45].map((n) => A.att[n].lig);
     S.add(A.bone);
     // ghosts of the initial position (superimposition)
     this.ghostMat = new THREE.MeshBasicMaterial({ color: INK.ghost, transparent: true, opacity: 0, depthWrite: false });
@@ -127,7 +134,6 @@ export class Film {
     // schematic CRs (40 % of the root length from the CEJ along each long axis, averaged over the segment)
     const crOf = (ns) => ns.map((n) => { const t = this.A.teeth[n], man = t.cej, rl = t.g.boundingBox.max.y - man; return v3(0, man + 0.4 * rl, 0).applyMatrix4(t.F.M); }).reduce((a, b) => a.add(b), v3()).multiplyScalar(1 / ns.length);
     this.CR = { A: crOf(ANT), L: crOf([35, 36, 37]), R: crOf([45, 46, 47]) };
-    this.CRside = { A: crOf([43, 42]), R: crOf([45, 46, 47]) };   // for the right side view, the anterior CR is drawn as projected (midline value)
     // incisal edges (occlusal end of the axis = origin of each incisor frame) and contact points of the extraction spaces
     this.edge = { 41: v3().applyMatrix4(A.teeth[41].F.M), 31: v3().applyMatrix4(A.teeth[31].F.M), 42: v3().applyMatrix4(A.teeth[42].F.M) };
     this.yEdge0 = Math.max(this.edge[41].y, this.edge[31].y);
@@ -189,23 +195,31 @@ export class Film {
     this.sides = { L: { c: 33, m: 36, s: 37, sgn: 1 }, R: { c: 43, m: 46, s: 47, sgn: -1 } };
     for (const k of ['L', 'R']) this.devAt(k, null);
     sp.ibd = this.dev.R.ibd; this.ibd0 = sp.ibd;
-    const T = this.T = buildTLoop(sp), act = sp.activation_mm, M = this.M = makeMech(T, sp, { xA: 0, y0: 0, tubeLen: A.TL });
-    const c = M.centredNeutral(-sp.ibd / 2 + act / 2), sa = this.sa = c.sa, N = this.N = c.sol;
+    // alpha = 43 slot (clamp = bracket width), beta = 46 auxiliary lumen (clamp = tube length), beta dyB mm gingival
+    const T = this.T = buildTLoop(sp), act = sp.activation_mm, dyB = this.dyB = A.Ya - A.att[46].aux.y, mopt = { xA: 0, y0: 0, tubeLenA: A.CTL, tubeLenB: A.TL, dyB };
+    this.exitMid = (-A.CTL / 2 - sp.ibd + A.TL / 2) / 2;   // midpoint between the clamp exits = real fixation points
+    // the gingival step is placed from the activated state of the plain loop (two passes), then everything is solved with it
+    // (only if the height difference is larger than a step bend can sensibly make: |dyB| >= STEP_MIN; else no extra bend)
+    this.useStep = Math.abs(dyB) >= STEP_MIN;
+    const withStep = (target) => { const M0 = makeMech(T, sp, mopt); if (!this.useStep) return { M: M0, sc: null }; const c0 = M0.centredNeutral(target), sc = c0.sol.sbC - act - A.TL / 2 - STEP_FROM_TUBE; return { M: makeMech(T, sp, { ...mopt, extraArcs: stepArcs(sc, dyB) }), sc }; };
+    const ws = withStep(this.exitMid + act / 2), M = this.M = ws.M; this.stepS = ws.sc;
+    const c = M.centredNeutral(this.exitMid + act / 2), sa = this.sa = c.sa, N = this.N = c.sol;
     this.cIn = M.solve({ sa, sb: N.sbC, guess: [0, N.u[0], N.u[1]] });
     this.gAct = continuation(40, (u, g) => M.solve({ sa, sb: N.sbC - act * u, guess: g }), this.cIn.u);
     this.sbF = N.sbC - act; this.cAct = M.solve({ sa, sb: this.sbF, guess: this.gAct(1) });
-    this.cinchS = this.sbF + A.TL / 2 + 0.35; this.cutS = this.cinchS + 0.6 * Math.PI / 2 + 0.6;
-    this.kapC = (cin) => M.kapWith([{ s0: this.cinchS, R: 0.6, theta: 90 * D2R * cin }]); this.kapCin = this.kapC(1);
+    // fixation: one gingival cinch-back right behind the auxiliary tube; the wire is cut to length beforehand (no extra step)
+    this.cinchS = this.sbF + A.TL / 2 + 0.35; this.cutS = this.cinchS + 0.6 * Math.PI / 2 + 1.0;
+    this.kapC = (cin) => M.kapWith([{ s0: this.cinchS, R: 0.6, theta: -90 * D2R * cin }]); this.kapCin = this.kapC(1);
     this.gClo = continuation(60, (u, g) => M.solve({ sa, sb: this.sbF, ...this.mechPoses('R', lerp(CLO.p[0], CLO.p[1], u)), guess: g }), this.cAct.u);
     // vertical-control comparison (S05): same loop, activated with its centre 2 mm toward the anterior segment
-    const c2 = M.centredNeutral(-sp.ibd / 2 + act / 2 + 2.0), N2 = c2.sol;
-    const g2 = continuation(40, (u, g) => M.solve({ sa: c2.sa, sb: N2.sbC - act * u, guess: g }), M.solve({ sa: c2.sa, sb: N2.sbC, guess: [0, N2.u[0], N2.u[1]] }).u);
-    this.cShift = M.solve({ sa: c2.sa, sb: N2.sbC - act, guess: g2(1) }); this.shiftShape = M.shape(this.cShift); this.centShape = M.shape(this.cAct);
+    const M2 = withStep(this.exitMid + act / 2 + 2.0).M, c2 = M2.centredNeutral(this.exitMid + act / 2 + 2.0), N2 = c2.sol;
+    const g2 = continuation(40, (u, g) => M2.solve({ sa: c2.sa, sb: N2.sbC - act * u, guess: g }), M2.solve({ sa: c2.sa, sb: N2.sbC, guess: [0, N2.u[0], N2.u[1]] }).u);
+    this.cShift = M2.solve({ sa: c2.sa, sb: N2.sbC - act, guess: g2(1) }); this.shiftShape = M2.shape(this.cShift); this.centShape = M.shape(this.cAct); this.shiftSa = c2.sa;
     // loop meshes
     this.loops = {};
     for (const k of ['L', 'R']) {
       const mat = wireMaterial(this.menv); mat.transparent = true; mat.opacity = 0;
-      const wm = new WireMesh(this.sec, mat, { maxLen: T.L + 2 }); wm.mesh.name = `tloop_${k}`; this.scene.add(wm.mesh); this.loops[k] = wm;
+      const wm = new WireMesh(this.sec, mat, { maxLen: T.L + 2 }); wm.mesh.name = `tloop_${k}`; wm.mesh.matrixAutoUpdate = false; this.scene.add(wm.mesh); this.loops[k] = wm;
     }
     this.mechReport = this.report();
   }
@@ -213,9 +227,9 @@ export class Film {
   devAt(k, P) {
     const A = this.A, s = this.sides[k], I = new THREE.Matrix4(), Ma = P ? P.A : I, Mp = P ? P[k] : I;
     const ca = A.att[s.c], mo = A.att[s.m], s7 = A.att[s.s];
-    const Ca = ca.aux.clone().applyMatrix4(Ma), tA = ca.t.clone().transformDirection(Ma), Mx = mo.aux.clone().applyMatrix4(Mp), tM = mo.t.clone().transformDirection(Mp);
+    const Ca = ca.alpha.clone().applyMatrix4(Ma), tA = ca.t.clone().transformDirection(Ma), Mx = mo.aux.clone().applyMatrix4(Mp), tM = mo.t.clone().transformDirection(Mp);
     const P7 = v3(s7.main.x, A.Ya, s7.main.z).addScaledVector(s7.N, 1.8).applyMatrix4(Mp), t7 = s7.t.clone().transformDirection(Mp);
-    this.dev[k].build(Ca, tA, Mx, tM, P7, t7, this.spec.bulge_mm ?? 2.7, k === 'L' ? -1 : 1);
+    this.dev[k].build(Ca, tA, Mx, tM, P7, t7, this.spec.bulge_mm ?? 3.0, k === 'L' ? -1 : 1);
     return { Ca, tA, Mx, tM };
   }
   /** attachment poses in the developed (mech) frame: x mesial (+), y gingival (+) from the auxiliary line */
@@ -227,12 +241,12 @@ export class Film {
   /** state of the loops at t: {sol, f, s1, phase, op} */
   loopState(t) {
     const M = this.M, sa = this.sa, act = this.spec.activation_mm;
-    if (t < SEG.loops[0]) return null;
-    let sol, k = M.kap, s1 = this.T.L, phase;
-    if (t < ACT.pull[0]) { sol = this.cIn; phase = 'neutral'; }
+    if (t < SEG.tma[0]) return null;
+    let sol, k = M.kap, s1 = this.cutS, phase;
+    if (t < ACT.pull[0]) { sol = this.cIn; phase = t < SEG.tma[1] ? 'insert' : 'neutral'; }
     else if (t < ACT.pull[1]) { const u = easeInOut((t - ACT.pull[0]) / (ACT.pull[1] - ACT.pull[0])); sol = M.solve({ sa, sb: this.N.sbC - act * u, guess: this.gAct(u) }); phase = 'activate'; }
-    else if (t < CLO.p[0]) { sol = this.cAct; const cin = easeInOut((t - ACT.cinch[0]) / (ACT.cinch[1] - ACT.cinch[0])); k = this.kapC(cin); if (t >= ACT.cinch[0]) s1 = this.cutS; phase = 'loaded'; }
-    else { const u = clamp01((t - CLO.p[0]) / (CLO.p[1] - CLO.p[0])); sol = M.solve({ sa, sb: this.sbF, ...this.mechPoses('R', t), guess: this.gClo(u) }); k = this.kapCin; s1 = this.cutS; phase = 'closure'; }
+    else if (t < CLO.p[0]) { sol = this.cAct; const cin = easeInOut((t - ACT.cinch[0]) / (ACT.cinch[1] - ACT.cinch[0])); k = this.kapC(cin); phase = 'loaded'; }
+    else { const u = clamp01((t - CLO.p[0]) / (CLO.p[1] - CLO.p[0])); sol = M.solve({ sa, sb: this.sbF, ...this.mechPoses('R', t), guess: this.gClo(u) }); k = this.kapCin; phase = 'closure'; }
     return { sol, f: M.shape(sol, k), s1, phase };
   }
   /** mech plane (x, y, z) -> world, for side k */
@@ -243,10 +257,12 @@ export class Film {
   updateLoop(k, st, opacity) {
     const wm = this.loops[k]; wm.mesh.visible = !!st && opacity > 0.01; if (!wm.mesh.visible) return;
     wm.mesh.material.opacity = opacity; wm.mesh.material.transparent = opacity < 0.999; wm.mesh.material.depthWrite = opacity > 0.5;
-    wm.update(st.f, 0, st.s1);
+    wm.update(st.f, this.sa, st.s1);   // the loop part starts at the canine slot centre (the anterior part is tmaA)
     const D = this.dev[k], Ya = this.A.Ya, sg = k === 'R' ? -1 : 1, pos = wm.pos, nor = wm.nor, np = wm.prof.length;
+    const su = this.seatU || 0, c0 = v3(0, Ya, -26), aEnd = D.ibd - this.A.TL / 2 - 1.0;
     const fix = (i) => { const o = 3 * i, x = pos[o], y = pos[o + 1], z = pos[o + 2], q = D.at(-x), nx = nor[o], ny = nor[o + 1], nz = nor[o + 2];
       pos[o] = q.p.x + q.n.x * z * sg; pos[o + 1] = Ya - y; pos[o + 2] = q.p.z + q.n.z * z * sg;
+      if (su > 0) { const w = 0.06 * su * smooth(clamp01((aEnd + x) / (0.75 * aEnd))); pos[o] += (pos[o] - c0.x) * w; pos[o + 2] += (pos[o + 2] - c0.z) * w; }
       // mech +x = -t (mesial), mech +y = -Y, mech +z = sg * n
       nor[o] = -q.t.x * nx + q.n.x * nz * sg; nor[o + 1] = -ny; nor[o + 2] = -q.t.z * nx + q.n.z * nz * sg; };
     for (let i = 0; i < wm.n * np; i++) fix(i);
@@ -263,7 +279,7 @@ export class Film {
   // =================================================================================================================
   keys() {
     if (this._keys) return this._keys;
-    const A = this.A, cR = A.att[43].aux, mR = A.att[46].aux, loopMid = cR.clone().lerp(mR, 0.5);
+    const A = this.A, cR = A.att[43].alpha, mR = A.att[46].aux, loopMid = cR.clone().lerp(mR, 0.5);
     const ctr = v3(0, -9, -16);
     const side = (tgt, dist, f, dy = 0, dz = 0) => ({ p: [tgt.x - dist, tgt.y + dy, tgt.z + dz], q: [tgt.x, tgt.y, tgt.z], f });
     const sideC = v3(-14, -11.5, -20.5);
@@ -290,6 +306,9 @@ export class Film {
     this._keys = k; return k;
   }
 
+  /** seating transform: radial scale about the arch centre in the horizontal plane (u = 1: ~1.6 mm labial at the front) */
+  seatM(u) { const c = v3(0, this.A.Ya, -26), s = 1 + 0.06 * u; return new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeScale(s, 1, s)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z)); }
+
   // =================================================================================================================
   renderFrame(i) { this.renderTime(i / FPS); }
   renderTime(t) {
@@ -310,10 +329,17 @@ export class Film {
   renderScene(t) {
     const P = this.applyPose(t);
     // segments: dissolve in one by one (S04); loops after them
-    const segA = { A: SEG.ant, L: SEG.left, R: SEG.right };
-    for (const k of ['A', 'L', 'R']) { const a = t < SEG.back[0] ? 0 : smooth((t - segA[k][0]) / (segA[k][1] - segA[k][0])); const m = this.segs[k]; m.visible = a > 0.01; m.material.opacity = a; m.material.transparent = a < 0.999; m.material.depthWrite = a > 0.5; }
-    const st = this.st = this.loopState(t), la = smooth((t - SEG.loops[0]) / (SEG.loops[1] - SEG.loops[0]));
+    const segA = { L: SEG.left, R: SEG.right };
+    for (const k of ['L', 'R']) { const a = t < SEG.back[0] ? 0 : smooth((t - segA[k][0]) / (segA[k][1] - segA[k][0])); const m = this.segs[k]; m.visible = a > 0.01; m.material.opacity = a; m.material.transparent = a < 0.999; m.material.depthWrite = a > 0.5; }
+    // TMA archwire: one piece, seated from labial into the slots / auxiliary tubes (fade + 1.6 mm radial approach)
+    const st = this.st = this.loopState(t), ui = clamp01((t - SEG.tma[0]) / (SEG.tma[1] - SEG.tma[0])), la = smooth(ui / 0.45), seat = this.seatM(1 - easeInOut(ui));
+    // clinical order: both ends already in the 36 / 46 auxiliary tubes (closed lumens: never entered from labial), the
+    // anterior part pressed into the slots -> the labial offset of the loop parts tapers to 0 toward the tubes
+    this.seatU = 1 - easeInOut(ui);
     for (const k of ['L', 'R']) { this.devAt(k, P); this.updateLoop(k, st, la); }
+    this.tmaA.visible = la > 0.01; this.tmaMat.opacity = la; this.tmaMat.transparent = la < 0.999; this.tmaMat.depthWrite = la > 0.5; this.tmaA.matrix.copy(seat); this.tmaA.matrixWorldNeedsUpdate = true;
+    // elastomeric ligatures after the wire is seated, one by one
+    this.ligs.forEach((l, i) => { const a = smooth((t - SEG.lig[0] - i * (SEG.lig[1] - SEG.lig[0] - 0.2) / this.ligs.length) / 0.2); l.visible = a > 0.01; l.material.opacity = 0.92 * a; });
     // bone: translucent from S01, faded while the force diagrams need the roots
     // static schematic bone is hidden during the time-lapse (S06-S07): bone remodelling is not modelled
     const ba = 0.5 * Math.min(smooth((t - 0.6) / 1.0), 1 - 0.55 * win(t, 12.4, 19.0, 0.5, 0.6) - 0.55 * win(t, 30.4, 38.0, 0.5, 0.6), 1 - smooth((t - CLO.p[0] + 0.6) / 0.6));
@@ -386,7 +412,7 @@ export class Film {
       const pc = this.pj(c), d = this.dirPx(c, dD), dl = Math.hypot(d.x, d.y);
       this.dash({ x: pc.x - d.x / dl * 900, y: pc.y - d.y / dl * 900 }, { x: pc.x + d.x / dl * 900, y: pc.y + d.y / dl * 900 }, { color: 'rgba(232,87,74,0.75)', w: 3, al: aL });
       arrow(x, pc, d, 150, { color: INK.red, width: 10, alpha: aL, headSize: 30 });
-      const crW = this.inUnit('A', this.CR.A), aC = win(t, WHY.cr[0], SC.s4[0], 0.4, 0.4); this.crMark(crW, aC, 'CR');
+      const crW = this.inUnit('A', this.CR.A), aC = win(t, WHY.cr[0], SC.s4[0], 0.4, 0.4); this.crMark(crW, aC, 'CR 33–43');
       const aD = win(t, WHY.arm[0], SC.s4[0], 0.4, 0.4), pcr = this.pj(crW);
       if (aD > 0.01) { // perpendicular from CR to the line of force
         const ux = d.x / dl, uy = d.y / dl, k = (pcr.x - pc.x) * ux + (pcr.y - pc.y) * uy, foot = { x: pc.x + ux * k, y: pc.y + uy * k };
@@ -399,12 +425,13 @@ export class Film {
     }
     // S04: centered loop between the fixation points (close-up)
     { const a = win(t, SEG.close[0] + 0.4, SEG.close[1], 0.4, 0.3), st = this.st;
-      if (a > 0.01 && st) { const f = st.f, wp = this.warp('R'), T = this.T, mid = wp(f(T.mid).x, f(T.mid).y, 0).p, ca = wp(0, 0, 0).p, mo = wp(-this.dev.R.ibd, 0, 0).p;
+      if (a > 0.01 && st) { const f = st.f, wp = this.warp('R'), T = this.T, mid = wp(f(T.mid).x, f(T.mid).y, 0).p, ca = wp(-this.A.CTL / 2, 0, 0).p, mo = wp(-this.dev.R.ibd + this.A.TL / 2, this.dyB, 0).p;
         const pm = this.pj(mid), pa = this.pj(ca), pb = this.pj(mo), y0 = Math.min(pa.y, pb.y) - 70;
         this.dash({ x: pa.x, y: y0 }, { x: pm.x, y: y0 }, { color: INK.tq, w: 4, al: a, d: [] }); this.dash({ x: pm.x, y: y0 }, { x: pb.x, y: y0 }, { color: INK.tq, w: 4, al: a, d: [] });
         for (const p of [pa, pm, pb]) this.dash({ x: p.x, y: y0 - 16 }, { x: p.x, y: y0 + 16 }, { color: INK.tq, w: 4, al: a, d: [] });
         this.label('=', { x: (pa.x + pm.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq }); this.label('=', { x: (pm.x + pb.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq });
-        this.label('33 / 43 AUX TUBE', { x: pa.x, y: pa.y + 70 }, { a, px: 22, w: 600 }); this.label('36 / 46 AUX TUBE', { x: pb.x, y: pb.y + 70 }, { a, px: 22, w: 600 });
+        this.label('43 BRACKET · α', { x: pa.x, y: pa.y + 70 }, { a, px: 22, w: 600 }); this.label('46 AUX TUBE · β', { x: pb.x, y: pb.y + 70 }, { a, px: 22, w: 600 });
+        if (this.useStep) { const sq = f(this.stepS), ps = this.pj(wp(sq.x, sq.y, 0).p); this.label('STEP TO AUX TUBE', { x: ps.x, y: ps.y + 120 }, { a: a * 0.9, px: 20, w: 600, color: INK.sub }); }
         this.label('H 7 · W 10 mm · DEMONSTRATION GEOMETRY', { x: W / 2, y: 1560 }, { a: a * 0.9, px: 24, w: 600, color: INK.sub }); }
     }
     // S05: force system (right side, buccal view)
@@ -412,13 +439,13 @@ export class Film {
     // S06: closure — forces shrink, M/F trend
     if (t > CLO.p[0] - 0.4 && t < SC.s7[0]) this.closureOverlay(t, win(t, CLO.p[0] - 0.4, SC.s7[0], 0.4, 0.35));
     // S07: superimposition — incisal line, space closed
-    if (t > SUP.line[0]) { const a = win(t, SUP.line[0], OUTRO_T0 + 0.5, 0.5, 0.5); this.incisalLine(a, { color: INK.tq, label: 'INCISAL LEVEL · UNCHANGED' }); }
+    if (t > SUP.line[0]) { const a = win(t, SUP.line[0], OUTRO_T0 + 0.5, 0.5, 0.5); this.incisalLine(a, { color: INK.tq, label: 'INCISAL LEVEL · CONTROLLED (MODEL)' }); }
     this.badges(t);
   }
 
   forceSystem(t, a) {
     const x = this.ctx, st = this.st; if (!st) return;
-    const s = st.sol, Fx = Math.abs(s.alpha.Fx), k = 'R', wp = this.warp(k), ca = wp(0, 0, 0).p, mo = wp(-this.dev[k].ibd, 0, 0).p;
+    const s = st.sol, Fx = Math.abs(s.alpha.Fx), k = 'R', wp = this.warp(k), ca = wp(0, 0, 0).p, mo = wp(-this.dev[k].ibd, this.dyB, 0).p;
     const L0 = 150 * clamp01(Fx / Math.abs(this.cAct.alpha.Fx));
     const mesial = this.dev[k].at(0).t.clone().negate();
     const aF = a * smooth((t - ACT.forces[0]) / 0.5);
@@ -432,7 +459,7 @@ export class Film {
       this.label('Mα', { x: this.pj(ca).x, y: this.pj(ca).y - 110 }, { a: aM, px: 34, w: 800, color: INK.amber }); this.label('Mβ', { x: this.pj(mo).x, y: this.pj(mo).y - 110 }, { a: aM, px: 34, w: 800, color: INK.amber });
     }
     const aC = a * smooth((t - ACT.cr[0]) / 0.5);
-    if (aC > 0.01) { const cA = this.inUnit('A', this.CR.A), cB = this.inUnit(k, this.CR.R); this.crMark(cA, aC, 'CR'); this.crMark(cB, aC, 'CR');
+    if (aC > 0.01) { const cA = this.inUnit('A', this.CR.A), cB = this.inUnit(k, this.CR.R); this.crMark(cA, aC, 'CR 33–43'); this.crMark(cB, aC, 'CR 45–47');
       for (const [c, p] of [[cA, ca], [cB, mo]]) { const q = this.pj(c), r = this.pj(v3(c.x, p.y, c.z)); this.dash(q, r, { color: INK.white, w: 3, al: aC * 0.9, d: [6, 8] }); this.label('d', { x: q.x + 24, y: (q.y + r.y) / 2 }, { a: aC, px: 30, w: 800 }); } }
     if (t >= ACT.mf[0] && t < ACT.vert[0] + 0.3) this.mfGauge(win(t, ACT.mf[0], ACT.vert[0] + 0.3, 0.4, 0.3), s);
     if (t >= ACT.vert[0] - 0.1) this.vertPanel(win(t, ACT.vert[0], SC.s6[0], 0.4, 0.35));
@@ -440,7 +467,7 @@ export class Film {
   /** M/F relative to the schematic d (aux line -> CR), qualitative scale */
   mfGauge(a, s) {
     if (a <= 0.01) return; const x = this.ctx, Ya = this.A.Ya;
-    const dA = Math.abs(Ya - this.inUnit('A', this.CR.A).y), dB = Math.abs(Ya - this.inUnit('R', this.CR.R).y);
+    const dA = Math.abs(Ya - this.inUnit('A', this.CR.A).y), dB = Math.abs(Ya - this.dyB - this.inUnit('R', this.CR.R).y);
     const rA = Math.abs(s.alpha.M / s.alpha.Fx) / dA, rB = Math.abs(s.beta.M / s.beta.Fx) / dB, X0 = 120, X1 = W - 120, Y = 1500;
     const pos = (r) => X0 + (X1 - X0) * clamp01(0.5 + 0.5 * Math.log2(r) / 1.0);
     x.save(); x.globalAlpha = a;
@@ -455,32 +482,39 @@ export class Film {
   vertPanel(a) {
     if (a <= 0.01) return; const x = this.ctx;
     x.save(); x.globalAlpha = 0.86 * a; x.fillStyle = '#030914'; x.fillRect(0, 300, W, 1200); x.restore();   // veil: the panels are read on their own
-    const panel = (sol, f, cx, cy, title, verdict, vcol) => {
-      const sc = 13, T = this.T, ox = cx + (this.ibd0 / 2) * sc, P = (px, py) => ({ x: ox + px * sc, y: cy + py * sc });   // mech x mesial = right, y gingival = down
+    const verdict = (sol) => { const vr = sol.alpha.Fy / Math.abs(sol.alpha.Fx); return Math.abs(vr) < 0.1 ? ['Mα ≈ Mβ → SMALL Fv', INK.tq] : vr < 0 ? ['Mα > Mβ → INCISOR EXTRUSION', INK.red] : ['Mα < Mβ → INCISOR INTRUSION · MOLAR EXTRUSION', INK.red]; };
+    const panel = (sol, f, cx, cy, title, sa0) => { const [vtxt, vcol] = verdict(sol);
+      const sc = 13, T = this.T, ox = cx - this.exitMid * sc, P = (px, py) => ({ x: ox + px * sc, y: cy + py * sc });   // mech x mesial = right, y gingival = down
       x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,22,0.66)'; x.fillRect(cx - 250, cy - 120, 500, 330);
-      x.strokeStyle = '#d7dde6'; x.lineWidth = 4; x.beginPath(); for (let s = 0; s <= this.T.L; s += 0.2) { const q = f(s), p = P(q.x, q.y); s ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); } x.stroke();
-      x.fillStyle = '#8fa3bb'; for (const px of [0, -this.ibd0]) { const p = P(px, 0); x.fillRect(p.x - 26, p.y - 9, 52, 18); }
+      x.strokeStyle = '#d7dde6'; x.lineWidth = 4; x.beginPath(); for (let s = sa0; s <= this.cutS; s += 0.2) { const q = f(s), p = P(q.x, q.y); s > sa0 ? x.lineTo(p.x, p.y) : x.moveTo(p.x, p.y); } x.stroke();
+      x.fillStyle = '#8fa3bb'; { const p = P(0, 0); x.fillRect(p.x - 21, p.y - 9, 42, 18); const q = P(-this.ibd0, this.dyB); x.fillRect(q.x - 26, q.y - 9, 52, 18); }
       x.restore();
-      const Mx = Math.max(Math.abs(sol.alpha.M), Math.abs(sol.beta.M)), pa = P(0, 0), pb = P(-this.ibd0, 0);
+      const Mx = Math.max(Math.abs(sol.alpha.M), Math.abs(sol.beta.M)), pa = P(0, 0), pb = P(-this.ibd0, this.dyB);
       for (const [p, M] of [[pa, sol.alpha.M], [pb, sol.beta.M]]) { const r = 22 + 30 * Math.abs(M) / Mx, sg = Math.sign(M); momentArc(x, p, r, sg > 0 ? -Math.PI * 0.95 : -Math.PI * 0.05, sg * Math.PI * 1.2, { color: INK.amber, width: 6, alpha: a, headSize: 18 }); }
       const vr = sol.alpha.Fy / Math.abs(sol.alpha.Fx);   // mech y gingival: + intrusive on the anterior, - extrusive
       if (Math.abs(vr) > 0.1) { arrow(x, { x: pa.x, y: pa.y - 8 }, { x: 0, y: Math.sign(vr) }, 70 * Math.min(1, Math.abs(vr) / 0.35), { color: INK.red, width: 7, alpha: a, headSize: 20 }); arrow(x, { x: pb.x, y: pb.y + 8 }, { x: 0, y: -Math.sign(vr) }, 70 * Math.min(1, Math.abs(vr) / 0.35), { color: INK.red, width: 7, alpha: a, headSize: 20 }); }
-      this.label(title, { x: cx, y: cy - 88 }, { a, px: 24, w: 800 }); this.label(verdict, { x: cx, y: cy + 176 }, { a, px: 22, w: 700, color: vcol });
+      this.label(title, { x: cx, y: cy - 88 }, { a, px: 24, w: 800 }); this.label(vtxt, { x: cx, y: cy + 176 }, { a, px: 22, w: 700, color: vcol });
     };
-    panel(this.cAct, this.centShape, W / 2, 640, 'CENTERED', 'Mα ≈ Mβ → Fv ≈ 0', INK.tq);
-    panel(this.cShift, this.shiftShape, W / 2, 1050, 'LOOP CLOSER TO ANTERIOR', 'Mα > Mβ → INCISOR EXTRUSION', INK.red);
+    panel(this.cAct, this.centShape, W / 2, 640, 'CENTERED BETWEEN α AND β', this.sa);
+    panel(this.cShift, this.shiftShape, W / 2, 1050, 'LOOP 2 mm CLOSER TO ANTERIOR', this.shiftSa);
     this.label('ΣFv = 0 · ΣM = 0 — WHOLE APPLIANCE', { x: W / 2, y: 1350 }, { a, px: 26, w: 700 });
-    this.label('Fv ON EACH SEGMENT ≈ 0 ONLY IF Mα ≈ Mβ', { x: W / 2, y: 1395 }, { a, px: 26, w: 700, color: INK.tq });
+    this.label('EACH SEGMENT: Fv ≠ 0 UNLESS THE MOMENTS BALANCE', { x: W / 2, y: 1395 }, { a, px: 26, w: 700, color: INK.tq });
     this.label('ANTERIOR ← → POSTERIOR AS SEEN FROM THE RIGHT', { x: W / 2, y: 1440 }, { a: a * 0.8, px: 18, w: 600, color: INK.sub });
   }
   closureOverlay(t, a) {
     const st = this.st; if (!st || st.phase !== 'closure' && t >= CLO.p[0]) return; const s = st.sol, x = this.ctx;
     for (const k of ['L', 'R']) {
-      const wp = this.warp(k), ca = wp(0, 0, 0).p, mo = wp(-this.dev[k].ibd, 0, 0).p, mesial = this.dev[k].at(0).t.clone().negate(), L0 = 110 * clamp01(Math.abs(s.alpha.Fx) / Math.abs(this.cAct.alpha.Fx));
+      const wp = this.warp(k), ca = wp(0, 0, 0).p, mo = wp(-this.dev[k].ibd, this.dyB, 0).p, mesial = this.dev[k].at(0).t.clone().negate(), L0 = 110 * clamp01(Math.abs(s.alpha.Fx) / Math.abs(this.cAct.alpha.Fx));
       arrow(x, this.pj(ca), this.dirPx(ca, mesial.clone().negate()), L0, { color: INK.tq, width: 8, alpha: a, headSize: 24 });
       arrow(x, this.pj(mo), this.dirPx(mo, mesial), L0, { color: INK.tq, width: 8, alpha: a, headSize: 24 });
     }
     this.mfGauge(a * win(t, CLO.p[0], CLO.p[1] + 0.3, 0.4, 0.3), s);
+    // root angulation of the teeth next to the space (43 / 45): long axis now (turquoise) vs initial (dashed)
+    const aR = a * win(t, CLO.p[0] + 0.6, SC.s7[0], 0.4, 0.35);
+    if (aR > 0.01) { for (const [n, k] of [[43, 'A'], [45, 'R']]) { const T = this.A.teeth[n], ends = [v3(), v3(0, T.g.boundingBox.max.y, 0)];
+      const w0 = ends.map((p) => this.pj(p.clone().applyMatrix4(T.F.M))), w1 = ends.map((p) => this.pj(p.clone().applyMatrix4(T.F.M).applyMatrix4(this.P[k])));
+      this.dash(w0[0], w0[1], { color: 'rgba(255,255,255,0.7)', w: 3, al: aR, d: [8, 8] }); this.dash(w1[0], w1[1], { color: INK.tq, w: 4, al: aR, d: [] }); }
+      this.label('LONG AXES 43 · 45 — NOW vs INITIAL', { x: W / 2, y: 1760 }, { a: aR * 0.9, px: 21, w: 600, color: INK.sub }); }
     this.label('LOOP DEACTIVATES · F ↓ · M/F ↑', { x: W / 2, y: 1640 }, { a: a * win(t, CLO.p[0] + 0.5, CLO.p[1], 0.4, 0.3), px: 26, w: 700, color: INK.white });
   }
   badges(t) {
@@ -517,22 +551,26 @@ export class Film {
   // =================================================================================================================
   report() {
     const r = (s) => ({ Fx_ant: s.alpha.Fx, Fy_ant: s.alpha.Fy, M_ant: s.alpha.M, Fx_post: s.beta.Fx, Fy_post: s.beta.Fy, M_post: s.beta.M, MF_ant: Math.abs(s.alpha.M / s.alpha.Fx), MF_post: Math.abs(s.beta.M / s.beta.Fx), Ma_over_Mb: Math.abs(s.alpha.M / s.beta.M), Fy_over_Fx: s.alpha.Fy / Math.abs(s.alpha.Fx), sumF: s.sumF, sumM: s.sumM, residual: s.residual });
-    return { ibd: this.ibd0, Ya: this.A.Ya, neutral: r(this.cIn), activated: r(this.cAct), shifted_anterior_2mm: r(this.cShift), CR: this.CR, d_ant: Math.abs(this.A.Ya - this.CR.A.y), d_post: Math.abs(this.A.Ya - this.CR.R.y) };
+    return { design: 'V2: single TMA archwire, anterior in main slots 33-43, posterior ends in 36/46 auxiliary tubes, gingival step', ibd: this.ibd0, Ya_alpha: this.A.Ya, slot_plane_anterior: this.A.Ys, slot_plane_posterior: this.A.Yp, step_bend: this.useStep, dyB: this.dyB, clampA: this.A.CTL, clampB: this.A.TL, exitMid: this.exitMid, stepS: this.stepS, sa: this.sa,
+      loopMidActivated: this.centShape(this.T.mid).x, bracket_heights_mm: this.A.heights, molar_pad_offsets_mm: this.A.pads,
+      neutral: r(this.cIn), activated: r(this.cAct), shifted_anterior_2mm: r(this.cShift), CR: this.CR, d_ant: Math.abs(this.A.Ya - this.CR.A.y), d_post: Math.abs(this.A.Ya - this.dyB - this.CR.R.y) };
   }
   /** geometric QA over the timeline: wire probes vs teeth / brackets / tubes / bone; tooth-vs-tooth at the end */
   qa({ dt = 0.25, from = SC.s4[0], to = SC.s7[1] } = {}) {
     const out = { loops: [], segs: [], teeth: [], attach: [], frames: 0 };
-    const solids = () => { const L = []; this.scene.traverse((m) => { if (m.isMesh && m.visible && m.parent !== this.ghosts && !m.name.startsWith('tloop') && !m.name.startsWith('ss_') && m.name !== 'bone') L.push(worldTris(m)); }); return L; };
+    const solids = () => { const L = []; this.scene.traverse((m) => { if (m.isMesh && m.visible && m.parent !== this.ghosts && !m.name.startsWith('tloop') && !m.name.startsWith('ss_') && !m.name.startsWith('tma_') && !m.name.startsWith('lig_') && m.name !== 'bone') L.push(worldTris(m)); }); return L; };
     for (let t = from; t <= to + 1e-6; t += dt) {
       this.renderTime(t); out.frames++; const S = solids(), boneT = worldTris(this.A.bone);
       const st = this.st;
       if (st && this.loops.R.mesh.visible) for (const k of ['L', 'R']) {
-        const wp = this.warp(k), f = st.f, a = this.sec.a * 0.85, b = this.sec.b * 0.85; let n = 0, nb = 0; const hit = [], bh = [];
-        for (let s = 0; s <= st.s1; s += 0.15) { const q = f(s), nx = -Math.sin(q.h), ny = Math.cos(q.h);
-          for (const [u, w] of [[0, 0], [a, 0], [-a, 0], [0, b], [0, -b]]) { const p = wp(q.x + u * nx, q.y + u * ny, w).p; for (const T of S) if (inside(T, p)) { n++; if (hit.length < 4) hit.push({ s: +s.toFixed(2), mesh: T.name }); } if (this.A.bone.visible && inside(boneT, p)) { nb++; if (bh.length < 4) bh.push([+s.toFixed(1), +p.y.toFixed(2)]); } } }
-        out.loops.push({ t: +t.toFixed(2), side: k, phase: st.phase, inside_solids: n, inside_bone: nb, hit, bone_hit: bh });
+        const wp = this.warp(k), f = st.f, a = this.sec.a * 0.85, b = this.sec.b * 0.85, sg = k === 'R' ? -1 : 1; let n = 0, nb = 0, ns = 0; const hit = [], bh = [];
+        for (let s = this.sa; s <= st.s1; s += 0.15) { const q = f(s), nx = -Math.sin(q.h), ny = Math.cos(q.h);
+          for (const [u, w] of [[0, 0], [a, 0], [-a, 0], [0, b], [0, -b]]) { const Wp = wp(q.x + u * nx, q.y + u * ny, w), p = Wp.p; for (const T of S) if (inside(T, p)) { n++; if (hit.length < 4) hit.push({ s: +s.toFixed(2), mesh: T.name }); } if (this.A.bone.visible && inside(boneT, p)) { nb++; if (bh.length < 4) bh.push([+s.toFixed(1), +p.y.toFixed(2)]); }
+            // soft-tissue proxy (no gingiva model): the wire centre must stay >= 1.0 mm labial of the schematic bone surface
+            if (u === 0 && w === 0 && this.A.bone.visible && inside(boneT, p.clone().addScaledVector(Wp.q.n, -1.0))) ns++; } }
+        out.loops.push({ t: +t.toFixed(2), side: k, phase: st.phase, inside_solids: n, inside_bone: nb, soft_tissue_lt_1mm: ns, hit, bone_hit: bh });
       }
-      for (const k of ['A', 'L', 'R']) { const m = this.segs[k]; if (!m.visible) continue; const g = m.geometry.attributes.position, M = m.matrixWorld; let n = 0; const hit = []; const q = v3();
+      for (const [k, m] of [['TMA_A', this.tmaA], ['L', this.segs.L], ['R', this.segs.R]]) { if (!m.visible) continue; const g = m.geometry.attributes.position, M = m.matrixWorld; let n = 0; const hit = []; const q = v3();
         for (let i = 0; i < g.count; i += 7) { q.fromBufferAttribute(g, i).applyMatrix4(M); const c = q.clone(); for (const T of S) if (inside(T, c)) { n++; if (hit.length < 3) hit.push(T.name); } }
         out.segs.push({ t: +t.toFixed(2), seg: k, surface_points_inside: n, hit }); }
     }

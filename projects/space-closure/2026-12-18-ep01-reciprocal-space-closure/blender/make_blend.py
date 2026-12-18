@@ -23,7 +23,8 @@ w.node_tree.nodes['Background'].inputs[1].default_value = 0.6; sc.world = w
 def kind(name):
     n = name.lower()
     if n.startswith('tooth') or n.startswith('t3') or n.startswith('t4'): return 'tooth'
-    if 'loop' in n: return 'tma'
+    if 'loop' in n or n.startswith('tma'): return 'tma'
+    if n.startswith('lig'): return 'ligature'
     if n.startswith('ss') or 'seg' in n: return 'ss'
     if 'bone' in n: return 'bone'
     return 'steel'
@@ -31,10 +32,10 @@ MATS = {}
 def material(k, o):
     if k in MATS: return MATS[k]
     m = bpy.data.materials.new(k); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
-    col = {'tooth': (0.86, 0.82, 0.74), 'tma': (0.80, 0.78, 0.70), 'ss': (0.78, 0.80, 0.83), 'steel': (0.80, 0.82, 0.85), 'bone': (0.55, 0.65, 0.78)}[k]
+    col = {'tooth': (0.86, 0.82, 0.74), 'tma': (0.80, 0.78, 0.70), 'ss': (0.78, 0.80, 0.83), 'steel': (0.80, 0.82, 0.85), 'bone': (0.55, 0.65, 0.78), 'ligature': (0.72, 0.75, 0.80)}[k]
     b.inputs['Base Color'].default_value = (*col, 1)
     b.inputs['Metallic'].default_value = 1.0 if k in ('tma', 'ss', 'steel') else 0.0
-    b.inputs['Roughness'].default_value = {'tooth': 0.35, 'bone': 0.6}.get(k, 0.22)
+    b.inputs['Roughness'].default_value = {'tooth': 0.35, 'bone': 0.6, 'ligature': 0.45}.get(k, 0.22)
     if k == 'tooth': b.inputs['Subsurface Weight'].default_value = 0.15; b.inputs['Coat Weight'].default_value = 0.3
     if k == 'bone': b.inputs['Alpha'].default_value = 0.25; m.blend_method = 'BLEND' if hasattr(m, 'blend_method') else None
     MATS[k] = m; return m

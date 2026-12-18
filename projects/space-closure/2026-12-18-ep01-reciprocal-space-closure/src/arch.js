@@ -9,14 +9,18 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { twinBracket, doubleTube } from '/engines/wire-lab/appliances.js';
+import { twinBracket, ligature } from '/engines/wire-lab/appliances.js';
 import { INCH } from '/engines/wire-lab/wire.js';
 
 const LIB = '/legacy/ck-biomechanics-3d/ck-assets/anatomy/';
 export const ANT = [43, 42, 41, 31, 32, 33], POST = { L: [35, 36, 37], R: [45, 46, 47] };
-// bracket / tube heights from the cusp tip or incisal edge along the long axis (mm). DESIGN: typical chart values
-// for the lower arch, not taken from a cited chart (docs/ASSUMPTIONS.md).
-const HB = { 1: 4.0, 2: 4.0, 3: 4.5, 5: 4.0, 6: 3.5, 7: 3.0 };
+// V2 (author, 2026-12-18): arch after completed leveling -> within each segment every slot / main-tube lumen lies on one
+// horizontal plane, slot axes horizontal along the arch: anterior plane set by the 41 bracket at HB_REF mm from the
+// incisal edge, posterior plane by the 36 main tube at HB_MOLAR mm from the mesio-buccal cusp (the molar crowns of the
+// model are short: one common plane would put the 37 tube at the CEJ). Resulting heights are reported in the mech
+// report and docs/ASSUMPTIONS.md. DESIGN, not a cited chart.
+const HB_REF = 4.0, HB_MOLAR = 4.5;
+export const AUX_DY = 1.5;   // molar double tube: auxiliary lumen centre 1.5 mm gingival of the main lumen (DESIGN, compact tube)
 const BR = { 1: { w: 2.6, h: 2.8 }, 2: { w: 2.7, h: 2.8 }, 3: { w: 3.2, h: 3.2 }, 5: { w: 3.0, h: 2.7 } };
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -49,6 +53,22 @@ export function rectTube(mat, { len = 3.0, lumen = [0.018, 0.025], wall = 0.17, 
   if (web) { box(-L * 0.85, L * 0.85, -hy - wall * 0.5, hy + wall * 0.5, 0.25, zc - hz - wall + 0.02); box(-L - 0.2, L + 0.2, -pad[0], pad[1], 0, 0.3); }
   const geo = mergeGeometries(P.map((g) => g.toNonIndexed())); geo.computeVertexNormals();
   const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return { mesh: m, wireZ: zc, len };
+}
+
+/** V2 compact molar double tube (author: "компактные реалистичные молярные трубки"): main lumen at y = 0, auxiliary
+ *  lumen at y = +aux (gingival), shared web, low rounded pad 3.3 x 3.9 mm. Local frame as rectTube. DESIGN proportions. */
+export function compactDoubleTube(mat, { len = 3.6, aux = 1.5, main = [0.022, 0.028], auxL = [0.018, 0.025], wireZ = 0.82 + 0.3175, wall = 0.16 } = {}) {
+  const P = [], box = (x0, x1, y0, y1, z0, z1) => { const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); P.push(g); };
+  const L = len / 2, zc = wireZ; let zMax = 0;
+  for (const [yc, [ly, lz]] of [[0, main], [aux, auxL]]) {
+    const hy = ly * INCH / 2 + 0.012, hz = lz * INCH / 2 + 0.012; zMax = Math.max(zMax, hz);
+    box(-L, L, yc + hy, yc + hy + wall, zc - hz - wall, zc + hz + wall); box(-L, L, yc - hy - wall, yc - hy, zc - hz - wall, zc + hz + wall);
+    box(-L, L, yc - hy, yc + hy, zc + hz, zc + hz + wall); box(-L, L, yc - hy, yc + hy, zc - hz - wall, zc - hz);
+  }
+  box(-L * 0.9, L * 0.9, -0.45, aux + 0.45, 0.25, zc - zMax - wall + 0.02);   // web
+  box(-L - 0.15, L + 0.15, -0.9, aux + 0.9, 0, 0.28);
+  const geo = mergeGeometries(P.map((g) => g.toNonIndexed())); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; const g = new THREE.Group(); g.add(m); return { group: g, wireZ: zc, len, aux };
 }
 
 /** Sweep a rectangular section along 3D points with per-point in-section axis u (occluso-gingival); v = t x u. */
@@ -129,40 +149,52 @@ export async function buildArch({ env, menv, steelMat, residual = 4.0, toothMatF
   // ---------------- attachments ----------------
   const att = {}, SS = { a: 0.019 * INCH / 2, b: 0.025 * INCH / 2 };
   const toW = (n, v, dir = false) => (dir ? v.clone().transformDirection(teeth[n].mesh.matrix) : v.clone().applyMatrix4(teeth[n].mesh.matrix));
+  const ligMat = new THREE.MeshPhysicalMaterial({ color: '#c3cad4', roughness: 0.45, clearcoat: 0.6, transparent: true, opacity: 0, envMap: env, envMapIntensity: 0.5 });
+  const heights = {};
+  const place = (n, yTarget, slotZ) => {   // local height h on the crown so that the slot / lumen centre lies at yTarget
+    const t = teeth[n], ey = toW(n, v3(0, 1, 0), true); let h = n % 10 <= 3 ? HB_REF : 3.5, e, base, zN;
+    for (let i = 0; i < 6; i++) { e = enamel(t.g, h); base = toW(n, v3(0, h, e.z)); zN = toW(n, e.n, true).normalize(); const y = base.y + zN.y * slotZ; h -= (y - yTarget) / ey.y; }
+    heights[n] = +h.toFixed(2); return { e, base, zN };
+  };
+  const slotZ0 = twinBracket(steelMat, { b: SS.b }).slotZ;
+  const Ys = (() => { const t = teeth[41], e = enamel(t.g, HB_REF), b = toW(41, v3(0, HB_REF, e.z)), z = toW(41, e.n, true).normalize(); return b.y + z.y * slotZ0; })();
+  const Yp = [36, 46].map((n) => { const e = enamel(teeth[n].g, HB_MOLAR); return toW(n, v3(0, HB_MOLAR, e.z)).y; }).reduce((a, b) => a + b) / 2;
   for (const n of [...ANT, 35, 45]) {
-    const t = teeth[n], h = HB[n % 10], e = enamel(t.g, h), d = BR[n % 10];
-    const base = toW(n, v3(0, h, e.z)), zN = toW(n, e.n, true).normalize();
-    let yG = toW(n, v3(0, 1, 0), true); yG.sub(zN.clone().multiplyScalar(yG.dot(zN))).normalize();
-    const xA = yG.clone().cross(zN).normalize();
+    const d = BR[n % 10], { base, zN } = place(n, n % 10 <= 3 ? Ys : Yp, slotZ0);
+    // slot axis = horizontal arch tangent in the bonding plane (leveled, aligned slots); y = gingival (world -Y)
+    const tH = tan(frames[n].S); let xA = tH.clone().sub(zN.clone().multiplyScalar(tH.dot(zN))).normalize(), yG = zN.clone().cross(xA).normalize();
+    if (yG.y > 0) { xA.negate(); yG = zN.clone().cross(xA).normalize(); }
     const br = twinBracket(steelMat, { w: d.w, h: d.h, slotIn: 0.022, depthIn: 0.028, b: SS.b });
     br.mesh.matrixAutoUpdate = false; br.mesh.matrix.makeBasis(xA, yG, zN).setPosition(base); br.mesh.name = `bracket_${n}`;
-    att[n] = { mesh: br.mesh, slot: base.clone().addScaledVector(zN, br.slotZ), u: yG.clone(), x: xA.clone(), zN, br, base };
+    const lig = ligature(br, ligMat.clone()); lig.position.z = 1.68; lig.name = `lig_${n}`; br.mesh.add(lig);
+    att[n] = { mesh: br.mesh, slot: base.clone().addScaledVector(zN, br.slotZ), u: yG.clone(), x: xA.clone(), zN, br, base, lig };
   }
   // molar tubes (36/46 double: main + auxiliary; 37/47 single) and canine auxiliary tubes: oriented in the vertical
   // "loop frame" (axis along the arch, y = gingival = world -Y, z = outward): the planar T-loop model needs the two
   // auxiliary lumens horizontal, at one height and tangent to the developed loop surface (MODEL IDEALISATION).
   const loopFrame = (S, pos) => { const t = tan(S).multiplyScalar(Math.sign(S)), N = outward(S), yG = v3(0, -1, 0); let x = yG.clone().cross(N); if (x.dot(t) < 0) x.negate(); const M = new THREE.Matrix4().makeBasis(x, yG, N); if (M.determinant() < 0) M.makeBasis(x.clone().negate(), yG, N); M.setPosition(pos); return { M, t, N }; };
-  const molarMain = {}; for (const n of [36, 46, 37, 47]) { const t = teeth[n], h = HB[n % 10], e = enamel(t.g, h); molarMain[n] = toW(n, v3(0, h, e.z)); }
-  const yMain36 = (molarMain[36].y + molarMain[46].y) / 2, yC = (att[33].slot.y + att[43].slot.y) / 2;
-  const Ya = Math.min(yC - BR[3].h / 2 - 0.62, yMain36 - 2.7);   // auxiliary line (both loop attachments), DESIGN
-  const TL = 4.0, CTL = 3.0;
+  const molarMain = {}; for (const n of [36, 46, 37, 47]) molarMain[n] = place(n, Yp, 0).base;
+  const TL = 3.6;
+  // pad offset: the crown's outermost point under the tube footprint (|x| < half length, y in [y0, y1] world) + 0.08 mm,
+  // so the bonding pad touches the enamel and nothing of the tube enters the crown (V2: replaces the fixed 0.5 mm pad)
+  const clearN = (n, c, t, N, hx, y0, y1) => { const g = teeth[n].g.attributes.position, M = teeth[n].mesh.matrix, q = v3(); let m = -1e9;
+    for (let i = 0; i < g.count; i++) { q.fromBufferAttribute(g, i).applyMatrix4(M); const d = q.clone().sub(c); if (Math.abs(d.dot(t)) < hx && d.y > y0 && d.y < y1) m = Math.max(m, d.dot(N)); } return m + 0.08; };
+  const pads = {};
   for (const [n, tn] of [[36, 37], [46, 47]]) {
-    const S = frames[n].S, base = molarMain[n], lf = loopFrame(S, base); lf.M.setPosition(base.clone().addScaledVector(lf.N, 0.5));   // 0.5 mm pad: clears the cervical ridge of 36 / 46 (QA)
-    const tb = doubleTube(steelMat, { b: 0.025 * INCH / 2, aux: base.y - Ya, len: TL });
+    const S = frames[n].S, base = molarMain[n], lf = loopFrame(S, base); pads[n] = clearN(n, base, lf.t, lf.N, TL / 2 + 0.2, -AUX_DY - 0.95, 0.95); lf.M.setPosition(base.clone().addScaledVector(lf.N, pads[n]));
+    const tb = compactDoubleTube(steelMat, { aux: AUX_DY, len: TL });   // compact: main + auxiliary 1.5 mm gingival
     tb.group.matrixAutoUpdate = false; tb.group.matrix.copy(lf.M); tb.group.name = `tube_${n}`;
-    const main = v3(0, 0, tb.wireZ).applyMatrix4(lf.M), aux = v3(0, base.y - Ya, tb.wireZ).applyMatrix4(lf.M);
+    const main = v3(0, 0, tb.wireZ).applyMatrix4(lf.M), aux = v3(0, AUX_DY, tb.wireZ).applyMatrix4(lf.M);
     att[n] = { mesh: tb.group, main, aux, t: lf.t.clone(), N: lf.N.clone(), len: TL };
-    const S2 = frames[tn].S, b2 = molarMain[tn], lf2 = loopFrame(S2, b2), t2 = rectTube(steelMat, { len: 3.6, lumen: [0.022, 0.028], wireZ: 0.82 + 0.025 * INCH / 2 });
+    // 37 / 47 (tilted crown, high distal cusp): anchor on the arch line at the posterior slot plane, project to the buccal surface
+    const S2 = frames[tn].S, b0 = v3(pt(S2).x, Yp, pt(S2).z), lf0 = loopFrame(S2, b0); pads[tn] = clearN(tn, b0, lf0.t, lf0.N, 2.0, -1.65, 1.65);
+    const b2 = b0.clone().addScaledVector(lf0.N, pads[tn]), lf2 = loopFrame(S2, b2), t2 = rectTube(steelMat, { len: 3.6, lumen: [0.022, 0.028], wireZ: 0.82 + 0.025 * INCH / 2 });
     t2.mesh.matrixAutoUpdate = false; t2.mesh.matrix.copy(lf2.M); t2.mesh.name = `tube_${tn}`;
     att[tn] = { mesh: t2.mesh, main: v3(0, 0, t2.wireZ).applyMatrix4(lf2.M), t: lf2.t.clone(), N: lf2.N.clone() };
   }
-  for (const n of [33, 43]) {   // canine auxiliary tube, welded gingivally to the canine bracket, same depth as the slot
-    const a = att[n], S = frames[n].S, c = v3(a.slot.x, Ya, a.slot.z), lf = loopFrame(S, v3());
-    const wz = 0.82 + 0.025 * INCH / 2, base = c.clone().addScaledVector(lf.N, -wz); lf.M.setPosition(base);
-    const tb = rectTube(steelMat, { len: CTL, lumen: [0.018, 0.025], wireZ: wz, pad: [1.0, 1.2] });
-    tb.mesh.matrixAutoUpdate = false; tb.mesh.matrix.copy(lf.M); tb.mesh.name = `auxtube_${n}`;
-    a.aux = c; a.auxMesh = tb.mesh; a.t = lf.t.clone(); a.N = lf.N.clone();
-  }
+  // V2: no canine auxiliary tubes. alpha = the canine bracket main slot: the TMA archwire runs through the main slots
+  // 33-43; at the slot centre of 33 / 43 its loop part starts, heading distally along the (horizontal) slot axis.
+  for (const n of [33, 43]) { const a = att[n], dist = a.x.clone().multiplyScalar(Math.sign(a.x.dot(tan(frames[n].S).multiplyScalar(Math.sign(frames[n].S))))); a.alpha = a.slot.clone().addScaledVector(a.zN, 0.03); a.t = v3(dist.x, 0, dist.z).normalize(); a.N = outward(frames[n].S); }
   // ---------------- passive SS 0.019 x 0.025 segments ----------------
   // a bent segment = straight run along the axis of every slot / lumen + smooth connectors with matching tangents
   const ssMat = steelMat.clone(); ssMat.color = new THREE.Color('#b9c0c9'); ssMat.roughness = 0.3;
@@ -182,14 +214,17 @@ export async function buildArch({ env, menv, steelMat, residual = 4.0, toothMatF
   const slotNode = (n) => { const a = att[n]; return node(a.slot.clone().addScaledVector(a.zN, 0.03), a.x, BR[n % 10].w / 2, a.u); };
   const tubeNode = (n, len) => node(att[n].main, att[n].t, len / 2, v3(0, -1, 0));
   const segs = {};
-  { const c = chain(orient(ANT.map(slotNode)), [1.5, 1.5]); segs.A = sweepRect(c.P, c.U, SS.a, SS.b, ssMat); segs.A.name = 'ss_anterior'; }
+  // anterior part of the single TMA 0.017 x 0.025 archwire (main slots 43 ... 33), ending at the 43 / 33 slot centres where
+  // the loop parts continue; built by the film with the TMA material (one rectangular wire per slot: no SS anteriorly)
+  const tmaAnt = chain(orient(ANT.map(slotNode)), [-BR[3].w / 2, -BR[3].w / 2]);
   for (const [side, [p5, m6, m7]] of [['L', [35, 36, 37]], ['R', [45, 46, 47]]]) {
     const c = chain(orient([slotNode(p5), tubeNode(m6, TL), tubeNode(m7, 3.6)]), [1.6, 1.4]);
     segs[side] = sweepRect(c.P, c.U, SS.a, SS.b, ssMat); segs[side].name = `ss_${side}`;
   }
   // ---------------- schematic alveolar bone (translucent shell) ----------------
   const bone = buildBone({ teeth, frames, pt, tan, outward, S0, env });
-  return { teeth, frames, att, segs, bone, pt, tan, outward, S0, Ya, TL, CTL, shift, k, theta: th, SS, w };
+  const Ya = (att[33].alpha.y + att[43].alpha.y) / 2;   // alpha height (canine slot wire centre) = origin of the mech frame
+  return { teeth, frames, att, segs, tmaAnt, bone, pt, tan, outward, S0, Ya, Ys, Yp, TL, CTL: BR[3].w, AUX_DY, heights, shift, k, theta: th, SS, w, sweepRect, pads };
 }
 
 /** Horseshoe shell around the roots: buccal / lingual walls follow the root envelope + cortical margin. SCHEMATIC. */

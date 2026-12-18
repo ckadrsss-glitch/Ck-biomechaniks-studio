@@ -3,7 +3,7 @@
 // usage: node tools/export_glb.cjs <outDir>
 const path = require('path'), fs = require('fs');
 const { serve, launch, openFilm, freePort } = require(path.resolve(__dirname, '../../../../legacy/ck-biomechanics-3d/ck-core/tools/lib.cjs'));
-const KEYS = [['S01_initial', 2.0], ['S02_uncontrolled', 11.5], ['S04_neutral_loops', 27.0], ['S05_activated', 31.0], ['S06_mid_closure', 42.0], ['S07_final', 47.0]];
+const KEYS = [['S01_initial', 2.0], ['S02_uncontrolled', 11.5], ['S04_seated_ligated', 24.0], ['S04_neutral_loops', 27.0], ['S05_activated', 31.0], ['S06_mid_closure', 42.0], ['S07_final', 47.0]];
 (async () => {
   const root = path.resolve(__dirname, '../../../..'), film = path.resolve(__dirname, '..'), out = process.argv[2];
   fs.mkdirSync(out, { recursive: true });

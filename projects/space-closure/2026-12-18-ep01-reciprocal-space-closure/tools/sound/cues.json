@@ -1,0 +1,278 @@
+{
+ "duration": 54,
+ "cues": [
+  {
+   "kind": "accent",
+   "t": 1,
+   "note": "A5",
+   "ev": "extraction-space markers"
+  },
+  {
+   "kind": "accent",
+   "t": 3.4,
+   "note": "D5",
+   "ev": "incisal level line",
+   "soft": 1
+  },
+  {
+   "kind": "whoosh",
+   "t": 5,
+   "ev": "scene s2"
+  },
+  {
+   "kind": "accent",
+   "t": 5.6,
+   "note": "F4",
+   "dark": 1,
+   "ev": "red force arrows"
+  },
+  {
+   "kind": "accent",
+   "t": 8.3,
+   "note": "E4",
+   "dark": 1,
+   "ev": "extrusion arrow"
+  },
+  {
+   "kind": "whoosh",
+   "t": 12,
+   "ev": "scene s3"
+  },
+  {
+   "kind": "accent",
+   "t": 13,
+   "note": "A4",
+   "ev": "line of force"
+  },
+  {
+   "kind": "accent",
+   "t": 13.6,
+   "note": "D5",
+   "ev": "CR 33-43"
+  },
+  {
+   "kind": "accent",
+   "t": 14.3,
+   "note": "E5",
+   "ev": "lever arm d",
+   "soft": 1
+  },
+  {
+   "kind": "accent",
+   "t": 15,
+   "note": "F5",
+   "dark": 1,
+   "ev": "moment M = F x d"
+  },
+  {
+   "kind": "whoosh",
+   "t": 19,
+   "ev": "scene s4"
+  },
+  {
+   "kind": "tink",
+   "t": 20.35,
+   "f0": 2650,
+   "ev": "SS segment 35-37 seated"
+  },
+  {
+   "kind": "tink",
+   "t": 21.05,
+   "f0": 2500,
+   "ev": "SS segment 45-47 seated"
+  },
+  {
+   "kind": "slide",
+   "t": 21.75,
+   "dur": 0.75,
+   "ev": "TMA archwire approaches the slots"
+  },
+  {
+   "kind": "tink",
+   "t": 22.52,
+   "f0": 2050,
+   "big": 1,
+   "ev": "TMA archwire seated in slots and auxiliary tubes"
+  },
+  {
+   "kind": "click",
+   "t": 22.8,
+   "ev": "ligature 1/8"
+  },
+  {
+   "kind": "click",
+   "t": 22.875,
+   "ev": "ligature 2/8"
+  },
+  {
+   "kind": "click",
+   "t": 22.95,
+   "ev": "ligature 3/8"
+  },
+  {
+   "kind": "click",
+   "t": 23.025,
+   "ev": "ligature 4/8"
+  },
+  {
+   "kind": "click",
+   "t": 23.1,
+   "ev": "ligature 5/8"
+  },
+  {
+   "kind": "click",
+   "t": 23.175,
+   "ev": "ligature 6/8"
+  },
+  {
+   "kind": "click",
+   "t": 23.25,
+   "ev": "ligature 7/8"
+  },
+  {
+   "kind": "click",
+   "t": 23.325,
+   "ev": "ligature 8/8"
+  },
+  {
+   "kind": "accent",
+   "t": 24,
+   "note": "A5",
+   "soft": 1,
+   "ev": "centering dimensions"
+  },
+  {
+   "kind": "whoosh",
+   "t": 27,
+   "ev": "scene s5"
+  },
+  {
+   "kind": "slide",
+   "t": 28.6,
+   "dur": 1.3999999999999986,
+   "pull": 1,
+   "ev": "posterior end pulled distally through the auxiliary tube, loop opens"
+  },
+  {
+   "kind": "click",
+   "t": 29.98,
+   "metal": 1,
+   "ev": "pull stops"
+  },
+  {
+   "kind": "click",
+   "t": 30.25,
+   "metal": 1,
+   "ev": "cinch-back"
+  },
+  {
+   "kind": "accent",
+   "t": 30.6,
+   "note": "D5",
+   "ev": "opposite horizontal forces F"
+  },
+  {
+   "kind": "accent",
+   "t": 31.6,
+   "note": "F5",
+   "ev": "moments M-alpha / M-beta"
+  },
+  {
+   "kind": "accent",
+   "t": 32.5,
+   "note": "A5",
+   "soft": 1,
+   "ev": "group CRs"
+  },
+  {
+   "kind": "accent",
+   "t": 33.2,
+   "note": "C6",
+   "soft": 1,
+   "ev": "M/F gauge"
+  },
+  {
+   "kind": "accent",
+   "t": 35.3,
+   "note": "E5",
+   "ev": "vertical-control panels"
+  },
+  {
+   "kind": "whoosh",
+   "t": 38,
+   "ev": "scene s6"
+  },
+  {
+   "kind": "accent",
+   "t": 38.6,
+   "note": "D5",
+   "soft": 1,
+   "ev": "closure starts"
+  },
+  {
+   "kind": "accent",
+   "t": 39.2,
+   "note": "A4",
+   "soft": 1,
+   "ev": "long axes"
+  },
+  {
+   "kind": "whoosh",
+   "t": 46,
+   "ev": "scene s7"
+  },
+  {
+   "kind": "accent",
+   "t": 47,
+   "note": "A5",
+   "ev": "incisal level line"
+  },
+  {
+   "kind": "sting",
+   "t": 51.55,
+   "ev": "CK logo circle"
+  }
+ ],
+ "music": [
+  [
+   0,
+   "Dm9"
+  ],
+  [
+   5,
+   "Bbmaj7"
+  ],
+  [
+   12,
+   "Gm9"
+  ],
+  [
+   19,
+   "Fmaj7"
+  ],
+  [
+   27,
+   "Dm9"
+  ],
+  [
+   33.2,
+   "Am7"
+  ],
+  [
+   38,
+   "Bbmaj9"
+  ],
+  [
+   42.2,
+   "C6"
+  ],
+  [
+   46,
+   "Fmaj9"
+  ],
+  [
+   51.55,
+   "Dadd9"
+  ]
+ ]
+}
