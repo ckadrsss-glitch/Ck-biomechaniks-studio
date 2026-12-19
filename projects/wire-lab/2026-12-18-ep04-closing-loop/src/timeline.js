@@ -3,9 +3,15 @@ import { clamp01, smooth, easeInOut, easeOut, lerp } from '../../../../legacy/ck
 export { clamp01, smooth, easeInOut, easeOut, lerp };
 export const win = (t, a, b, fi = 0.25, fo = 0.25) => Math.min(smooth((t - a) / fi), 1 - smooth((t - (b - fo)) / fo));
 
-export const FPS = 30, DURATION = 40, OUTRO_T0 = 38.0;
-// 0-2 hook · 2-5 material & tools · 5-32 fabrication (handout items 2-10) · 32-38 final check (item 11) · 38-40 outro
-export const SC = { hook: [0, 2], mat: [2, 5], fab: [5, 32], check: [32, OUTRO_T0], outro: [OUTRO_T0, DURATION] };
+export const FPS = 30, DURATION = 46.5, OUTRO_T0 = 44.5;
+// 0-2 hook · 2-5 material & tools · 5-32 fabrication (handout items 2-10) · 32-38 final check (item 11)
+// · 38-44.5 clinical application (V3, author brief: space closure time-lapse) · 44.5-46.5 outro
+// (0-38 s is the approved fabrication part: its times are fixed numbers, independent of the clinic and the outro)
+export const SC = { hook: [0, 2], mat: [2, 5], fab: [5, 32], check: [32, 38.0], clinic: [38.0, OUTRO_T0], outro: [OUTRO_T0, DURATION] };
+export const isClinic = (t) => t >= SC.clinic[0] && t < SC.clinic[1];
+// clinic: dip-in + pull-back from the loop · activation (arms spread, distal arm slides through 25/26) · force vectors ·
+// time-lapse closure (teeth approach, loop deactivates) · close-up of the closed space
+export const CLIN = { in: [38.0, 39.35], act: [39.45, 40.35], force: [40.0, 43.15], close: [40.85, 43.15], zoom: [43.1, 44.1] };
 
 // STEP 01 / 04 pencil marks: ruler window + the moment the dot appears
 export const MARK1 = { ruler: [5.05, 6.25], dot: [5.55, 5.85] };
@@ -43,4 +49,7 @@ export const STEPS = [
 export const TYPE = [
   ['HOW TO BEND', 0.05, 1.95, 'title'], ['A CLOSING LOOP?', 0.2, 1.95, 'title_b'],
   ['MATERIAL & TOOLS', 2.05, 4.95, 'title2s'], ['SS 0.0215 × 0.028″', 2.2, 4.95, 'spec'], ['TWEED LOOP FORMING PLIERS', 2.45, 4.95, 'spec2'], ['MARKING PENCIL · MILLIMETRE RULER', 2.7, 4.95, 'note'],
+
+  ['CLINICAL APPLICATION', 38.45, 40.75, 'title2s'], ['0.0215 × 0.028″ WIRE · 0.022 × 0.028″ SLOTS', 38.6, 40.75, 'sub'],
+  ['SPACE CLOSURE · TIME-LAPSE', 40.85, 44.3, 'title2s'],
 ];

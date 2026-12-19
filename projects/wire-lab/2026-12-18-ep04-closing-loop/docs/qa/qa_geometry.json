@@ -275,5 +275,99 @@
     "R_mm": 0.973
    }
   ]
+ },
+ "clinic": {
+  "frames": 66,
+  "wire_in_teeth": 0,
+  "wire_in_appliances": 0,
+  "wire_in_gingiva_bone": 0,
+  "teeth_overlap": [
+   {
+    "t": 38,
+    "pair": "22-23",
+    "vertices_inside": 0
+   },
+   {
+    "t": 38,
+    "pair": "23-25",
+    "vertices_inside": 0
+   },
+   {
+    "t": 38,
+    "pair": "25-26",
+    "vertices_inside": 0
+   },
+   {
+    "t": 40.85,
+    "pair": "22-23",
+    "vertices_inside": 0
+   },
+   {
+    "t": 40.85,
+    "pair": "23-25",
+    "vertices_inside": 0
+   },
+   {
+    "t": 40.85,
+    "pair": "25-26",
+    "vertices_inside": 0
+   },
+   {
+    "t": 43.15,
+    "pair": "22-23",
+    "vertices_inside": 0
+   },
+   {
+    "t": 43.15,
+    "pair": "23-25",
+    "vertices_inside": 0
+   },
+   {
+    "t": 43.15,
+    "pair": "25-26",
+    "vertices_inside": 0
+   },
+   {
+    "t": 44.5,
+    "pair": "22-23",
+    "vertices_inside": 0
+   },
+   {
+    "t": 44.5,
+    "pair": "23-25",
+    "vertices_inside": 0
+   },
+   {
+    "t": 44.5,
+    "pair": "25-26",
+    "vertices_inside": 0
+   }
+  ],
+  "loop_margin_min_mm": 0.551,
+  "arms_y_max_mm": 0,
+  "first": [],
+  "space_start": {
+   "space_23_25_mm": 1.55
+  },
+  "space_end": {
+   "space_23_25_mm": 0.05
+  },
+  "activation": {
+   "mm": 1.5,
+   "d1_deg": 5.47,
+   "table_y_err_max_mm": 0
+  },
+  "slot": {
+   "slot_in": [
+    0.022,
+    0.028
+   ],
+   "wire_in": [
+    0.0215,
+    0.028
+   ],
+   "height_play_mm": 0.0127,
+   "depth_play_mm": 0
+  }
  }
 }

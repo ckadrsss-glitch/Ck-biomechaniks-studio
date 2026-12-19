@@ -60,3 +60,16 @@ items 1–11 and the handwritten note. Model: `src/closing.js`, parameters `asse
 | Version | Author's remark | Fix |
 | --- | --- | --- |
 | V2 (2026-12-18) | STEP 06: second leg inward almost to contact at the neck, symmetric elongated teardrop as in the handout; STEP 07: check the real symmetry; STEP 09: keep the base narrow, arms level; keep 7 mm / 3 mm / section / earlier bends; tool action, no spontaneous deformation; update the first and final loop | top 204° in three pushes, neck 0.07 mm; legs 12.2° / 11.8° shown; base clamped by the pliers during the distal bend (99°); hook + final check updated; V1 MP4 archived |
+| V3 (2026-12-19) | after STEP 10 add a 5–7 s clinical demo: same loop in the archwire, extraction space 23–25, activation, blue vectors, time-lapse closure, close-up, existing outro; do not change the approved part | clinic 38.0–44.5 s added (6.5 s); frames 0–1139 identical to V2; QA clinic: 0 intersections, space 1.55 → 0.05 mm; V2 MP4 archived |
+
+## Clinical application (V3)
+| Item | Value / basis |
+| --- | --- |
+| segment | upper left 22, 23, [24 extracted], 25, 26; buccal view; x distal, y apical, z buccal (= tooth asset frame) |
+| appliances | twin brackets 0.022 × 0.028″ (22, 23, 25), ligatures, single tube 0.022 × 0.028″ × 4 mm (26); no hooks, TADs, elastics, springs |
+| wire / slot | 0.0215 × 0.028″ in 0.022 × 0.028″: play 0.0127 mm in height, 0 in depth — fits |
+| slot line | common line y = 4.5 mm (levelling completed; demo, arch curvature ignored) |
+| activation | 1.5 mm (handout handwritten note); modelled as opening the mesial and distal bends (d1 = 5.47°, d2 solved so the distal arm stays on the slot line) with the top wrap closed by d1 + d2; distal arm slides 1.5 mm through 25/26 |
+| closure | reciprocal 50/50 (demo choice): 23 +0.75 mm, 25 −0.75 mm, spread 1.5 → 0, wire translated with the teeth (no sliding in the slots); final contact gap 0.05 mm |
+| forces | arrows at the 23 and 25 brackets toward the space, length ∝ remaining activation, no values; counter-moment arcs (direction only) so bodily translation is not shown without a counter-moment |
+| level | ILLUSTRATIVE; M/F not computed; real tipping vs translation depends on gable / alpha-beta bends not shown here |

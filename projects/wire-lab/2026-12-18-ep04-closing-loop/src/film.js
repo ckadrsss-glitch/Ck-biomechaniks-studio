@@ -19,7 +19,8 @@ import { worldTris, penetrations } from '/engines/wire-lab/qa.js';
 import { project, arrow, pxPerMm } from '/engines/wire-lab/overlay.js';
 import { buildClosing, integrate, frames, finalDims, D2R } from './closing.js';
 import { WireMesh3 } from './wiremesh3.js';
-import { FPS, OUTRO_T0, SC, MARK1, MARK2, OPS, SYM, CHECK, STEPS, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
+import { Clinic } from './clinic.js';
+import { FPS, OUTRO_T0, SC, isClinic, MARK1, MARK2, OPS, SYM, CHECK, STEPS, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif';
 const SPEC = '../assets/closing.json';
@@ -55,6 +56,7 @@ export class Film {
     this.schedule();
     this.clampD();
     this.buildBench();
+    this.W = W; this.H = H; await this.buildClinic();   // V3: clinical application (separate scene, after the approved part)
     this.buildCards();
     await Promise.all([document.fonts.load(`800 60px ${F}`), document.fonts.load(`600 30px ${F}`), document.fonts.load('500 28px Inter')]);
   }
@@ -429,12 +431,18 @@ export class Film {
   renderFrame(i) { this.renderTime(i / FPS); }
   renderTime(t) {
     const x = this.ctx; x.clearRect(0, 0, W, H); this._tNow = t;
-    if (t < OUTRO_T0) { x.drawImage(this.bgC, 0, 0, W, H); this.renderBench(t); this.grid(t); x.drawImage(this.renderer.domElement, 0, 0, W, H); }
+    const bench = t < SC.check[1];
+    if (bench) { x.drawImage(this.bgC, 0, 0, W, H); this.renderBench(t); this.grid(t); x.drawImage(this.renderer.domElement, 0, 0, W, H); }
+    else if (isClinic(t)) { this.renderClinic(t); x.drawImage(this.renderer.domElement, 0, 0, W, H); }
     else x.drawImage(this.bgC, 0, 0, W, H);
-    const dips = [[SC.mat[0], 0.22], [SC.fab[0], 0.18], [SC.check[0], 0.2]];
+    const dips = [[SC.mat[0], 0.22], [SC.fab[0], 0.18], [SC.check[0], 0.2], [SC.outro[0], 0.3]];
     const dip = Math.max(0, ...dips.map(([c, d]) => win(t, c - d, c + d, d, d)));
     if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.drawImage(this.bgC, 0, 0, W, H); x.restore(); }
-    if (t < OUTRO_T0) { this.overlayBench(t); this.toolCard(t); this.sequenceStrip(t); this.pictogram(t); }
+    // V3: soft entry into the clinic (the approved part ends at 38.0 s untouched): background fades out over 0.45 s
+    const cin = isClinic(t) ? 1 - smooth((t - SC.clinic[0]) / 0.45) : 0;
+    if (cin > 0.01) { x.save(); x.globalAlpha = cin; x.drawImage(this.bgC, 0, 0, W, H); x.restore(); }
+    if (bench) { this.overlayBench(t); this.toolCard(t); this.sequenceStrip(t); this.pictogram(t); }
+    else if (isClinic(t)) this.overlayClinic(t);
     this.typography(t);
     if (t < OUTRO_T0 + 0.9) drawTopCaption(x, 1 - smooth((t - OUTRO_T0) / 0.9), W);
     if (t >= OUTRO_T0) {
@@ -495,6 +503,8 @@ export class Film {
     }
     rep.bench.states = STEPS.map((q) => { this.renderBench(q.t[1] - 0.02, false); const e = this.I.at(O.L); return { step: q.n, handout: q.hs, F: +(this.th.F / D2R).toFixed(1), T: +(this.th.T / D2R).toFixed(1), D: +(this.th.D / D2R).toFixed(1), distal_end: [+e.x.toFixed(2), +e.y.toFixed(2)], distal_end_heading_deg: +((e.h / D2R) % 360).toFixed(2) }; });
     rep.bench.length_mm = +O.L.toFixed(3); rep.bench.d_clamp = { concave_face_shift_mm: +this.clamp.shift_mm.toFixed(3), phi_deg: +(this.clamp.phi_rad / D2R).toFixed(2) }; rep.bench.mark2_s = +this.sM2.toFixed(3);
+    rep.clinic = this.qaClinic();
     this.noRender = false; return rep;
   }
 }
+Object.assign(Film.prototype, Clinic);

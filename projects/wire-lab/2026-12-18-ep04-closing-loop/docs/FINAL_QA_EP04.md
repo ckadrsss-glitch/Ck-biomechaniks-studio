@@ -28,3 +28,26 @@ Activation (handwritten «активация 1.5 mm»), forces, clinic, the hand
 - Final: height 7.00 mm, outer Ø 2.99 mm, neck 0.072 mm, legs 12.2° / 11.8°, distal end y = 0.000, heading 0°.
 - MP4: 1080×1920, 30 fps, 1200 frames, 40.000 s, 16 005 270 B, decodes clean; −16.5 LUFS, true peak −4.5 dBFS.
 - V1 kept: `outputs/wire-lab/archive/CK_WIRE_LAB_EP04_CLOSING_LOOP_V1.mp4`.
+
+## V3 (author's brief: CLINICAL APPLICATION after STEP 10) — 2026-12-19
+- Approved part untouched: frames 0–1139 (0–38.0 s) not re-rendered; new-code stills at 37.80 s and 37.967 s compared
+  with frames 01134 / 01139 of the render: max pixel difference **0** (identical).
+- Added 38.0–44.5 s: upper left segment 22, 23, [24 extracted], 25, 26 (Z-Anatomy teeth from ck-assets), twin brackets
+  0.022 × 0.028″ on 22/23/25 with ligatures, tube 0.022 × 0.028″ on 26; the same fabricated loop (same `closing.js`
+  geometry) as part of the archwire, loop in the space between 23 and 25, pointing gingivally.
+- Sequence: transition (38.0–39.35) → activation 1.5 mm, distal arm slides through 25/26, arms spread, teeth still
+  (39.45–40.35) → blue force arrows toward the space + counter-moment arcs (direction only) → closure time-lapse
+  (40.85–43.15): 23 and 25 approach 0.75 mm each, loop deactivates, wire moves with the teeth (no sliding in the slots)
+  → close-up on the closed space (43.1–44.1) → existing outro (44.5, unchanged).
+- Geometry (`qa.cjs 0.04` → `qa/qa_geometry.json` → `clinic`, 66 frames 38.0–44.5 s): wire inside teeth **0**, inside
+  brackets / tube / ligatures **0**, inside gingiva / bone **0**; teeth vertices inside neighbours **0** for 22-23, 23-25,
+  25-26 at 38.0 / 40.85 / 43.15 / 44.5 s; loop to bracket edges ≥ **0.551 mm**; arms level (y deviation 0.000 mm);
+  space 23–25 **1.55 → 0.05 mm**; activation table error 0.000 mm (mesial bend opened 5.47°); slot play: height
+  0.0127 mm, depth 0.
+- Not invented: no force or moment values on screen; activation 1.5 mm from the handout note; arrow length scales with the
+  remaining activation only.
+- MP4: h264 1080×1920, 30 fps, 1395 frames, 46.500 s; AAC 48 kHz; 18 674 094 B (≤ 25 MB); full decode without errors;
+  −16.5 LUFS, true peak −4.0 dBFS. Sounds added: whoosh 38.0, slot click, metallic tension + cinch at activation, soft
+  sweep at closure, shimmer on the closed space; bed and earlier cues unchanged. No voice.
+- Contact sheet of the clinic from the MP4: `qa/contact_sheet_clinic.jpg`.
+- V2 kept: `outputs/wire-lab/archive/CK_WIRE_LAB_EP04_CLOSING_LOOP_V2.mp4`.

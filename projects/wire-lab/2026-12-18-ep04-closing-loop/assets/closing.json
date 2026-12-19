@@ -32,5 +32,34 @@
   "fixed_arm_mm": 15,
   "distal_arm_mm": 13
  },
- "top_wrap_deg_v1": 198
+ "top_wrap_deg_v1": 198,
+ "clinic": {
+  "segment": "upper left, buccal view (distal to the right = the bench orientation)",
+  "teeth": [
+   22,
+   23,
+   25,
+   26
+  ],
+  "extracted": 24,
+  "slot_in": [
+   0.022,
+   0.028
+  ],
+  "tube_lumen_in": [
+   0.022,
+   0.028
+  ],
+  "tube_len_mm": 4.0,
+  "bracket_y_mm": 4.5,
+  "bracket_y_note": "one demo slot line 4.5 mm from the occlusal ends (straight segment, arch curvature ignored)",
+  "activation_mm": 1.5,
+  "activation_source": "author's handout, handwritten note 'активация 1.5 mm' (no force value derived or shown)",
+  "residual_space_mm": 1.5,
+  "residual_space_note": "= the activation: one activation closes the residual space in the time-lapse (illustrative)",
+  "closure_split": 0.5,
+  "closure_split_note": "reciprocal 50/50 (demo choice: depends on anchorage, not computed)",
+  "final_contact_gap_mm": 0.05,
+  "loop_margin_note": "activated loop centred between the 23 and 25 brackets"
+ }
 }

@@ -13,6 +13,7 @@ const { serve, launch, openFilm, freePort } = require(path.join(ROOT, 'legacy/ck
   console.log('self', JSON.stringify(b.self));
   b.engaged.forEach((e) => console.log('  grip', JSON.stringify(e)));
   b.states.forEach((e) => console.log('  state', JSON.stringify(e)));
+  console.log('clinic', JSON.stringify(rep.clinic));
   const f = rep.final; console.log('final height', f.loop_height_mm, 'outer d', f.top_outer_d_mm, 'neck', f.neck_gap_mm, 'arms', JSON.stringify(f.arms));
   await browser.close(); srv.close();
 })();
