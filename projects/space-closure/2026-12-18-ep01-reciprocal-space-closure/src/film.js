@@ -423,17 +423,17 @@ export class Film {
       const aE = win(t, WHY.tip[0], SC.s4[0], 0.4, 0.4); this.incisalLine(aE);
       if (aE > 0.01) { const e = this.edgeNow(), p0 = this.pj(v3(e.x, this.yEdge0, e.z)), p1 = this.pj(e); if (p0.y - p1.y > 2) arrow(x, { x: p1.x + 34, y: p0.y }, { x: 0, y: -1 }, p0.y - p1.y, { color: INK.red, width: 7, alpha: aE, headSize: 18 }); }
     }
-    // S04: centered loop between the fixation points (close-up)
-    { const a = win(t, SEG.close[0] + 0.4, SEG.close[1], 0.4, 0.3), st = this.st;
-      if (a > 0.01 && st) { const f = st.f, wp = this.warp('R'), T = this.T, mid = wp(f(T.mid).x, f(T.mid).y, 0).p, ca = wp(-this.A.CTL / 2, 0, 0).p, mo = wp(-this.dev.R.ibd + this.A.TL / 2, this.dyB, 0).p;
-        const pm = this.pj(mid), pa = this.pj(ca), pb = this.pj(mo), y0 = Math.min(pa.y, pb.y) - 70;
-        this.dash({ x: pa.x, y: y0 }, { x: pm.x, y: y0 }, { color: INK.tq, w: 4, al: a, d: [] }); this.dash({ x: pm.x, y: y0 }, { x: pb.x, y: y0 }, { color: INK.tq, w: 4, al: a, d: [] });
-        for (const p of [pa, pm, pb]) this.dash({ x: p.x, y: y0 - 16 }, { x: p.x, y: y0 + 16 }, { color: INK.tq, w: 4, al: a, d: [] });
-        this.label('=', { x: (pa.x + pm.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq }); this.label('=', { x: (pm.x + pb.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq });
-        this.label('43 BRACKET · α', { x: pa.x, y: pa.y + 70 }, { a, px: 22, w: 600 }); this.label('46 AUX TUBE · β', { x: pb.x, y: pb.y + 70 }, { a, px: 22, w: 600 });
-        if (this.useStep) { const sq = f(this.stepS), ps = this.pj(wp(sq.x, sq.y, 0).p); this.label('STEP TO AUX TUBE', { x: ps.x, y: ps.y + 120 }, { a: a * 0.9, px: 20, w: 600, color: INK.sub }); }
-        this.label('H 7 · W 10 mm · DEMONSTRATION GEOMETRY', { x: W / 2, y: 1560 }, { a: a * 0.9, px: 24, w: 600, color: INK.sub }); }
-    }
+    // S04 (V2.1): real fixation points = distal edge of the 43 bracket (alpha exit) and mesial entrance of the 46 auxiliary
+    // tube (beta exit). The "=" marks the TRUE midpoint between them. In the neutral position the loop centre lies half an
+    // activation toward alpha (by design): it is centred only once activated (marks repeated at the end of the pull, S05).
+    { const a = win(t, SEG.close[0] + 0.4, SEG.close[1], 0.4, 0.3);
+      if (a > 0.01 && this.st) this.centreDims(a, 'neutral');
+      const b = win(t, ACT.pull[1] - 0.2, ACT.forces[0] + 0.2, 0.3, 0.3);
+      if (b > 0.01 && this.st) this.centreDims(b, 'activated');
+      if (a > 0.01) this.label('H 7 · W 10 mm · DEMONSTRATION GEOMETRY', { x: W / 2, y: 1560 }, { a: a * 0.9, px: 24, w: 600, color: INK.sub }); }
+    // S05 (V2.1): neutral -> activated: Fx = 0 in neutral, residual moments of the symmetric preactivation (unequal: the
+    // neutral loop is off-centre toward alpha); they grow continuously into M-alpha / M-beta during the pull (solved state)
+    if (t > ACT.neutral[0] && t < ACT.moments[1]) this.residualMoments(t);
     // S05: force system (right side, buccal view)
     if (t > ACT.forces[0] && t < SC.s6[0] + 0.1) this.forceSystem(t, win(t, ACT.forces[0], SC.s6[0], 0.4, 0.35));
     // S06: closure — forces shrink, M/F trend
@@ -441,6 +441,35 @@ export class Film {
     // S07: superimposition — incisal line, space closed
     if (t > SUP.line[0]) { const a = win(t, SUP.line[0], OUTRO_T0 + 0.5, 0.5, 0.5); this.incisalLine(a, { color: INK.tq, label: 'INCISAL LEVEL · CONTROLLED (MODEL)' }); }
     this.badges(t);
+  }
+
+  /** equal-distance marks between the real fixation points (alpha / beta exits) and the loop centre */
+  centreDims(a, mode) {
+    const f = this.st.f, wp = this.warp('R'), T = this.T, q = f(T.mid);
+    const pa = this.pj(wp(-this.A.CTL / 2, 0, 0).p), pb = this.pj(wp(-this.dev.R.ibd + this.A.TL / 2, this.dyB, 0).p);
+    const pc = this.pj(wp(this.exitMid, 0, 0).p), pl = this.pj(wp(q.x, q.y, 0).p), y0 = Math.min(pa.y, pb.y) - 70;
+    this.dash({ x: pa.x, y: y0 }, { x: pb.x, y: y0 }, { color: INK.tq, w: 4, al: a, d: [] });
+    for (const p of [pa, pc, pb]) this.dash({ x: p.x, y: y0 - 16 }, { x: p.x, y: y0 + 16 }, { color: INK.tq, w: 4, al: a, d: [] });
+    this.label('=', { x: (pa.x + pc.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq }); this.label('=', { x: (pc.x + pb.x) / 2, y: y0 - 34 }, { a, px: 44, w: 800, color: INK.tq });
+    this.label('43 BRACKET · α', { x: pa.x, y: pa.y + 70 }, { a, px: 22, w: 600 }); this.label('46 AUX TUBE · β', { x: pb.x, y: pb.y + 70 }, { a, px: 22, w: 600 });
+    // loop centre: white marker from the loop's apical bar up to the dimension line
+    const x = this.ctx; this.dash({ x: pl.x, y: pl.y }, { x: pl.x, y: y0 + 6 }, { color: 'rgba(255,255,255,0.85)', w: 3, al: a, d: [6, 7] });
+    x.save(); x.globalAlpha = a; x.fillStyle = '#fff'; x.beginPath(); x.moveTo(pl.x, y0 + 4); x.lineTo(pl.x - 11, y0 + 24); x.lineTo(pl.x + 11, y0 + 24); x.closePath(); x.fill(); x.restore();
+    if (mode === 'neutral') { this.label('LOOP CENTRE · NEUTRAL', { x: pl.x, y: y0 + 52 }, { a, px: 20, w: 700 });
+      this.label('NEUTRAL: ½ ACTIVATION TOWARD α · CENTERED WHEN ACTIVATED', { x: W / 2, y: 1610 }, { a: a * 0.95, px: 21, w: 700, color: INK.tq }); }
+    else this.label('CENTERED BETWEEN α AND β · ACTIVATED', { x: W / 2, y: y0 - 90 }, { a, px: 22, w: 700, color: INK.tq });
+  }
+  /** neutral -> activated moments at alpha / beta (amber), radius by |M| relative to the activated state */
+  residualMoments(t) {
+    const st = this.st; if (!st || !['neutral', 'activate', 'loaded'].includes(st.phase)) return;
+    const k = 'R', wp = this.warp(k), ca = wp(0, 0, 0).p, mo = wp(-this.dev[k].ibd, this.dyB, 0).p, s = st.sol;
+    const MxA = Math.max(Math.abs(this.cAct.alpha.M), Math.abs(this.cAct.beta.M));
+    const a = win(t, ACT.neutral[0] + 0.2, ACT.moments[0] + 0.5, 0.4, 0.5) * 0.9;
+    if (a <= 0.01) return;
+    this.momentW(k, ca, s.alpha.M, 30 + 40 * Math.abs(s.alpha.M) / MxA, INK.amber, a); this.momentW(k, mo, s.beta.M, 30 + 40 * Math.abs(s.beta.M) / MxA, INK.amber, a);
+    const n = win(t, ACT.neutral[0] + 0.2, ACT.pull[0] + 0.3, 0.3, 0.3);
+    if (n > 0.01) { this.label('RESIDUAL MOMENTS · SYMMETRIC PREACTIVATION', { x: W / 2, y: 1610 }, { a: n, px: 22, w: 700, color: INK.amber });
+      this.label('LOOP OFF-CENTRE IN NEUTRAL → Mα > Mβ', { x: W / 2, y: 1652 }, { a: n * 0.9, px: 20, w: 600, color: INK.sub }); }
   }
 
   forceSystem(t, a) {
@@ -472,7 +501,7 @@ export class Film {
     const pos = (r) => X0 + (X1 - X0) * clamp01(0.5 + 0.5 * Math.log2(r) / 1.0);
     x.save(); x.globalAlpha = a;
     const zone = (r0, r1, col, txt) => { const p0 = pos(r0), p1 = pos(r1); x.fillStyle = col; x.fillRect(p0, Y - 9, p1 - p0, 18); this.label(txt, { x: (p0 + p1) / 2, y: Y + 46 }, { a, px: 21, w: 700, color: '#fff' }); };
-    zone(0.5, 0.85, 'rgba(232,87,74,0.55)', 'TIPPING'); zone(0.85, 1.18, 'rgba(45,226,208,0.75)', 'TRANSLATION'); zone(1.18, 2.0, 'rgba(255,178,62,0.55)', 'ROOT MOVEMENT');
+    zone(0.5, 0.85, 'rgba(232,87,74,0.55)', 'CONTROLLED TIPPING'); zone(0.85, 1.18, 'rgba(45,226,208,0.75)', 'TRANSLATION'); zone(1.18, 2.0, 'rgba(255,178,62,0.55)', 'ROOT MOVEMENT');
     for (const [r, lbl, dy] of [[rA, 'α', -1], [rB, 'β', 1]]) { const p = pos(r); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(p, Y - 14); x.lineTo(p - 11, Y - 34); x.lineTo(p + 11, Y - 34); x.closePath(); x.fill(); this.label(lbl, { x: p + 22 * dy, y: Y - 46 }, { a, px: 26, w: 800 }); }
     x.restore();
     this.label('M/F  vs  d', { x: W / 2, y: Y - 92 }, { a, px: 34, w: 800, color: INK.amber });

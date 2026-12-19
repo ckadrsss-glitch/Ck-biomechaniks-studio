@@ -27,6 +27,10 @@
 10. [x] Саунд-дизайн `tools/sound/` (cues из timeline → синтез → loudnorm −16 LUFS).
 11. [x] QA 0 / 0 / 0, финальный рендер, Blender-снимок V2. V1 сохранена (`*_V1.mp4`, `*_V1.blend`, коммит a80cfa2).
 
+## V2.1 (2026-12-19, Burstone / Group B, `docs/CORRECTIONS.md` C14–C16)
+Только оверлеи `film.js` (`centreDims`, `residualMoments`, зона шкалы) и две строки `timeline.js`. Кадры 720–1380 перерендерены,
+остальные из V2; звук V2 без изменений. V2 → `_V2.mp4`.
+
 ## Команды воспроизведения (из корня студии)
 ```bash
 node legacy/ck-biomechanics-3d/ck-core/tools/render.cjs projects/space-closure/2026-12-18-ep01-reciprocal-space-closure <frames> 4 --root .
