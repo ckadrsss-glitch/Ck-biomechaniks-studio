@@ -1,0 +1,62 @@
+{
+ "title": "WIRE LAB EP04 — HELICAL BULBOUS LOOP: FABRICATION, FINAL CHECK + CLINICAL APPLICATION (space-closure time-lapse)",
+ "topics": [
+  "wire",
+  "loop",
+  "closing-loop",
+  "helical-loop",
+  "teardrop-loop",
+  "pliers",
+  "wire-bending",
+  "space-closure",
+  "brackets"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/qa_geometry.json"
+ ],
+ "teeth": [
+  22,
+  23,
+  25,
+  26
+ ],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "src/helix.js (own pure 3D module: unit-tangent integration, length-conserving) + engines/wire-lab/pliers.js tweedLoopStepped"
+ },
+ "duration_s": 46.5,
+ "outro_t0": 44.5,
+ "voice": "none (author brief: plier and wire sounds, light bed, accent at closure)",
+ "status": "exported: outputs/wire-lab/CK_WIRE_LAB_EP04_HELICAL_BULBOUS_LOOP_FINAL.mp4 (not in git)",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "source_handout": "author's photo 'Helical bulbous loop exercise' (items 1–11); not embedded in the video",
+ "wire": {
+  "loop_wire": "SS 0.020x0.025 (handout item 1; alloy not named in the handout — SS chosen for the demo)"
+ },
+ "tools": [
+  "Tweed omega loop bending plier (round graduated beak .045/.060/.075 in = 1.143/1.524/1.905 mm per catalogue snippets; section length 1.5 mm is a demo value) + concave beak",
+  "marking pencil",
+  "millimetre ruler"
+ ],
+ "evidence_level": "ILLUSTRATIVE (fabrication kinematics; clinic: accelerated educational demo, force directions and counter-moment directions only, no magnitudes, no M/F, no FEM)",
+ "geometry": "docs/HELIX_SEQUENCE_VALIDATION.md",
+ "science": "docs/SCIENTIFIC_REFERENCES_EP04_HELICAL.md",
+ "clinic": {
+  "window_s": [
+   38.0,
+   44.5
+  ],
+  "teeth": "Z-Anatomy 22, 23, 25, 26 (ck-assets), 24 extracted",
+  "activation_mm": "1.0 (demo value, not shown on screen; no universal activation value)",
+  "split": "50/50 reciprocal (demo choice)",
+  "qa": "docs/qa/qa_geometry.json -> clinic"
+ }
+}

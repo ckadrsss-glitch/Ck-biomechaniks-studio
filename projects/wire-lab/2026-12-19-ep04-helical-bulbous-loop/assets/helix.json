@@ -1,0 +1,85 @@
+{
+ "wire": {
+  "material": "stainless steel (demo choice: the handout names no alloy)",
+  "section": "0.020x0.025",
+  "source": "handout 'Helical bulbous loop exercise', item 1 (.020\" x .025\")"
+ },
+ "bend_plane_note": "vertical loop: the 0.020 in dimension lies in the bending plane, the 0.025 in dimension along the beak axis",
+ "plier": {
+  "name": "Tweed omega loop bending plier: round beak with three graduated sections + concave beak (generic form)",
+  "section_in": [
+   0.045,
+   0.06,
+   0.075
+  ],
+  "section_d_mm": [
+   1.143,
+   1.524,
+   1.905
+  ],
+  "section_source": "catalogue listings found by web search (Hu-Friedy omega loop forming pliers 678-303: graduated .045 / .060 / .075 in, wires up to .022 x .025 in); the manufacturer page could not be opened from this session (host not reachable) - to be confirmed",
+  "section_len_mm": 1.5,
+  "section_len_note": "section length not published in the sources found: 1.5 mm is a demo value, chosen so that the third (.075) section begins 3.0 mm from the beak end",
+  "hold_from_tip_mm": 3.0,
+  "hold_note": "handout item 6: the wire is held 3.0 mm away from the end of the beak (a position along the beak, not a diameter)",
+  "section_first": 0,
+  "section_distal": 0,
+  "section_coil": 2,
+  "concave_tip_half_mm": 0.14,
+  "concave_w_mm": [1.8, 0.7],
+  "concave_h_mm": 1.5,
+  "max_wire_in": [
+   0.022,
+   0.025
+  ]
+ },
+ "first_bend_deg": 90,
+ "extra_bend_deg": 30,
+ "mark_mm": 5.5,
+ "loop_height_mm": 7.0,
+ "outer_d_mm": [
+  3.0,
+  3.5
+ ],
+ "helix": {
+  "turns_nominal": 1.5,
+  "turn_gap_mm": 0.05,
+  "neck_gap_mm": 0.1,
+  "align_len_mm": 1.5,
+  "notes": "turn pitch = wire depth 0.635 + 0.05 mm gap; neck gap measured in the loop plane between the two legs; align_len = length over which the finger brings the distal leg back toward the loop plane; align_from_coil_end = the leg first leaves the coil tangentially (in its own turn plane) before it is brought back toward the loop plane",
+  "align_from_coil_end_mm": 1.4
+ },
+ "blank": {
+  "fixed_arm_mm": 15,
+  "distal_arm_mm": 13
+ },
+ "clinic": {
+  "segment": "upper left, buccal view (distal to the right = the bench orientation)",
+  "teeth": [
+   22,
+   23,
+   25,
+   26
+  ],
+  "extracted": 24,
+  "slot_in": [
+   0.022,
+   0.028
+  ],
+  "tube_lumen_in": [
+   0.022,
+   0.028
+  ],
+  "tube_len_mm": 4.0,
+  "bracket_y_mm": 4.5,
+  "bracket_y_note": "one demo slot line 4.5 mm from the occlusal ends (straight segment, arch curvature ignored)",
+  "activation_mm": 1.0,
+  "activation_note": "demo value, not shown on screen and not a recommendation (the handout gives no activation; Rodrigues et al. 2011 tested 1, 2 and 3 mm on 0.019 x 0.025 wire)",
+  "residual_space_mm": 1.0,
+  "residual_space_note": "= the demo activation: the time-lapse shows the space closing over time, not the result of one activation",
+  "closure_split": 0.5,
+  "closure_split_note": "reciprocal 50/50 (demo choice: depends on anchorage, not computed)",
+  "final_contact_gap_mm": 0.05,
+  "loop_margin_note": "activated loop centred between the 23 and 25 brackets"
+ }
+}

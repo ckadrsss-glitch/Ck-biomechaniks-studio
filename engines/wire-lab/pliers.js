@@ -251,12 +251,13 @@ export function tweedLoopPlier(env, { a, rb = 0.7, taper = 0.08, tipZ = 1.25, si
 /** Tweed loop forming plier with a STEPPED CYLINDRICAL round beak (three cylinders, tip smallest) and a concave beak.
  *  Step diameters default to one manufacturer's catalogue (Hu-Friedy 678-306: .055 / .075 / .090 in = 1.4 / 1.9 / 2.3 mm);
  *  other brands differ (Schweickhardt 1.25 / 1.65 / 2.15, Leone 1.09 / 1.60). Generic form, no brand design copied.
- *  sel = index of the step the wire sits on (wire plane z = 0 in the middle of that step); the round-beak axis is at
+ *  sel = index of the step the wire sits on (wire plane z = 0 in the middle of that step, or tipZ mm below the beak end);
+ *  the round-beak axis is at
  *  y = side * (a + r[sel]) so the wire centreline wraps at radius r[sel] + a. Concave beak: narrow pad, flat working face
  *  at y = -side * a (it closes on the wire's other face), tip half-thickness tipH. P.steps = [{r, z0, z1}] (local z). */
-export function tweedLoopStepped(env, { a, d = [1.4, 1.9, 2.3], stepLen = 1.4, sel = 0, side = 1, tipH = 0.2 } = {}) {
-  const P = new Plier('Tweed loop forming plier', env), r = d.map((v) => v / 2), L = stepLen;
-  const zTip = L * (sel + 0.5), cy = side * (a + r[sel]);
+export function tweedLoopStepped(env, { a, d = [1.4, 1.9, 2.3], stepLen = 1.4, sel = 0, side = 1, tipH = 0.2, tipZ = null, concW = [2.4, 1.1], concH = 1.9, name = 'Tweed loop forming plier' } = {}) {
+  const P = new Plier(name, env), r = d.map((v) => v / 2), L = stepLen;
+  const zTip = tipZ ?? L * (sel + 0.5), cy = side * (a + r[sel]);   // tipZ: beak end above the wire plane (default: wire mid-step)
   P.steps = r.map((ri, i) => ({ r: ri, z0: zTip - L * (i + 1), z1: zTip - L * i }));
   const zs = [], rs = [];
   zs.push(JOINT_Z + 4); rs.push(2.4);
@@ -267,7 +268,7 @@ export function tweedLoopStepped(env, { a, d = [1.4, 1.9, 2.3], stepLen = 1.4, s
   P.addJaw(side, loft(cyl, zs), P.mat.beak);
   const zc = zsteps(JOINT_Z + 4, zTip - 0.05, 24);
   const conc = zc.map((z) => {
-    const u = (z - (JOINT_Z + 4)) / (zTip - 0.05 - (JOINT_Z + 4)), h = lerp(1.9, tipH, Math.pow(u, 0.6)), ws = lerp(2.4, 1.1, Math.pow(u, 0.5));
+    const u = (z - (JOINT_Z + 4)) / (zTip - 0.05 - (JOINT_Z + 4)), h = lerp(concH, tipH, Math.pow(u, 0.6)), ws = lerp(concW[0], concW[1], Math.pow(u, 0.5));
     return rrect(0, -side * (a + h), ws / 2, h, Math.min(0.3, h * 0.6), 6);
   });
   P.addJaw(-side, loft(conc, zc), P.mat.beak);
