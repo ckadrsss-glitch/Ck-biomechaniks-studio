@@ -1,0 +1,237 @@
+{
+ "scene": "EP01 reciprocal space closure",
+ "note": "levels per scene: docs/MECHANICS.md",
+ "objects": [
+  {
+   "id": "teeth-31-37-41-47",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "alveolar-bone-proxy",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "brackets-and-molar-tubes",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "ss-posterior-segments",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "tma-archwire-two-t-loops",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "uncontrolled-retraction-s02",
+   "level": "ILLUSTRATIVE",
+   "displacementScale": 1
+  },
+  {
+   "id": "closure-time-lapse-s06",
+   "level": "ILLUSTRATIVE",
+   "timeWarp": "idealized time-lapse"
+  },
+  {
+   "id": "force-arrows-s05",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "id": "moment-arcs-s05",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "id": "mf-gauge",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "id": "vertical-panel",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "id": "group-cr-marks",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  }
+ ],
+ "labels": [
+  {
+   "text": "RECIPROCAL SPACE CLOSURE",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "HOW TO CONTROL INCISOR EXTRUSION",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "UNCONTROLLED RETRACTION",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "INCISOR EXTRUSION",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "LOSS OF VERTICAL CONTROL",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "ONE POSSIBLE SCENARIO · SCHEMATIC",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "LINE OF FORCE",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "CENTER OF RESISTANCE",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "MOMENT CONTROL",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "SCHEMATIC CR · NOT MEASURED",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "SEGMENTAL MECHANICS",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "TWO CENTERED T-LOOPS",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "ANTERIOR RETRACTION",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "POSTERIOR MESIALIZATION",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "VERTICAL POSITION CONTROLLED",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "WITH VERTICAL CONTROL",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "43 BRACKET · α",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "46 AUX TUBE · β",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "LONG AXES 43 · 45 — NOW vs INITIAL",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "SS 0.019 × 0.025″ · POSTERIOR",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "TMA 0.017 × 0.025″ · ONE ARCHWIRE",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "H 7 · W 10 mm · DEMONSTRATION GEOMETRY",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "CR 33–43",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "CR 45–47",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "34 · SPACE",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "44 · SPACE",
+   "level": "ILLUSTRATIVE",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/design_package.json"
+  },
+  {
+   "text": "LOOP 2 mm CLOSER TO ANTERIOR",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "NEUTRAL · Fx = 0",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "RECIPROCAL FORCE SYSTEM",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "GROUP B — RECIPROCAL SPACE CLOSURE",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "MOMENT-TO-FORCE RATIO",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "VERTICAL CONTROL",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "EQUAL & OPPOSITE FORCES ≠ EQUAL MOVEMENT · RESPONSE DEPENDS ON EACH UNIT",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "EACH SEGMENT: Fv ≠ 0 UNLESS THE MOMENTS BALANCE",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "RESIDUAL MOMENTS · SYMMETRIC PREACTIVATION",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "LOOP OFF-CENTRE IN NEUTRAL → Mα > Mβ",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "CENTERED BETWEEN α AND β · ACTIVATED",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  },
+  {
+   "text": "NEUTRAL: ½ ACTIVATION TOWARD α · CENTERED WHEN ACTIVATED",
+   "level": "STATICS",
+   "result": "../../projects/space-closure/2026-12-18-ep01-reciprocal-space-closure/docs/qa/statics_package.json"
+  }
+ ]
+}

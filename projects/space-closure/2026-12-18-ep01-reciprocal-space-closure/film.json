@@ -1,0 +1,24 @@
+{
+ "title": "EP01 — RECIPROCAL SPACE CLOSURE WITHOUT INCISOR EXTRUSION",
+ "topic": "Reciprocal space closure without incisor extrusion: segmental mechanics, two centered TMA T-loops, Group B, lower arch after extraction of 34/44",
+ "topics": [
+  "anatomy",
+  "segmented",
+  "tooth-movement",
+  "wire"
+ ],
+ "appliances": [
+  "bracket",
+  "wire"
+ ],
+ "anatomy": true,
+ "duration_s": 54,
+ "outro_t0": 51,
+ "voice": false,
+ "scene_manifests": [
+  "scene.manifest.json"
+ ],
+ "geometry_reports": [
+  "docs/qa/geometry_report.json"
+ ]
+}

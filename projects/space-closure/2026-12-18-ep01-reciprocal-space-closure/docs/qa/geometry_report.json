@@ -1,0 +1,79 @@
+{
+ "film": "EP01 RECIPROCAL SPACE CLOSURE",
+ "tool": "tools/qa.cjs (same scene graph as the render), re-run 2026-12-20 on the current code",
+ "appliances": [
+  "bracket",
+  "wire"
+ ],
+ "checks": [
+  {
+   "name": "T-loops (43 slot → end beyond the 46 tube) inside teeth / brackets / tubes, 21.6–51 s, dt 0.5 s",
+   "method": "computed",
+   "evidence": "qa_geometry_v3.json",
+   "value": {
+    "probes": 116,
+    "inside": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "T-loops inside alveolar bone (while bone is visible)",
+   "method": "computed",
+   "evidence": "qa_geometry_v3.json",
+   "value": {
+    "inside": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "gingiva proxy: wire centre ≥ 1 mm from the bone surface",
+   "method": "computed",
+   "evidence": "qa_geometry_v3.json",
+   "value": {
+    "closer_than_1mm": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "anterior TMA and SS segments inside solids",
+   "method": "computed",
+   "evidence": "qa_geometry_v3.json",
+   "value": {
+    "checks": 176,
+    "inside": 0
+   },
+   "pass": true
+  },
+  {
+   "name": "archwire seating 21.6–23.6 s, dt 0.25 s: loops and segments inside metal / teeth",
+   "method": "computed",
+   "evidence": "qa_seating_v3.json",
+   "value": {
+    "loop_probes": 16,
+    "segment_checks": 26
+   },
+   "pass": true
+  },
+  {
+   "name": "tooth–tooth overlap after closure (adjacent pairs)",
+   "method": "computed",
+   "evidence": "qa_geometry_v3.json",
+   "value": {
+    "pairs": 8
+   },
+   "pass": true
+  },
+  {
+   "name": "one rectangular wire per slot; TMA only in the 36/46 auxiliary lumens; no canine tubes",
+   "method": "visual",
+   "evidence": "contact_sheet_v2_1.jpg",
+   "value": "scene graph: bracket_*, tube_36/46 compact, tube_37/47",
+   "pass": true
+  }
+ ],
+ "pass": true,
+ "not_checked": [
+  "roots inside bone per frame (bone hidden in S06–S07; teeth move about schematic group CRs)",
+  "elastomeric ligatures: wrap the archwire by design, excluded from wire-in-solid checks"
+ ]
+}

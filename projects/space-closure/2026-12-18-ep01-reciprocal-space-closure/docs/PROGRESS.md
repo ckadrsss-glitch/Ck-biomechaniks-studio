@@ -31,6 +31,10 @@
 Только оверлеи `film.js` (`centreDims`, `residualMoments`, зона шкалы) и две строки `timeline.js`. Кадры 720–1380 перерендерены,
 остальные из V2; звук V2 без изменений. V2 → `_V2.mp4`.
 
+## V3 (2026-12-20) — полный перерендер через `scripts/final_render.sh`
+EP01 — в стандартной папке ролика (`film.json` и документы preflight); `python3 -I scripts/ck_project.py preflight <ролик>` —
+PASS. Финальный рендер: `bash scripts/final_render.sh <ролик> <frames> <out.mp4> <sfx.m4a> 4`. Звук — мастер V2 (`tools/sound/`).
+
 ## Команды воспроизведения (из корня студии)
 ```bash
 node legacy/ck-biomechanics-3d/ck-core/tools/render.cjs projects/space-closure/2026-12-18-ep01-reciprocal-space-closure <frames> 4 --root .

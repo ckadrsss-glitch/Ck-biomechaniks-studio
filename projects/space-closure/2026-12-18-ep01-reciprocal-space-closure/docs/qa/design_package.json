@@ -1,0 +1,14 @@
+{
+ "evidence": "ILLUSTRATIVE",
+ "film": "EP01 RECIPROCAL SPACE CLOSURE",
+ "what": "demonstration geometry and nominal appliance sizes shown as labels; not measurements of a patient",
+ "values": {
+  "T-loop": "H 7 × W 10 mm (assets/tloop.json; Viecilli & Freitas 2018 design)",
+  "wires": "TMA 0.017×0.025″, SS 0.019×0.025″ (nominal sections, author's brief)",
+  "teeth": "FDI 31–37, 41–47 (Z-Anatomy library, ck-assets AN-09/AN-10)",
+  "space": "residual extraction space 34/44 = 4.0 mm (model choice, docs/ASSUMPTIONS.md A2)",
+  "loop_offset_panel": "2 mm loop shift — comparison case computed in statics_package.json",
+  "CR": "group CRs 33–43 / 45–47, 40 % of root length from CEJ, SCHEMATIC",
+  "labels": "fixation points '43 BRACKET · α' / '46 AUX TUBE · β' and 'LONG AXES 43 · 45' name FDI teeth, not measurements"
+ }
+}
