@@ -349,7 +349,41 @@ def t00():
     return {"_ok": r.returncode == 0, "summary": summary, "checks": tail}
 
 
-ALL = [t00, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12, t13, t14, t15]
+
+@test("16", "Confirmed author rules: reachable from WIRE LAB, mandatory before a final render",
+      "engines/wire-lab/rules.mjs + legacy preflight.py (rules gate) + scripts/final_render.sh (refuses before rendering)")
+def t16():
+    import shutil, tempfile
+    ids = [e["id"] for e in json.loads((C.LEGACY / "docs/registry/rules.json").read_text())["entries"]
+           if e["status"] == "confirmed" and {"wire", "brackets"} & set(e["applies_to"])]
+    r = subprocess.run(["node", str(ROOT / "engines/wire-lab/rules.mjs"), "--require", ",".join(ids)], capture_output=True, text=True)
+    wire_lab_ok = r.returncode == 0 and len(ids) > 0
+    # a wire film (fixture from the core) with the rules NOT yet checked: preflight must refuse, final_render must stop
+    tmp = Path(tempfile.mkdtemp()); film = tmp / "film"
+    shutil.copytree(C.LEGACY / "tests/fixtures/preflight-film", film)
+    meta = json.loads((film / "film.json").read_text()); meta["topics"] = sorted(set(meta["topics"]) | {"wire"})
+    (film / "film.json").write_text(json.dumps(meta))
+    pf = [sys.executable, "-I", "-B", str(C.LEGACY / ".claude/skills/ck-quality-control/scripts/preflight.py"), str(film), "--no-report"]
+    refused = subprocess.run(pf, capture_output=True, text=True)
+    frames = tmp / "frames"
+    fr = subprocess.run(["bash", str(ROOT / "scripts/final_render.sh"), str(film), str(frames), str(tmp / "x.mp4"), "none.m4a"],
+                        capture_output=True, text=True)
+    stopped = fr.returncode != 0 and "REFUSED" in fr.stdout and not frames.exists()
+    subprocess.run(pf + ["--write-checklist"], capture_output=True, text=True)
+    qa = film / "docs/QA.md"; t = qa.read_text()
+    listed = [i for i in ids if f"- [ ] {i}" in t]
+    for i in ids:   # tick: verified, or N/A with a biomechanical reason (cantilever fixture: no T-loop between two attachments)
+        t = t.replace(f"- [ ] {i}", f"- [x] {i} N/A: one-couple cantilever fixture, no loop between two attachments ·" if i.endswith(("01", "03", "04")) else f"- [x] {i}")
+    qa.write_text(t)
+    passed = subprocess.run(pf, capture_output=True, text=True).returncode == 0
+    shutil.rmtree(tmp, ignore_errors=True)
+    ok = wire_lab_ok and refused.returncode != 0 and stopped and set(listed) == set(ids) and passed
+    return {"_ok": ok, "rules": ids, "wire_lab": r.stdout.strip().splitlines()[-1] if r.stdout else r.stderr[-300:],
+            "unticked_preflight_refused": refused.returncode != 0, "final_render_stopped_before_frames": stopped,
+            "checklist_lists_all": set(listed) == set(ids), "ticked_preflight_passes": passed}
+
+
+ALL = [t00, t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12, t13, t14, t15, t16]
 
 if __name__ == "__main__":
     sel = [a for a in sys.argv[1:] if not a.startswith("--")]

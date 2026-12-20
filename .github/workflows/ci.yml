@@ -1,0 +1,48 @@
+# Studio checks on every pull request (and on demand).
+# The core (legacy/ck-biomechanics-3d) is a PRIVATE submodule: with the repository secret CK_CORE_TOKEN (a fine-grained
+# token with read-only "Contents" on ckadrsss-glitch/CK-BIOMECHANICS-3D) the job also runs the core-dependent tests:
+#   Test 00 (core run_all.sh, includes the confirmed-rules registry check) and Test 16 (rules reachable from WIRE LAB,
+#   final render refused until the rules are checked). Without the secret only the studio-local checks run, and the job
+#   says so. `pull_request` (not pull_request_target): secrets are never given to forks.
+name: ci
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      HAS_CORE: ${{ secrets.CK_CORE_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Core submodule (private, read-only token)
+        if: env.HAS_CORE == 'true'
+        run: |
+          git config --global url."https://x-access-token:${{ secrets.CK_CORE_TOKEN }}@github.com/".insteadOf "https://github.com/"
+          git submodule update --init --depth 1 legacy/ck-biomechanics-3d
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Studio-local checks
+        run: |
+          find scripts tests engines -name "*.py" -print0 | xargs -0 python3 -m py_compile
+          for f in $(git ls-files "engines/**/*.js" "engines/**/*.mjs" "projects/**/*.js" "projects/**/*.mjs"); do node --check "$f"; done
+          for f in $(git ls-files "*.sh"); do bash -n "$f"; done
+      - name: Tools venv (pinned) + Chromium
+        if: env.HAS_CORE == 'true'
+        run: |
+          python3 -m venv .venv-ck && .venv-ck/bin/pip install -q -r requirements-tools.txt
+          npm i -g playwright@1.63.0 && npx -y playwright@1.63.0 install --with-deps chromium
+          echo "NODE_PATH=$(npm root -g)" >> "$GITHUB_ENV"
+      - name: Confirmed rules + core regression (Tests 16, 00)
+        if: env.HAS_CORE == 'true'
+        run: .venv-ck/bin/python tests/run_tests.py 16 00
+      - name: Core not available
+        if: env.HAS_CORE != 'true'
+        run: echo "::warning::CK_CORE_TOKEN is not set — core-dependent tests (00, 16) skipped; only studio-local checks ran."
