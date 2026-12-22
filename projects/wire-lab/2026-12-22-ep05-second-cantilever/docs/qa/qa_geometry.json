@@ -1,0 +1,267 @@
+{
+ "bench": {
+  "frames": 268,
+  "hits": [],
+  "cut_contact": [
+   {
+    "t": 27.92,
+    "beak": "Wire cutter · upper beak"
+   },
+   {
+    "t": 28,
+    "beak": "Wire cutter · upper beak"
+   },
+   {
+    "t": 28.08,
+    "beak": "Wire cutter · upper beak"
+   }
+  ],
+  "length_blank": [
+   26.18,
+   26.18
+  ],
+  "length_cut": [
+   23.18,
+   23.18
+  ],
+  "expected": [
+   26.18,
+   23.18
+  ],
+  "grips": [
+   {
+    "id": "B1",
+    "t": 12.15,
+    "gaps": [
+     0,
+     0.001
+    ]
+   },
+   {
+    "id": "B3",
+    "t": 19.1,
+    "gaps": [
+     0,
+     0.002
+    ]
+   },
+   {
+    "id": "B4",
+    "t": 21.05,
+    "gaps": [
+     0,
+     0.001
+    ]
+   },
+   {
+    "id": "B5",
+    "t": 23.35,
+    "gaps": [
+     0,
+     0.001
+    ]
+   },
+   {
+    "id": "B6",
+    "t": 25.6,
+    "gaps": [
+     0,
+     0.001
+    ]
+   }
+  ]
+ },
+ "clinic": {
+  "penetrations": [],
+  "gaps_engaged": {
+   "L47": {
+    "min_mm": 1.087,
+    "at": [
+     6.51,
+     7.35,
+     4.6
+    ]
+   },
+   "L45": ">2.5",
+   "L44": ">2.5",
+   "L43": ">2.5",
+   "bone": {
+    "min_mm": 0.397,
+    "at": [
+     6.43,
+     7.35,
+     4.68
+    ]
+   },
+   "bracket L43": ">2.5",
+   "bracket L44": ">2.5",
+   "bracket L45": {
+    "min_mm": 3.091,
+    "at": [
+     22.29,
+     7.37,
+     6.66
+    ]
+   },
+   "tube 47": {
+    "min_mm": 0.085,
+    "at": [
+     7.32,
+     7.14,
+     6.11
+    ]
+   },
+   "anchor wire": {
+    "min_mm": 2.965,
+    "at": [
+     22.23,
+     8.75,
+     6.64
+    ]
+   },
+   "cantilever 1": {
+    "min_mm": 0.01,
+    "at": [
+     6.5,
+     8.14,
+     6
+    ]
+   },
+   "vertical slot": {
+    "min_mm": 0.038,
+    "at": [
+     21.96,
+     9.69,
+     6.64
+    ]
+   },
+   "slot spur": {
+    "min_mm": 0.212,
+    "at": [
+     22.23,
+     9.63,
+     6.64
+    ]
+   }
+  },
+  "gaps_carried": {
+   "L47": {
+    "min_mm": 2.774,
+    "at": [
+     6.51,
+     8.75,
+     5.9
+    ]
+   },
+   "L45": ">2.5",
+   "L44": ">2.5",
+   "L43": ">2.5",
+   "bone": {
+    "min_mm": 1.905,
+    "at": [
+     6.46,
+     8.75,
+     5.93
+    ]
+   },
+   "bracket L43": ">2.5",
+   "bracket L44": ">2.5",
+   "bracket L45": {
+    "min_mm": 3.091,
+    "at": [
+     22.29,
+     7.37,
+     6.66
+    ]
+   },
+   "tube 47": {
+    "min_mm": 1.088,
+    "at": [
+     6.84,
+     8.75,
+     5.93
+    ]
+   },
+   "anchor wire": {
+    "min_mm": 2.965,
+    "at": [
+     22.23,
+     8.72,
+     6.64
+    ]
+   },
+   "cantilever 1": {
+    "min_mm": 0.567,
+    "at": [
+     6.51,
+     8.75,
+     5.9
+    ]
+   },
+   "vertical slot": {
+    "min_mm": 0.038,
+    "at": [
+     21.96,
+     9.67,
+     6.64
+    ]
+   },
+   "slot spur": {
+    "min_mm": 0.212,
+    "at": [
+     22.23,
+     9.62,
+     6.64
+    ]
+   }
+  },
+  "rect_c1": [],
+  "weingart_vs": {
+   "L47": 0,
+   "L45": 0,
+   "bone": 0,
+   "cantilever 1": 0,
+   "tube 47": 0
+  },
+  "hook": {
+   "curl_top_y": 8.601,
+   "cantilever1_axis_y": 7.81,
+   "curl_centre_minus_axis_mm": 0.042,
+   "lowest_hook_y": 7
+  }
+ },
+ "design": {
+  "passive": {
+   "L": 12.045218424246391,
+   "o": 0.6376295434109486,
+   "rise": -11.783211771557339
+  },
+  "delta_mm": 3.6,
+  "hook_r_mm": 0.75,
+  "length_mm": 23.18,
+  "slot_to_hook_mm": 15.46,
+  "pre_hook_identity_dev_mm": 0,
+  "inner_opening_mm": 0.865,
+  "inner_opening_orig_mm": 0.465,
+  "cantilever1_width_mm": 0.62
+ },
+ "forces": {
+  "engaged_deflection_local_x": -3.6,
+  "recovery_dir_world": [
+   0,
+   -1,
+   0
+  ],
+  "force_on_47_from_C2": "APICAL (INTRUSIVE)",
+  "original_activation": "passive hook 3.6 mm occlusal, pulled down -> recovery occlusal (extrusive/lift-off)",
+  "Fv_molar_k08": 0.2,
+  "Fv_anchor_k08": -0.2,
+  "sum_vertical": 0,
+  "M1c": 25.66,
+  "M1F": 8.88,
+  "M2F": -5.61,
+  "Mmolar": 28.93,
+  "Manchor2": -12.28,
+  "L2": 15.35
+ }
+}

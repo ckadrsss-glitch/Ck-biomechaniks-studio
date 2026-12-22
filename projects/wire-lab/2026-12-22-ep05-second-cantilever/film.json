@@ -1,0 +1,33 @@
+{
+ "title": "WIRE LAB EP05 — SECOND CANTILEVER: FABRICATION & EXTRUSION CONTROL (lower molar uprighting, double cantilever)",
+ "topics": ["cantilever", "double-cantilever", "molar-uprighting", "extrusion-control", "wire", "wire-bending", "pliers", "tma", "brackets"],
+ "appliances": ["cantilever", "wire", "bracket", "tube"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/qa_geometry.json"],
+ "teeth": [42, 43, 44, 45, 47],
+ "studio": {
+  "series": "wire-lab",
+  "core": "legacy/ck-biomechanics-3d",
+  "engine": "src/dc/* verbatim from the original Double Cantilever film + src/wire2.js (fabrication program and corrections) + engines/wire-lab/pliers.js"
+ },
+ "source_film": "Models-of-human-anatomy @ 8d22a90, ck-molar-uprighting (Double Cantilever — Molar Uprighting): read-only, copied files listed in docs/SECOND_CANTILEVER_GEOMETRY.md",
+ "duration_s": 52.4,
+ "outro_t0": 49.4,
+ "voice": "none (author brief: no voice-over); plier and wire foley + light bed",
+ "status": "draft render (outputs/wire-lab/ep05, not in git)",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "wire": {
+  "cantilever_2": "TMA 0.017x0.025 in (author's answer)",
+  "cantilever_1": "design of the original Double Cantilever film, unchanged",
+  "vertical_slot_lumen": "0.022x0.028 in (author's answer)"
+ },
+ "tools": ["Bird beak plier 139", "Weingart utility plier", "hard-wire cutter"],
+ "evidence_level": "ILLUSTRATIVE (fabrication kinematics; force arrows show direction and the inequality F2 < F1 only, no magnitudes, no CR on screen, no FEM)",
+ "geometry": "docs/SECOND_CANTILEVER_GEOMETRY.md",
+ "science": "docs/SCIENTIFIC_REFERENCES_EP05.md",
+ "corrections_of_the_original": [
+  "activation direction: passive hook GINGIVAL of cantilever 1 (lifted to engage) so the recovery is apical; the original passive hook lay 3.6 mm occlusal and would recover occlusally",
+  "hook curl radius 0.55 -> 0.75 mm: inner opening 0.465 -> 0.865 mm, larger than the oblique section of cantilever 1 (~0.80 mm)"
+ ]
+}
