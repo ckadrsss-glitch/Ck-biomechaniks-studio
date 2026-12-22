@@ -1,0 +1,16 @@
+{
+ "poses": 297,
+ "u_range": [
+  0,
+  1
+ ],
+ "k_range": [
+  0,
+  1
+ ],
+ "min_mm": {
+  "disc_temporal": 0.143,
+  "disc_condyle": 0.023,
+  "condyle_temporal": 0.933
+ }
+}

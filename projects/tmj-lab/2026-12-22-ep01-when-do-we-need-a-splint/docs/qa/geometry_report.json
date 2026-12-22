@@ -1,0 +1,27 @@
+{
+ "pass": true,
+ "appliances": [
+  "splint"
+ ],
+ "tolerance_mm": -0.05,
+ "checks": [
+  {
+   "name": "joint: no intersection disc / condyle / temporal bone over 297 poses",
+   "pass": true,
+   "method": "computed",
+   "evidence": "joint_clearance.json"
+  },
+  {
+   "name": "splint: 14 upper teeth covered, no tooth penetration seated and on the insertion path beyond the grid tolerance",
+   "pass": true,
+   "method": "computed",
+   "evidence": "splint_clearance.json"
+  },
+  {
+   "name": "splint: no intersection with upper teeth, lower teeth, mandible in every frame it is on screen",
+   "pass": true,
+   "method": "computed",
+   "evidence": "splint_clearance.json"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "film": "../../projects/tmj-lab/2026-12-22-ep01-when-do-we-need-a-splint",
+ "stage": "post",
+ "date": "2026-12-22",
+ "passed": true,
+ "tags": [
+  "gnathology",
+  "splint"
+ ],
+ "rules_checked": [],
+ "gates": {
+  "science": {
+   "passed": true,
+   "errors": []
+  },
+  "biomechanics": {
+   "passed": true,
+   "errors": []
+  },
+  "anatomy": {
+   "passed": true,
+   "errors": []
+  },
+  "appliances": {
+   "passed": true,
+   "errors": []
+  },
+  "retention": {
+   "passed": true,
+   "errors": []
+  },
+  "qa": {
+   "passed": true,
+   "errors": []
+  },
+  "mp4": {
+   "passed": true,
+   "errors": []
+  }
+ }
+}

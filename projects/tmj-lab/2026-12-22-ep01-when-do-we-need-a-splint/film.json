@@ -1,0 +1,15 @@
+{
+ "title": "Когда нужен сплинт?",
+ "title_en": "TMJ LAB EP01 — When do we need a splint?",
+ "topics": ["gnathology"],
+ "appliances": ["splint"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/geometry_report.json"],
+ "topic": "Безболезненный щелчок — не показание к сплинту; боль требует дифференциальной диагностики",
+ "teeth": [11, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27],
+ "studio": {"series": "tmj-lab", "core": "legacy/ck-biomechanics-3d", "adapter": "scripts/ck_project.py"},
+ "duration_s": 52.8,
+ "outro_t0": 49.789,
+ "renderer": "three.js (legacy ck-core tools, --root studio)"
+}

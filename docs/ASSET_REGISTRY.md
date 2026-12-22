@@ -27,6 +27,8 @@
 | --- | --- | --- |
 | Элайнер (оболочка, обрезка прямая/по десне, карманы) | `engines/aligner/ck_aligner.py` | ILLUSTRATIVE |
 | Аттачменты: горизонтальный/вертикальный прямоугольный, скошенный, эллипсоидный, комбинированный, парные | `engines/aligner/ck_attachments.py` | ILLUSTRATIVE (размеры по умолчанию) |
+| ВНЧС слева: сечение, двояковогнутый диск, кинематика открывания с репозицией (TMJ LAB EP01) | `projects/tmj-lab/2026-12-22-ep01-when-do-we-need-a-splint/tools/build_joint.py` | ILLUSTRATIVE; производное Z-Anatomy, CC BY-SA 4.0 |
+| Стабилизационный сплинт верхней челюсти, 14 зубов | там же, `tools/build_splint.py` | ILLUSTRATIVE; производное Z-Anatomy, CC BY-SA 4.0 |
 | Векторы сил, дуги моментов, маркеры ЦС, пунктир траектории | `engines/biomechanics/ck_forcesys.py` | ILLUSTRATIVE / STATICS |
 | Брекеты, трубки, дуги, кантилеверы | наследие: `ck-bracket-system`, `ck-cantilever-system`, `ck-orthodontic-wire`, `ck-core/tools/appliance_check.py` | по навыкам наследия |
 

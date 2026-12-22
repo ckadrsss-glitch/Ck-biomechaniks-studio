@@ -1,0 +1,25 @@
+{
+ "splint": {
+  "pitch_mm": 0.2,
+  "bottom_below_lowest_cusp_mm": 1.6,
+  "wall_mm": 1.6,
+  "teeth_covered": 14,
+  "max_tooth_penetration_seated_mm": 0.02456359751522541,
+  "max_tooth_penetration_insertion_mm": 0.02456359751522541
+ },
+ "on_screen_path": {
+  "upper_teeth": {
+   "min_mm": -0.025,
+   "at_s": 31.145
+  },
+  "lower_teeth": {
+   "min_mm": 0.12,
+   "at_s": 33.345
+  },
+  "mandible": {
+   "min_mm": 5.468,
+   "at_s": 33.345
+  },
+  "frames": 291
+ }
+}
