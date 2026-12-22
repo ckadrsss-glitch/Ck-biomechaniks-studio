@@ -1,5 +1,23 @@
 # EP05 Second cantilever: QA of the draft (2026-12-22)
 
+## V2: vertical slot between 44 and 45 (author's correction, see CORRECTIONS_EP05.md)
+Export: `outputs/wire-lab/CK_WIRE_LAB_EP05_SECOND_CANTILEVER_V2_DRAFT.mp4` (not in git).
+- [x] ffprobe: h264 1080×1920, 30/1, 1572 frames; aac.
+- [x] Duration 52.400 s; size 20 633 295 B.
+- [x] Full decode: no errors.
+- [x] Loudness: I −16.5 LUFS; true peak −4.0 dBFS.
+- [x] Geometry (qa_geometry.json, V2):
+  - beak hits 0; cutter only at the cut (3 frames);
+  - length constant: 31.661 → 28.661 mm;
+  - clinic penetrations 0; rectangle overlaps with cantilever 1: 0;
+  - engaged gaps, mm: tube 0.088, bone 0.398, cantilever 1 0.008, bracket 45 2.958, 47 crown 1.088;
+  - Weingart vs anatomy 0.
+- [x] Slot → hook point 21.02 mm, on screen "21.0 mm". Spur 4.69 mm. Offset lingual 0.64 mm.
+- [x] Recovery direction [0, −1, 0]: apical force on 47.
+- [x] Anchor couple: L2 = 20.91 mm (V1 15.35).
+
+The sections below are the V1 record (slot at the distal end of the anchor wire, commit e13d154).
+
 Every value was measured on the scene (`docs/qa/qa_geometry.json`, tools/qa.cjs, dt 0.08 s) or on the MP4 (ffprobe / ffmpeg). The final render waits for the author's confirmation.
 
 ## Export: `outputs/wire-lab/CK_WIRE_LAB_EP05_SECOND_CANTILEVER_DRAFT.mp4` (not in git)

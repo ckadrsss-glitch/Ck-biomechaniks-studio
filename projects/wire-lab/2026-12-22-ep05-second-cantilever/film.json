@@ -1,11 +1,34 @@
 {
  "title": "WIRE LAB EP05 — SECOND CANTILEVER: FABRICATION & EXTRUSION CONTROL (lower molar uprighting, double cantilever)",
- "topics": ["cantilever", "double-cantilever", "molar-uprighting", "extrusion-control", "wire", "wire-bending", "pliers", "tma", "brackets"],
- "appliances": ["cantilever", "wire", "bracket", "tube"],
+ "topics": [
+  "cantilever",
+  "double-cantilever",
+  "molar-uprighting",
+  "extrusion-control",
+  "wire",
+  "wire-bending",
+  "pliers",
+  "tma",
+  "brackets"
+ ],
+ "appliances": [
+  "cantilever",
+  "wire",
+  "bracket",
+  "tube"
+ ],
  "anatomy": true,
  "scene_manifests": [],
- "geometry_reports": ["docs/qa/qa_geometry.json"],
- "teeth": [42, 43, 44, 45, 47],
+ "geometry_reports": [
+  "docs/qa/qa_geometry.json"
+ ],
+ "teeth": [
+  42,
+  43,
+  44,
+  45,
+  47
+ ],
  "studio": {
   "series": "wire-lab",
   "core": "legacy/ck-biomechanics-3d",
@@ -15,19 +38,25 @@
  "duration_s": 52.4,
  "outro_t0": 49.4,
  "voice": "none (author brief: no voice-over); plier and wire foley + light bed",
- "status": "draft render (outputs/wire-lab/ep05, not in git)",
+ "status": "draft V2 render (outputs/wire-lab, not in git)",
  "renderer": "three.js (legacy ck-core tools, --root studio)",
  "wire": {
   "cantilever_2": "TMA 0.017x0.025 in (author's answer)",
   "cantilever_1": "design of the original Double Cantilever film, unchanged",
   "vertical_slot_lumen": "0.022x0.028 in (author's answer)"
  },
- "tools": ["Bird beak plier 139", "Weingart utility plier", "hard-wire cutter"],
+ "tools": [
+  "Bird beak plier 139",
+  "Weingart utility plier",
+  "hard-wire cutter"
+ ],
  "evidence_level": "ILLUSTRATIVE (fabrication kinematics; force arrows show direction and the inequality F2 < F1 only, no magnitudes, no CR on screen, no FEM)",
  "geometry": "docs/SECOND_CANTILEVER_GEOMETRY.md",
  "science": "docs/SCIENTIFIC_REFERENCES_EP05.md",
  "corrections_of_the_original": [
   "activation direction: passive hook GINGIVAL of cantilever 1 (lifted to engage) so the recovery is apical; the original passive hook lay 3.6 mm occlusal and would recover occlusally",
-  "hook curl radius 0.55 -> 0.75 mm: inner opening 0.465 -> 0.865 mm, larger than the oblique section of cantilever 1 (~0.80 mm)"
- ]
+  "hook curl radius 0.55 -> 0.75 mm: inner opening 0.465 -> 0.865 mm, larger than the oblique section of cantilever 1 (~0.80 mm)",
+  "V2 (author): auxiliary vertical slot between the premolars 44-45 instead of the distal end of the anchor wire; original bucco-lingual level kept (spur 4.69 mm); arm re-solved (slot -> hook 21.0 mm)"
+ ],
+ "version": "V2 — vertical slot between 44 and 45 (author, 2026-12-22); V1 = slot at the distal end of the anchor wire (commit e13d154)"
 }

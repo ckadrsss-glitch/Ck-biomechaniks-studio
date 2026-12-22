@@ -27,7 +27,7 @@ import { SCENE } from './dc/scene.js';
 import { solveDesign, centreLine, runTurtle } from './dc/wire.js';
 import { bracketGeometry, tubeGeometry, sweepRect, resample, roundedBox } from './dc/geom.js';
 import { dcGeometry, forceSystemDC } from './dc/dcgeom.js';
-import { program2, stations, centreLine2, passiveDesign, solve2, hookCentre2, toLocal3, toWorld3, toWorldDir3, R_HOOK } from './wire2.js';
+import { program2, stations, centreLine2, passiveDesign, solve2, hookCentre2, toLocal3, toWorld3, toWorldDir3, R_HOOK, setRiser } from './wire2.js';
 import { FPS, DURATION, OUTRO_T0, SC, isBench, SIT, STEPS, RUL1, XFER, OPS, opTimes, CUT, PASS, BENCH_VIEW, INS, ACT, VIEWS7, BIO, TYPE, clamp01, smooth, easeInOut, easeOut, lerp, win } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', DEG = Math.PI / 180;
@@ -35,6 +35,8 @@ const INK = { blue: '#4AA3FF', blue2: '#2478C7', orange: '#FF9A3C', red: '#E56B5
 // TMA 0.017 x 0.025 in (author): in-plane 0.432 mm for bends about the buccal axis (flatwise), 0.635 mm for edgewise bends
 const SEC = { w: 0.635, h: 0.432 }, A_FLAT = SEC.h / 2, A_EDGE = SEC.w / 2;
 const DELTA = 3.6;          // passive offset of the hook (gingival) = activation; magnitude of the original DELTA2, never shown as a number
+const SLOT_SITE = '44-45';
+const RISER_V2 = 0.25;      // mm, riser (original 0.25 kept; wire2.setRiser allows a longer one)  // 'distal' = V1 (original film), '44-45' = V2 (author: auxiliary slot between the premolars)
 const HOOK_DY = -0.04;      // engaged curl centre 0.04 mm ABOVE the cantilever-1 axis -> inner curl seated on its top face; cantilever 1
                             // crosses the curl plane obliquely, so its vertical extent there exceeds half its width (qa: gap ~0, no overlap)
 const D_SHIFT = 0.12;       // engagement point 0.12 mm more distal than the original (m = -2.87 instead of -2.75): the riser clears the
@@ -201,8 +203,14 @@ export class Film {
     this.c1Mat = steelC(); this.c1Mat.emissive = new THREE.Color(INK.blue2); this.c1Mat.emissiveIntensity = 0;
     this.c1 = new THREE.Mesh(sweepRect(resample(c1, 520), 0.62, 0.44, tf.o), this.c1Mat); this.c1.name = 'cantilever 1'; this.c1.renderOrder = 2; S.add(this.c1);
     this.c1Pts = c1;
-    // vertical slot soldered to the distal end of the anchor wire (original placement), lumen modelled
+    // vertical slot soldered to the anchor wire, lumen modelled. V1 = original placement (distal end of the anchor wire);
+    // V2 (author, 2026-12-22): between the premolars 44-45, same buccal / vertical offset from the wire as the original
     const G = this.G = dcGeometry(hdr);
+    if (SLOT_SITE === '44-45') {
+      const site = V.lerp(SCENE.slot(hdr, '45'), SCENE.slot(hdr, '44'), 0.5), dv = V.sub(site, G.wEnd); dv[2] = 0;   // keep the original bucco-lingual level of the slot (arm buccal of the tube, lingual offset as in the original): longer spur
+      G.wEnd0 = G.wEnd; G.wEnd = site; G.slotC = V.add(G.slotC, dv); G.S0 = V.add(G.S0, dv); setRiser(RISER_V2);
+      G.spurLen = V.len(V.sub(G.slotC, site));
+    }
     this.slot = new THREE.Group(); S.add(this.slot);
     this.slotBody = new THREE.Mesh(slotGeometry(), metal); this.slotBody.name = 'vertical slot'; this.slotBody.position.set(...G.slotC); this.slot.add(this.slotBody);
     const sp = [G.wEnd, V.add(G.wEnd, [-0.15, 0.05, 1.6]), V.add(G.slotC, [0, 1.1, -0.75])];
@@ -245,9 +253,9 @@ export class Film {
     const D = this.Dw, J = V.add(D, [0.6, 0.2, 0.3]), FULL = [17, 4.5, 2], mid = V.lerp(this.G.slotC, D, 0.5);
     const K = (tt, az, el, dist, tgt) => ({ t: tt, az, el, dist, tgt });
     const keys = [K(0, -14, 8, 72, [6, 6.5, 3]), K(3.0, -8, 6, 64, [6, 6.5, 3]), K(4.2, -4, 6, 190, FULL), K(7.6, -2, 6, 184, FULL),
-      K(31.2, -8, 10, 96, V.add(mid, [0, 1.5, 1])), K(33.6, -6, 8, 86, V.add(mid, [0, 0.5, 1])), K(34.9, -14, 14, 56, J), K(37.4, -22, 12, 50, J), K(39.7, -18, 10, 54, J),
+      K(31.2, -8, 10, 124, V.add(mid, [0, 1.5, 1])), K(33.6, -6, 8, 112, V.add(mid, [0, 0.5, 1])), K(34.9, -14, 14, 56, J), K(37.4, -22, 12, 50, J), K(39.7, -18, 10, 54, J),
       K(39.95, 0, 4, 46, J), K(41.0, 0, 4, 44, J), K(41.4, -86, 6, 40, J), K(42.3, -86, 6, 40, J), K(42.7, 10, 56, 48, V.add(J, [2, -1, 2.5])), K(43.6, 10, 56, 50, V.add(J, [2, -1, 2.5])),
-      K(44.0, -4, 6, 150, [15, 4, 2]), K(49.4, -4, 6, 144, [15, 4, 2])];
+      K(44.0, -4, 6, 168, [17, 4, 2]), K(49.4, -4, 6, 162, [17, 4, 2])];
     let k = keys[keys.length - 1];
     for (let i = 1; i < keys.length; i++) if (t <= keys[i].t) { const a = keys[i - 1], b = keys[i], u = easeInOut((t - a.t) / (b.t - a.t)); k = { az: lerp(a.az, b.az, u), el: lerp(a.el, b.el, u), dist: Math.exp(lerp(Math.log(a.dist), Math.log(b.dist), u)), tgt: V.lerp(a.tgt, b.tgt, u) }; break; }
     const az = k.az * DEG, el = k.el * DEG, dir = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], c = this.cam;
@@ -482,7 +490,7 @@ export class Film {
     // bend labels
     for (const o of this.ops) {
       const a = win(t, o.tB0 - 0.25, (o.id === 'B1' ? o.tB1 + 1.2 : o.tL + 0.35), 0.25, 0.3); if (a <= 0.01) continue;
-      this.plate(LABEL[o.id], a, 1555, 26);
+      this.plate(o.id === 'B3' && this.base.side < 0 ? 'BUCCAL OFFSET · DISTAL TO THE TUBE' : LABEL[o.id], a, 1555, 26);
       if (o.id === 'B1' || o.id === 'B6') { const g = this.rigAt(o.id, this.formAt(t)); this.tag(this.P(cam, g.p.clone().addScaledVector(g.Y, o.id === 'B1' ? -2.6 : -1.9)), o.id === 'B1' ? '90°' : '180°', { dy: 0, alpha: a * smooth((t - o.tB1 + 0.2) / 0.3), color: '#fff', size: 42 }); }
       if (o.id === 'B2' && t > o.tB0 - 0.2 && t < o.tL + 0.2) { const p = this.P(cam, Ws(this.sArm[0] + 5)); arrow(x, { x: p.x, y: p.y - 70 }, { x: 0, y: 1 }, 56, { color: INK.orange, width: 8, alpha: a, headSize: 24 }); this.tag({ x: p.x, y: p.y - 100 }, 'THUMB', { dy: 0, alpha: a, color: INK.orange, size: 22 }); }
     }
@@ -552,7 +560,7 @@ export class Film {
     this.force(cam, V.add(this.hook1, [0, 0.8, 0]), [0, -1, 0], F1, { color: INK.orange, alpha: a3, grow: g(BIO.anchor[0]), into: false });
     this.force(cam, V.add(G.slotC, [1.6, 1.6, 0]), [0, 1, 0], F2, { color: INK.orange, alpha: a3, grow: g(BIO.anchor[0] + 0.15) });
     this.moment(cam, G.slotC, 4.6, false, a3, INK.orange, g(BIO.anchor[0] + 0.3));
-    this.tag(this.P(cam, V.add(G.slotC, [4, -9.5, 0])), 'ANCHOR: −F1 · +F2 · COUPLE OF C2', { dy: 0, alpha: a3 * (1 - a4), color: INK.orange, size: 22, bg: true, border: 'rgba(255,154,60,0.7)' });
+    this.tag(this.P(cam, V.add(G.slotC, [-1, -9.5, 0])), 'ANCHOR: −F1 · +F2 · COUPLE OF C2', { dy: 0, alpha: a3 * (1 - a4), color: INK.orange, size: 22, bg: true, border: 'rgba(255,154,60,0.7)' });
     // combined
     if (a4 > 0.01) {
       this.plate('UPRIGHTING WITH VERTICAL CONTROL', a4, 1480, 30, '#ffffff');
@@ -652,7 +660,7 @@ export class Film {
     // ---- design: identity with the original program3 (r = 0.55) for every op before the hook curl; corrected parts
     const r0 = runTurtle(program2(this.base, {}, 0.55), 0.12), r1 = runTurtle(program2(this.base), 0.12); let dev = 0;
     r0.pts.forEach((q, i) => { if (r0.tags[i] !== 'hook') dev = Math.max(dev, V.len(V.sub(q, r1.pts[i]))); });
-    Object.assign(rep.design, { passive: this.base, delta_mm: DELTA, hook_r_mm: R_HOOK, length_mm: +this.Ltot.toFixed(3), slot_to_hook_mm: +this.xferMM.toFixed(2), pre_hook_identity_dev_mm: +dev.toFixed(6),
+    Object.assign(rep.design, { passive: this.base, delta_mm: DELTA, hook_r_mm: R_HOOK, length_mm: +this.Ltot.toFixed(3), slot_to_hook_mm: +this.xferMM.toFixed(2), pre_hook_identity_dev_mm: +dev.toFixed(6), slot_site: SLOT_SITE, spur_len_mm: +(this.G.spurLen || 0).toFixed(2), offset_side: this.base.side > 0 ? 'lingual' : 'buccal', solve_err_mm: +this.base.err.toFixed(4),
       inner_opening_mm: +(2 * (R_HOOK - A_EDGE)).toFixed(3), inner_opening_orig_mm: +(2 * (0.55 - A_EDGE)).toFixed(3), cantilever1_width_mm: 0.62 });
     // ---- bench: plier beaks vs wire probes, developed length
     const beaks = []; for (const p of Object.values(this.pl)) p.traverse((o) => { if (o.isMesh && o.userData.beak) beaks.push({ o, p }); });

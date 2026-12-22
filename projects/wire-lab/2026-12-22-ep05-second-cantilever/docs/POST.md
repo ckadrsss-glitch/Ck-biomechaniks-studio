@@ -3,7 +3,7 @@
 ## RU
 Второй кантилевер при апрайтинге 47: изготовление, установка, активация.
 
-Первый кантилевер выпрямляет 47, но и экструдирует его. Второй, из опорного сегмента 43–45, нужен для контроля вертикали.
+Первый кантилевер выпрямляет 47, но и экструдирует его. Второй выходит из дополнительного вертикального паза между 44 и 45 и нужен для контроля вертикали.
 
 **Последовательность:**
 - TMA 0.017 × 0.025″;
@@ -21,7 +21,7 @@
 ## EN
 The second cantilever in lower molar uprighting: fabrication, placement, activation.
 
-Cantilever 1 uprights 47 and extrudes it. Cantilever 2, from the 43–45 anchor segment, controls the vertical.
+Cantilever 1 uprights 47 and extrudes it. Cantilever 2 starts from an auxiliary vertical slot between 44 and 45 and controls the vertical.
 
 **Sequence:**
 - TMA 0.017 × 0.025″;

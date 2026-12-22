@@ -64,3 +64,41 @@ Level: **ILLUSTRATIVE**. This file covers fabrication kinematics and appliance g
   - F2 acts slightly mesial of the CR of 47, so it reduces the uprighting moment slightly (M2F = −5.6 F1·mm against M1 = 34.5);
   - L2 = 15.35 mm in the original geometry.
 - **The film shows no number of force or moment.**
+
+## 7. V2 (author, 2026-12-22): auxiliary vertical slot between the premolars 44–45
+Author's request: «А можешь доп трубку поставить между примолярами а не в конце».
+
+**Placement**
+- `SLOT_SITE = '44-45'` in src/film.js. `'distal'` restores V1, the original placement.
+- The slot is soldered to the anchor wire at the midpoint between the 45 and 44 bracket slots.
+- Its occlusal–gingival level is the original one, and so is its bucco-lingual level. Because the arch curves, the spur from the wire is longer at this site: 4.69 mm in V2 against 3.5 mm in V1.
+- **Alternatives tried and rejected (qa):**
+  - same 3.5 mm spur: the slot then lies 1.2 mm lingual of V1, so the arm passes directly under the tipped tube of 47. Even with a buccal offset or a 0.9 mm riser, it hits the tube's gingival corner. Under the tube there is only about 0.2 mm to the gingiva stand-in.
+- **Unchanged:**
+  - the bend sequence (lingual offset 30/30, riser 0.25 mm, curl r 0.75);
+  - the activation direction;
+  - the hook point.
+
+**Solved design (qa.design)**
+
+| | V1 | V2 |
+| --- | --- | --- |
+| arm length L, mm | 12.04 | 17.73 |
+| offset o, mm | 0.64 | 0.64 |
+| rise | −12.29° | −8.54° |
+| cut-wire length, mm | 23.205 | 28.661 |
+| slot → hook point (distal), mm | 15.46 | 21.02 |
+| shown on screen | — | "21.0 mm — SLOT → HOOK POINT (THIS CASE)" |
+
+**QA (V2)**
+- Beak hits: 0. Clinic penetrations: 0. Wire 2 vs cantilever 1 (rectangle test): 0 overlaps.
+- Engaged gaps, mm: tube 0.088, bone 0.398, bracket 45 2.96, cantilever 1 0.008.
+
+**Biomechanical consequences (shown as direction only, no numbers on screen)**
+- The arm is longer: L2 is 20.91 mm against 15.35 mm.
+- For the same F2, the couple on the anchor segment grows: F2·L2, +36 %.
+- By beam theory, the load-deflection rate of a cantilever falls steeply with its length. The same δ therefore gives a lower and more constant F2. This film shows no value for it.
+- The vertical reaction on the anchor does not change (−F2).
+- Clinical items for the author:
+  - the slot sits in the interbracket space 44–45 (access, hygiene);
+  - the longer spur stands out buccally.
