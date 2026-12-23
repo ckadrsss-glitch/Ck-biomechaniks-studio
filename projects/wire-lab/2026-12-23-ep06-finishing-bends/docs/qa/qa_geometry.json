@@ -12,21 +12,21 @@
    },
    "initial_th_deg": 0,
    "stations": [
-    30.32,
+    30.54,
     31.81,
     35.65,
-    37.14
+    36.92
    ],
    "angles_deg": [
-    22,
-    -22,
-    -22,
-    22
+    27.74,
+    -27.74,
+    -27.74,
+    27.74
    ],
    "check": {
-    "atBracketLeft": 0.5999999999999958,
+    "atBracketLeft": 0.5999999999999953,
     "target": 0.599999999999997,
-    "end": -5.442051160837319e-16
+    "end": 1.0821015307763138e-16
    },
    "bends_in_plane": {
     "first_order": 4,
@@ -47,21 +47,21 @@
    },
    "initial_th_deg": 0,
    "stations": [
-    49.92,
+    50.14,
     51.41,
     55.65,
-    57.14
+    56.92
    ],
    "angles_deg": [
-    23.18,
-    -23.18,
-    -23.18,
-    23.18
+    29.64,
+    -29.64,
+    -29.64,
+    29.64
    ],
    "check": {
-    "atBracketLeft": 0.6360999999999941,
+    "atBracketLeft": 0.6360999999999943,
     "target": 0.6360999999999943,
-    "end": -3.6917083973131426e-17
+    "end": -9.675826763075324e-17
    },
    "bends_in_plane": {
     "first_order": 0,
@@ -82,21 +82,21 @@
    },
    "initial_th_deg": 0,
    "stations": [
-    59.4,
+    59.62,
     60.89,
     64.73,
-    66.22
+    66
    ],
    "angles_deg": [
-    -12.61,
-    20.61,
-    -15.66,
-    7.66
+    -17.21,
+    25.21,
+    -20.09,
+    12.09
    ],
    "check": {
     "atBracketLeft": -0.26914551050471164,
     "target": -0.2691455105047117,
-    "end": 4.785261813536335e-16
+    "end": 2.943337847755023e-16
    },
    "bends_in_plane": {
     "first_order": 4,
@@ -117,21 +117,21 @@
    },
    "initial_th_deg": 0,
    "stations": [
-    19.36,
+    19.58,
     20.85,
     25.29,
-    26.78
+    26.56
    ],
    "angles_deg": [
-    -9.26,
-    15.26,
-    -14.53,
-    8.53
+    -13.38,
+    19.38,
+    -19.38,
+    13.38
    ],
    "check": {
-    "atBracketLeft": -0.18918762347821638,
+    "atBracketLeft": -0.1891876234782181,
     "target": -0.18918762347821766,
-    "end": 7.055648925356761e-16
+    "end": -7.760177049564998e-17
    },
    "bends_in_plane": {
     "first_order": 0,
@@ -178,32 +178,36 @@
    "first": [],
    "grips": [
     {
-     "kink": 0,
-     "station": 30.32,
-     "beak_edge_to_station_mm": 0,
+     "grip": 0,
+     "held": [
+      30.54,
+      31.81
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.003,
      "jaws_closed": true,
-     "angle_deg": 22
+     "bends_deg": [
+      27.74,
+      -27.74
+     ],
+     "opposite_senses": true
     },
     {
-     "kink": 1,
-     "station": 31.81,
-     "beak_edge_to_station_mm": 0,
+     "grip": 1,
+     "held": [
+      35.65,
+      36.92
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.007,
      "jaws_closed": true,
-     "angle_deg": -22
-    },
-    {
-     "kink": 2,
-     "station": 35.65,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": -22
-    },
-    {
-     "kink": 3,
-     "station": 37.14,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": 22
+     "bends_deg": [
+      -27.74,
+      27.74
+     ],
+     "opposite_senses": true
     }
    ]
   },
@@ -213,32 +217,36 @@
    "first": [],
    "grips": [
     {
-     "kink": 0,
-     "station": 49.92,
-     "beak_edge_to_station_mm": 0,
+     "grip": 0,
+     "held": [
+      50.14,
+      51.41
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.038,
      "jaws_closed": true,
-     "angle_deg": 23.18
+     "bends_deg": [
+      29.64,
+      -29.64
+     ],
+     "opposite_senses": true
     },
     {
-     "kink": 1,
-     "station": 51.41,
-     "beak_edge_to_station_mm": 0,
+     "grip": 1,
+     "held": [
+      55.65,
+      56.92
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.057,
      "jaws_closed": true,
-     "angle_deg": -23.18
-    },
-    {
-     "kink": 2,
-     "station": 55.65,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": -23.18
-    },
-    {
-     "kink": 3,
-     "station": 57.14,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": 23.18
+     "bends_deg": [
+      -29.64,
+      29.64
+     ],
+     "opposite_senses": true
     }
    ]
   },
@@ -248,32 +256,36 @@
    "first": [],
    "grips": [
     {
-     "kink": 0,
-     "station": 59.4,
-     "beak_edge_to_station_mm": 0,
+     "grip": 0,
+     "held": [
+      59.62,
+      60.89
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.003,
      "jaws_closed": true,
-     "angle_deg": -12.61
+     "bends_deg": [
+      -17.21,
+      25.21
+     ],
+     "opposite_senses": true
     },
     {
-     "kink": 1,
-     "station": 60.89,
-     "beak_edge_to_station_mm": 0,
+     "grip": 1,
+     "held": [
+      64.73,
+      66
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.02,
      "jaws_closed": true,
-     "angle_deg": 20.61
-    },
-    {
-     "kink": 2,
-     "station": 64.73,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": -15.66
-    },
-    {
-     "kink": 3,
-     "station": 66.22,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": 7.66
+     "bends_deg": [
+      -20.09,
+      12.09
+     ],
+     "opposite_senses": true
     }
    ]
   },
@@ -283,32 +295,36 @@
    "first": [],
    "grips": [
     {
-     "kink": 0,
-     "station": 19.36,
-     "beak_edge_to_station_mm": 0,
+     "grip": 0,
+     "held": [
+      19.58,
+      20.85
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.117,
      "jaws_closed": true,
-     "angle_deg": -9.26
+     "bends_deg": [
+      -13.38,
+      19.38
+     ],
+     "opposite_senses": true
     },
     {
-     "kink": 1,
-     "station": 20.85,
-     "beak_edge_to_station_mm": 0,
+     "grip": 1,
+     "held": [
+      25.29,
+      26.56
+     ],
+     "held_len_mm": 1.27,
+     "right_edge_to_station_mm": 0,
+     "left_edge_to_station_mm": 0.063,
      "jaws_closed": true,
-     "angle_deg": 15.26
-    },
-    {
-     "kink": 2,
-     "station": 25.29,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": -14.53
-    },
-    {
-     "kink": 3,
-     "station": 26.78,
-     "beak_edge_to_station_mm": 0,
-     "jaws_closed": true,
-     "angle_deg": 8.53
+     "bends_deg": [
+      -19.38,
+      13.38
+     ],
+     "opposite_senses": true
     }
    ]
   },
@@ -344,7 +360,7 @@
     "vertical": false,
     "relTh": 0
    },
-   "target_passive_max_dev": 0.0002,
+   "target_passive_max_dev": 0.0001,
    "straight_wire_initial_max_dev": 0
   },
   "vert": {
@@ -372,7 +388,7 @@
     "vertical": false,
     "relTh": 0
    },
-   "target_passive_max_dev": 0.0006,
+   "target_passive_max_dev": 0.0007,
    "straight_wire_initial_max_dev": 0
   },
   "tip": {

@@ -15,7 +15,7 @@ for (const sc of SCENES) {
     add(T(TW_OUT[0]), 'slide');
   } else {
     add(T(KINK.in[0] + 0.05), 'slide');
-    for (let i = 0; i < 4; i++) { const q = kinkTimes(i); add(T(q.c0), 'grip'); add(T(q.b0), 'bend', { dur: q.b1 - q.b0 }); add(T(q.o1), 'release'); }
+    for (const z of TW) { add(T(z.c0), 'grip'); add(T(z.b0), 'bend', { dur: z.b1 - z.b0, big: true }); add(T(z.o1), 'release'); }
   }
   add(T(PH.show[1]), 'whoosh'); add(T(PH.install[0] + 0.9), 'slot');
   add(T(LOAD.arrows[0]), 'sweep'); add(T(LOAD.move[0] + 0.3), 'shimmer');

@@ -22,11 +22,15 @@ export const kinkTimes = (i) => { const t = KINK.in[1] + i * KINK.dt; return { c
 // torsion (two pliers, two zones)
 export const TW = [{ c0: 3.15, b0: 3.25, b1: 3.95, o1: 4.05 }, { c0: 4.65, b0: 4.75, b1: 5.45, o1: 5.55 }];
 export const TW_IN = [2.85, 3.15], TW_MOVE = [4.05, 4.65], TW_OUT = [5.55, 5.9];
+// V2: offset scenes use the same two grips (one grip = two bends); after each release the wire is turned back so its
+// mesial part lies on the arch line again (RELEVEL s) and the finished offset is shown
+export const GRIP = TW, RELEVEL = 0.45;
 // hook: five malpositions, straight wire engaged
 export const HOOK_SLOTS = SCENES.map((s, i) => [0.05 + i * 0.59, 0.05 + (i + 1) * 0.59]);
 // step chips (scene-local)
 export const CHIPS = {
-  u4: [['01 · INITIAL POSITION', 0, 1.35], ['02 · REMOVE THE WIRE', 1.35, 2.1], ['03 · MARK AT THE SLOT BORDERS', 2.1, 2.85], ['04 · GRIP WITH THE TWEED', 2.85, 3.6], ['05 · CONTROLLED BENDS', 3.6, 4.85], ['06 · RETURN TO THE ARCH LINE', 4.85, 6.55], ['07 · INSTALL', 6.55, 8.25], ['08 · LOAD & EXPECTED CORRECTION', 8.25, 10]],
+  u4: [['01 · INITIAL POSITION', 0, 1.35], ['02 · REMOVE THE WIRE', 1.35, 2.1], ['03 · MARK AT THE SLOT BORDERS', 2.1, 2.85], ['04 · ONE GRIP', 2.85, 3.25], ['05 · TWO OPPOSITE BENDS → ONE OFFSET', 3.25, 4.65], ['06 · COMPENSATING OFFSET', 4.65, 6.55], ['07 · INSTALL', 6.55, 8.25], ['08 · LOAD & EXPECTED CORRECTION', 8.25, 10]],
+  ang: [['01 · INITIAL POSITION', 0, 1.35], ['02 · REMOVE THE WIRE', 1.35, 2.1], ['03 · MARK AT THE SLOT BORDERS', 2.1, 2.85], ['04 · ONE GRIP', 2.85, 3.25], ['05 · TWO UNEQUAL BENDS → ANGLE AT THE SLOT', 3.25, 4.65], ['06 · SECOND GRIP → BACK TO THE ARCH LINE', 4.65, 6.55], ['07 · INSTALL', 6.55, 8.25], ['08 · LOAD & EXPECTED CORRECTION', 8.25, 10]],
   tw: [['01 · INITIAL INCLINATION', 0, 1.35], ['02 · REMOVE THE WIRE', 1.35, 2.1], ['03 · MARK AT THE SLOT BORDERS', 2.1, 2.85], ['04 · ONE PLIER HOLDS, ONE TWISTS', 2.85, 4.65], ['05 · TWIST BACK MESIALLY', 4.65, 6.55], ['06 · INSTALL', 6.55, 8.25], ['07 · PLAY TAKEN UP → TORQUE', 8.25, 10]],
 };
 export const TYPE = [

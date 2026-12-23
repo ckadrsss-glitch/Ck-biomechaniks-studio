@@ -8,10 +8,11 @@
 // The rectangular section (d = 0.025 in along e_n, w = 0.019 in along e_b) is swept rigidly: the section never changes
 // shape (rule: torsion changes the ORIENTATION of the section, not its form).
 //
-// A kink is the bend around the edge of the Tweed beak: it starts EDGE_R before the beak edge (rounded working edge)
-// and has the bend radius R = EDGE_R + half the wire thickness in the bending plane (the wire wraps the jaw corner).
-// Fabrication kinematics: the part of the wire left of the plier (lower s) is held still; the part beyond the kink
-// follows the bend (ILLUSTRATIVE: local shear of the profile, not an elastic-plastic simulation).
+// A kink is the bend around an edge of the Tweed beak: it begins EDGE_R inside the beak (rounded working edge) and has
+// the bend radius R = EDGE_R + half the wire thickness in the bending plane (the wire wraps the jaw corner).
+// V2 (author): ONE GRIP — TWO OPPOSITE BENDS — ONE OFFSET. The beaks hold the segment [sa, sa + W_JAW]; the free wire on
+// both sides is bent around the two beak edges (kink at sa wraps the left edge, dir -1; kink at sb the right edge).
+// The held segment does not move during the grip (ILLUSTRATIVE kinematics, not an elastic-plastic simulation).
 import * as THREE from 'three';
 import { WIRE, SLOT, SEAT } from './arch.js';
 
@@ -27,7 +28,7 @@ export const liftOf = (a) => (WIRE.d / 2) * Math.cos(a) + (WIRE.w / 2) * Math.ab
 
 export function kinkAngle(k, s, R) {               // contribution of one kink to the slope angle at s
   const a = k.ang * (k.p ?? 1); if (Math.abs(a) < 1e-9) return 0;
-  const s0 = k.s - EDGE_R, len = Math.max(1e-6, R * Math.abs(a));
+  const len = Math.max(1e-6, R * Math.abs(a)), s0 = k.dir < 0 ? k.s + EDGE_R - len : k.s - EDGE_R;   // dir -1: wraps the LEFT beak edge
   return a * clamp01((s - s0) / len);
 }
 export function twistAt(zones, s) { let th = 0; for (const z of zones) th += z.ang * (z.p ?? 1) * clamp01((s - z.s0) / (z.s1 - z.s0)); return th; }
@@ -77,14 +78,15 @@ function bisect(f, lo, hi, n = 60) { let flo = f(lo); for (let i = 0; i < n; i++
  *  kinks a, b (left, toward lower s) and c, d (right) return the wire to the arch line. comp = 'u' | 'v'. */
 export function designFour(sk, wb, c, m, comp, { inner = 0.42, sMin, sMax } = {}) {
   const R = comp === 'u' ? R_U : R_V;
-  const sb = sk - wb / 2 - inner, sa = sb - W_JAW - 0.22, sc = sk + wb / 2 + inner, sd = sc + W_JAW + 0.22, am = Math.atan(m);
-  const mk = (beta, beta2) => [{ s: sa, ang: beta }, { s: sb, ang: am - beta }, { s: sc, ang: -beta2 - am }, { s: sd, ang: beta2 }].map((k) => ({ ...k, p: 1 }));
+  // two grips: grip 1 holds [sa, sb] mesial of the bracket, grip 2 holds [sc, sd] distal; each grip = two bends
+  const sb = sk - wb / 2 - inner, sa = sb - W_JAW, sc = sk + wb / 2 + inner, sd = sc + W_JAW, am = Math.atan(m);
+  const mk = (beta, beta2) => [{ s: sa, ang: beta, dir: -1, g: 0 }, { s: sb, ang: am - beta, dir: 1, g: 0 }, { s: sc, ang: -beta2 - am, dir: -1, g: 1 }, { s: sd, ang: beta2, dir: 1, g: 1 }].map((k) => ({ ...k, p: 1 }));
   const val = (kinks, s) => { const prof = comp === 'u' ? { u: kinks, v: [], tw: [] } : { u: [], v: kinks, tw: [] }, O = offsets(prof, sMin, s, 0.01); return comp === 'u' ? O.u[O.n - 1] : O.v[O.n - 1]; };
   const sL = sk - wb / 2, tL = c + m * (sL - sk);
   const beta = bisect((b) => val(mk(b, 0).slice(0, 2), sL) - tL, -1.2, 1.2);
   const beta2 = bisect((b2) => val(mk(beta, b2), sMax) - 0, -1.2, 1.2);
   const kinks = mk(beta, beta2);
-  return { kinks, comp, stations: kinks.map((k) => k.s), angles: kinks.map((k) => k.ang / D2R), check: { atBracketLeft: val(kinks, sL), target: tL, end: val(kinks, sMax) } };
+  return { kinks, comp, grips: [{ sa, sb }, { sa: sc, sb: sd }], stations: kinks.map((k) => k.s), angles: kinks.map((k) => k.ang / D2R), check: { atBracketLeft: val(kinks, sL), target: tL, end: val(kinks, sMax) } };
 }
 /** torsion: two zones of length g between the pliers, mesial and distal of the bracket; the bracket segment is twisted
  *  by th0 relative to the rest of the arch */

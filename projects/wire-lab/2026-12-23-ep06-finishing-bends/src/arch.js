@@ -147,9 +147,13 @@ export class Arch {
     return g;
   }
 
+  /** V2 (author): translucent alveolar bone instead of gingiva — same envelope construction, crest 1.8 mm apical of the
+   *  CEJ at the tooth centre and 0.6 mm coronal of that between teeth (interdental septum), thicker plate. SCHEMATIC. */
+  bone(mat) { return this.gingiva(mat, { thick: 1.4, top: 26, crest: 1.8, papilla: 1.2, name: 'alveolar bone' }); }
+
   /** Schematic gingiva: labial and palatal sheets = envelope of the tooth vertices (+thick mm) above a scalloped margin
    *  (CEJ - 1 mm at the tooth centre, CEJ - 3.5 mm at the papilla). Built once, in the IDEAL arch. */
-  gingiva(mat, { thick = 1.0, top = 25 } = {}) {
+  gingiva(mat, { thick = 1.0, top = 25, crest = -1.0, papilla = 2.5, name = 'gingiva' } = {}) {
     const ds = 0.5, s0 = 3, s1 = this.sMax - 3, ns = Math.floor((s1 - s0) / ds) + 1, dy = 0.5, y0 = this.J.y0 - 2, ny = Math.round((top + 2) / dy) + 1;
     const lab = Array.from({ length: ns }, () => new Float32Array(ny).fill(-1e9)), pal = Array.from({ length: ns }, () => new Float32Array(ny).fill(1e9));
     const cej = TEETH.map((k) => { const t = this.T[k], p = new THREE.Vector3(0, t.h, 0).applyMatrix4(t.M); return { s: t.sigma, y: p.y }; });
@@ -169,7 +173,7 @@ export class Arch {
     const margin = (s) => {   // scallop between tooth centres
       let i = 0; while (i < cej.length - 2 && cej[i + 1].s < s) i++;
       const A = cej[i], Bc = cej[i + 1], u = Math.min(Math.max((s - A.s) / (Bc.s - A.s), 0), 1), yc = A.y + (Bc.y - A.y) * u;
-      return yc - 1.0 - 2.5 * Math.pow(Math.sin(Math.PI * u), 6);
+      return yc + crest - papilla * Math.pow(Math.sin(Math.PI * u), 6);
     };
     const sheet = (G, sgn) => {
       const pos = [], idx = []; let nyUsed = ny;
@@ -188,8 +192,8 @@ export class Arch {
       for (let a = 0; a < ns - 1; a++) for (let b = 0; b < nyUsed - 1; b++) { const i0 = a * nyUsed + b, i1 = i0 + 1, i2 = i0 + nyUsed, i3 = i2 + 1; sgn > 0 ? idx.push(i0, i2, i1, i1, i2, i3) : idx.push(i0, i1, i2, i1, i3, i2); }
       const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals(); return geo;
     };
-    const g = new THREE.Group(); g.name = 'gingiva';
-    const L = new THREE.Mesh(sheet(lab, +1), mat); L.name = 'gingiva labial'; const Pm = new THREE.Mesh(sheet(pal, -1), mat); Pm.name = 'gingiva palatal';
+    const g = new THREE.Group(); g.name = name;
+    const L = new THREE.Mesh(sheet(lab, +1), mat); L.name = `${name} labial`; const Pm = new THREE.Mesh(sheet(pal, -1), mat); Pm.name = `${name} palatal`;
     g.add(L, Pm); return g;
   }
 }
