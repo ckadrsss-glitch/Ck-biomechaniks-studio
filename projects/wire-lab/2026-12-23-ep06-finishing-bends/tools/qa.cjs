@@ -16,6 +16,8 @@ const { serve, launch, openFilm, freePort } = require(path.join(ROOT, 'legacy/ck
     console.log('   clinic', JSON.stringify(rep.clinic[id]));
     console.log('   bracket', JSON.stringify(rep.brackets[id]));
   }
+  for (const id of Object.keys(rep.bench)) console.log('strict', id, JSON.stringify(rep.bench[id].strict_contact));
+  console.log('stl_grip', JSON.stringify(rep.stl_grip));
   console.log('ideal bases', JSON.stringify(rep.teeth));
   await browser.close(); srv.close();
 })();

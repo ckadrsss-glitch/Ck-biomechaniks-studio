@@ -16,7 +16,11 @@
 import * as THREE from 'three';
 import { WIRE, SLOT, SEAT } from './arch.js';
 
-export const EDGE_R = 0.18, W_JAW = 1.27;                 // beak edge radius (DESIGN), jaw width 1.27 mm (author)
+// V3: jaw width measured on the owner's STL (assets/instruments/ck-tweed-pliers/rig.json): 1.355 mm at the grip line,
+// 1.15 mm at the very tip (brief 1.27 mm); the side faces taper toward the tip, so the bend stations use the WIDEST
+// jaw width over the band the wire section touches (first order 1.394 mm, second order 1.404 mm). EDGE_R: bend radius at the chamfered working edge (STL chamfer
+// 0.156 mm; a 45-degree chamfer c clears an inner bend radius r when c >= 0.586 r, i.e. r <= 0.27 mm).
+export const EDGE_R = 0.18, W_JAW_U = 1.3944, W_JAW_V = 1.4042, W_JAW = W_JAW_U;
 export const R_U = EDGE_R + WIRE.d / 2, R_V = EDGE_R + WIRE.w / 2;
 const D2R = Math.PI / 180, clamp01 = (x) => Math.min(1, Math.max(0, x));
 
@@ -79,7 +83,7 @@ function bisect(f, lo, hi, n = 60) { let flo = f(lo); for (let i = 0; i < n; i++
 export function designFour(sk, wb, c, m, comp, { inner = 0.42, sMin, sMax } = {}) {
   const R = comp === 'u' ? R_U : R_V;
   // two grips: grip 1 holds [sa, sb] mesial of the bracket, grip 2 holds [sc, sd] distal; each grip = two bends
-  const sb = sk - wb / 2 - inner, sa = sb - W_JAW, sc = sk + wb / 2 + inner, sd = sc + W_JAW, am = Math.atan(m);
+  const WJ = comp === 'u' ? W_JAW_U : W_JAW_V, sb = sk - wb / 2 - inner, sa = sb - WJ, sc = sk + wb / 2 + inner, sd = sc + WJ, am = Math.atan(m);
   const mk = (beta, beta2) => [{ s: sa, ang: beta, dir: -1, g: 0 }, { s: sb, ang: am - beta, dir: 1, g: 0 }, { s: sc, ang: -beta2 - am, dir: -1, g: 1 }, { s: sd, ang: beta2, dir: 1, g: 1 }].map((k) => ({ ...k, p: 1 }));
   const val = (kinks, s) => { const prof = comp === 'u' ? { u: kinks, v: [], tw: [] } : { u: [], v: kinks, tw: [] }, O = offsets(prof, sMin, s, 0.01); return comp === 'u' ? O.u[O.n - 1] : O.v[O.n - 1]; };
   const sL = sk - wb / 2, tL = c + m * (sL - sk);

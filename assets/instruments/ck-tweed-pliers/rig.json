@@ -1,0 +1,61 @@
+{
+ "units": "mm",
+ "hinge": {
+  "point": [
+   0,
+   0,
+   0
+  ],
+  "axis": [
+   0,
+   0,
+   1
+  ]
+ },
+ "grips": {
+  "a_0.3175": {
+   "a": 0.3175,
+   "alpha_rad": 0.1607620363019051,
+   "alpha_deg": 9.21098618602809,
+   "wire_y": 19.017287011897974,
+   "tip_y": 19.517287011897974,
+   "jaw_width_at_wire": 1.3549469596078252,
+   "wire_band_half_mm": 0.2413,
+   "jaw_width_band_max": 1.3943891877021213,
+   "jaw_width_tip_end": 1.15033552042754
+  },
+  "a_0.2413": {
+   "a": 0.2413,
+   "alpha_rad": 0.16483738996683867,
+   "alpha_deg": 9.444486751051956,
+   "wire_y": 19.018475451912717,
+   "tip_y": 19.518475451912717,
+   "jaw_width_at_wire": 1.3550903075063396,
+   "wire_band_half_mm": 0.3175,
+   "jaw_width_band_max": 1.4042222792247783,
+   "jaw_width_tip_end": 1.1516487603336247
+  }
+ },
+ "edge_chamfer_mm": 0.15605899448113703,
+ "open_angle_supplied_deg": 18.42197237205618,
+ "overall_mm": [
+  79.7972412109375,
+  120.25019073486328,
+  8.300000190734863
+ ],
+ "scale": 1.0,
+ "roles": {
+  "shell0": "A/body",
+  "shell1": "B/body",
+  "shell2": "A/jaw",
+  "shell3": "B/jaw",
+  "shell4": "S/cap",
+  "shell5": "S/cap",
+  "shell6": "A/body",
+  "shell7": "A/body",
+  "shell8": "B/body",
+  "shell9": "B/body",
+  "shell10": "B/body"
+ },
+ "note": "half A = left jaw (-X) + right handle; half B = right jaw (+X) + left handle. Closing: B rotates +alpha, A -alpha about +Z. Rig used in films: X(rig)=Z, Y(rig)=X (upper jaw = half B), Z(rig)=Y; origin at the wire centre with the beak edge at rig x = 0."
+}

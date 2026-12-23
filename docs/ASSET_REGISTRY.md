@@ -30,6 +30,12 @@
 | Векторы сил, дуги моментов, маркеры ЦС, пунктир траектории | `engines/biomechanics/ck_forcesys.py` | ILLUSTRATIVE / STATICS |
 | Брекеты, трубки, дуги, кантилеверы | наследие: `ck-bracket-system`, `ck-cantilever-system`, `ck-orthodontic-wire`, `ck-core/tools/appliance_check.py` | по навыкам наследия |
 
+## Инструменты
+
+| ID | Что | Источник · путь | Уровень | Статус проверки |
+| --- | --- | --- | --- | --- |
+| IN-TWEED | Щипцы Tweed для изгибов дуги, две половины с общим шарниром | STL автора → `assets/instruments/ck-tweed-pliers/` (README, `prep.py`, `rig.json`); движок `engines/wire-lab/tweed_stl.js` | source (автор) | вершины = исходный STL; захват и контакт с дугой — QA EP06 V3 |
+
 ## Конструкции — пробелы
 Hyrax, MARPE, MSE, лицевая маска, мини-винты как 3D-модели — **нет** в студии (есть процедурные OBJ винта/брекета/трубки
 в архиве canine- и Three.js-модели в marpe-go-: требуют переноса и проверки, Phase 2). Проверка происхождения и

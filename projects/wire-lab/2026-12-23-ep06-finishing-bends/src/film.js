@@ -14,7 +14,7 @@ import { drawTopCaption } from '/legacy/ck-biomechanics-3d/ck-core/web/caption.j
 import { fitFontPx } from '/legacy/ck-biomechanics-3d/ck-core/web/kinetic.js';
 import { studioEnv } from '/engines/wire-lab/stage.js';
 import { wireMaterial } from '/engines/wire-lab/wiremesh.js';
-import { tweed6 } from './tweed6.js';
+import { loadTweedSTL, TweedSTL } from '/engines/wire-lab/tweed_stl.js';
 import { worldTris, inside } from '/engines/wire-lab/qa.js';
 import { project, arrow, pxPerMm } from '/engines/wire-lab/overlay.js';
 import { Arch, TEETH, WIRE, SLOT, SEAT, brW } from './arch.js';
@@ -46,6 +46,7 @@ export class Film {
     this.buildTeeth();
     this.buildScenes();
     this.buildWire();
+    this.tweedLib = await loadTweedSTL();
     this.buildPliers();
     this.buildShowcase();
     this.buildFinale();
@@ -190,16 +191,18 @@ export class Film {
   // =================================================================================================================
   buildPliers() {
     this.pl = {
-      U: tweed6(this.menv, { a: WIRE.d / 2, edgeR: EDGE_R, w: W_JAW, tip: 1.6 }),     // first order: jaws close along e_n
-      V: tweed6(this.menv, { a: WIRE.w / 2, edgeR: EDGE_R, w: W_JAW, tip: 1.6 }),     // second order: jaws close along e_b
-      A: tweed6(this.menv, { a: WIRE.w / 2, edgeR: EDGE_R, w: W_JAW, tip: 1.6 }),     // torque: holding plier
-      B: tweed6(this.menv, { a: WIRE.w / 2, edgeR: EDGE_R, w: W_JAW, tip: 1.6 }),     // torque: twisting plier
+      U: new TweedSTL(this.tweedLib, this.menv, { a: WIRE.d / 2 }),     // first order: jaws close along e_n
+      V: new TweedSTL(this.tweedLib, this.menv, { a: WIRE.w / 2 }),     // second order: jaws close along e_b
+      A: new TweedSTL(this.tweedLib, this.menv, { a: WIRE.w / 2 }),     // torque: holding plier
+      B: new TweedSTL(this.tweedLib, this.menv, { a: WIRE.w / 2 }),     // torque: twisting plier
     };
     for (const p of Object.values(this.pl)) { p.matrixAutoUpdate = false; p.visible = false; this.scene.add(p); p.traverse((o) => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; } }); }
   }
   /** plier frame (Matrix4) at wire station s: origin on the HELD side of the beak edge (frame of the straight part) */
-  plierFrame(S, s, kind, mirror = false) {
-    const f = frameAt(S, s - EDGE_R - 0.03), p = f.p.clone().addScaledVector(f.t, EDGE_R + 0.03);
+  plierFrame(S, s, kind, mirror = false, back = EDGE_R + 0.03) {
+    // frame of the straight HELD wire, taken `back` mm inside the jaws (V3: middle of the held segment for one-grip
+    // offsets — a tangent taken close to a bend is contaminated by the bend start and tilts the plier)
+    const f = frameAt(S, s - back), p = f.p.clone().addScaledVector(f.t, back);
     let X = f.t.clone(), Y, Z;
     if (kind === 'u') { Y = f.en.clone(); Z = f.eb.clone().negate(); } else { Y = f.eb.clone(); Z = f.en.clone(); }
     if (mirror) { X.negate(); Y.negate(); }
@@ -212,7 +215,7 @@ export class Film {
     if (u < PH.bend[0] - 0.05 || u > PH.show[0]) return out;
     const stG = (i) => { const q = GRIP[i]; return u < q.c0 + 0.1 ? PHI * (1 - easeInOut((u - q.c0) / 0.1)) : u < q.b1 ? 0 : PHI * easeInOut((u - q.b1) / (q.o1 - q.b1)); };
     if (sc.kind !== 'tw') {   // ONE GRIP per offset: the beaks hold [sa, sb] (edge x = 0 at sb), two grips per scene
-      const key = sc.kind === 'u' ? 'U' : 'V', F = sc.design.grips.map((g) => this.plierFrame(S, g.sb, sc.kind));
+      const key = sc.kind === 'u' ? 'U' : 'V', F = sc.design.grips.map((g) => this.plierFrame(S, g.sb, sc.kind, false, (g.sb - g.sa) / 2));
       let M, phi = PHI, alpha = 1;
       if (u < TW_IN[1]) { const x = easeInOut((u - TW_IN[0]) / (TW_IN[1] - TW_IN[0])); M = away(F[0], 12 * (1 - x)); alpha = smooth((u - TW_IN[0] + 0.05) / 0.12); }
       else if (u < TW_MOVE[0]) { M = F[0]; phi = stG(0); }
@@ -249,7 +252,7 @@ export class Film {
     this.showWire = new Wire3(this.M.wire); S.add(this.showWire.mesh);
     const pts = []; for (let i = 0; i <= 400; i++) { const s = -10 + i * 0.05; pts.push({ s, p: v3(s, 0, 0), t: v3(1, 0, 0), en: v3(0, 0, 1), eb: v3(0, 1, 0) }); }
     this.showWire.update(pts);
-    this.showPl = tweed6(this.menv, { a: WIRE.w / 2, edgeR: EDGE_R, w: W_JAW, tip: 1.6 }); this.showPl.matrixAutoUpdate = false; S.add(this.showPl);
+    this.showPl = new TweedSTL(this.tweedLib, this.menv, { a: WIRE.w / 2 }); this.showPl.matrixAutoUpdate = false; S.add(this.showPl);
     // jaws close along e_b (Y = +y), beaks along +z (toward the camera side), hinge axis along the wire
     this.showPl.matrix.makeBasis(v3(1, 0, 0), v3(0, 1, 0), v3(0, 0, 1)).setPosition(0.4, 0, 0);
   }
@@ -277,9 +280,10 @@ export class Film {
   }
   benchView(sc) {
     const A = this.arch, f = A.at(sc.sk), tg = f.p.clone().addScaledVector(f.n, BENCH_U);
-    if (sc.kind === 'u') return { tg, dir: f.b.clone().multiplyScalar(-0.8).addScaledVector(f.n, 0.42).addScaledVector(f.t, -0.42).normalize(), d: 52, up: f.n.clone(), lift: 4 };
-    if (sc.kind === 'v') return { tg, dir: f.n.clone().multiplyScalar(0.8).addScaledVector(f.b, -0.3).addScaledVector(f.t, -0.5).normalize(), d: 52, up: f.b.clone(), lift: 4 };
-    return { tg: tg.addScaledVector(f.t, 0.6), dir: f.n.clone().multiplyScalar(0.7).addScaledVector(f.b, -0.45).addScaledVector(f.t, -0.55).normalize(), d: 54, up: f.b.clone(), lift: 4 };
+    // V3 (STL plier, real jaw bulk): view the beak tips nearly along the beak axis, offsets in the image plane
+    if (sc.kind === 'u') return { tg, dir: f.b.clone().multiplyScalar(-0.93).addScaledVector(f.n, 0.2).addScaledVector(f.t, -0.25).normalize(), d: 74, up: f.n.clone(), lift: 2.5 };
+    if (sc.kind === 'v') return { tg, dir: f.n.clone().multiplyScalar(0.93).addScaledVector(f.b, -0.18).addScaledVector(f.t, -0.28).normalize(), d: 74, up: f.b.clone(), lift: 2.5 };
+    return { tg: tg.addScaledVector(f.t, 0.6), dir: f.n.clone().multiplyScalar(0.8).addScaledVector(f.b, -0.35).addScaledVector(f.t, -0.5).normalize(), d: 78, up: f.b.clone(), lift: 3 };
   }
   sceneCam(sc, u) {
     const C = this.clinicView(sc), B = this.benchView(sc), mid = { tg: C.tg.clone().lerp(B.tg, 0.5), dir: C.dir.clone().lerp(B.dir, 0.5).normalize(), d: (C.d + B.d) * 0.62, up: C.up.clone().lerp(B.up, 0.5).normalize(), lift: ((C.lift ?? 0) + (B.lift ?? 0)) / 2 };
@@ -340,9 +344,9 @@ export class Film {
   }
   renderShowcase(t) {
     const u = t - INSTR[0], P = this.showPl;
-    P.setOpen(PHI * (u < 1.2 ? 1 : u < 1.6 ? 1 - easeInOut((u - 1.2) / 0.4) : u < 3.3 ? 0 : easeInOut((u - 3.3) / 0.4)));
+    P.setOpen(2 * P.alpha * (u < 1.2 ? 1 : u < 1.6 ? 1 - easeInOut((u - 1.2) / 0.4) : u < 3.3 ? 0 : easeInOut((u - 3.3) / 0.4)));
     const z = easeInOut((u - 1.5) / 1.7), dir = v3(1, 0.18, 0.12).normalize().lerp(v3(0.55, 0.32, 0.78).normalize(), z).normalize();
-    const d = lerp(400, 27, z), tg = v3(0, 0, lerp(-48, -0.8, z)), up = v3(0, 0, 1).lerp(v3(0, 1, 0), smooth((u - 1.9) / 1.2)).normalize();
+    const d = lerp(420, 58, z), tg = v3(0, 0, lerp(-38, -0.8, z)), up = v3(0, 0, 1).lerp(v3(0, 1, 0), smooth((u - 1.9) / 1.2)).normalize();
     const cam = this.look(tg.clone().addScaledVector(dir, d), tg, up); this.show.updateMatrixWorld(true);
     this.renderer.render(this.show, cam);
     this.ov = () => {
@@ -587,10 +591,16 @@ export class Film {
         const q = GRIP[i], um = (q.b0 + q.b1) / 2, ws = this.wireState(sc, um), Sm = samples(this.arch, ws.O, ws.rigid), P = this.plierPoses(sc, um, Sm)[0], o = v3().setFromMatrixPosition(P.M), X = v3(); P.M.extractBasis(X, v3(), v3());
         const fb = frameAt(Sm, g.sb - EDGE_R - 0.03), wb = fb.p.addScaledVector(fb.t, EDGE_R + 0.03), fa = frameAt(Sm, g.sa + EDGE_R + 0.03), wa = fa.p.addScaledVector(fa.t, -(EDGE_R + 0.03));
         const ks = (s.kind === 'u' ? sc.prof.u : sc.prof.v).filter((k) => k.g === i);
-        return { grip: i, held: [+g.sa.toFixed(2), +g.sb.toFixed(2)], held_len_mm: +(g.sb - g.sa).toFixed(3), right_edge_to_station_mm: +o.distanceTo(wb).toFixed(3), left_edge_to_station_mm: +o.clone().addScaledVector(X, -W_JAW).distanceTo(wa).toFixed(3), jaws_closed: P.phi === 0, bends_deg: ks.map((k) => +(k.ang / D2R).toFixed(2)), opposite_senses: Math.sign(ks[0].ang) !== Math.sign(ks[1].ang) };
+        return { grip: i, held: [+g.sa.toFixed(2), +g.sb.toFixed(2)], held_len_mm: +(g.sb - g.sa).toFixed(3), right_edge_to_station_mm: +o.distanceTo(wb).toFixed(3), left_edge_to_station_mm: +o.clone().addScaledVector(X, -(g.sb - g.sa)).distanceTo(wa).toFixed(3), jaw_width_mm: +this.pl[s.kind === 'u' ? 'U' : 'V'].faceW.toFixed(4), jaws_closed: P.phi === 0, bends_deg: ks.map((k) => +(k.ang / D2R).toFixed(2)), opposite_senses: Math.sign(ks[0].ang) !== Math.sign(ks[1].ang) };
       });
       grips.push(...st);
       rep.bench[s.id] = { frames, beak_hits: hits.length, first: hits.slice(0, 6), grips };
+      // strict contact at each grip (closed jaws): wire SURFACE probes (k = 0.99) inside the STL jaws
+      const tg = s.kind === 'tw' ? TW.map((q) => (q.b0 + q.b1) / 2) : GRIP.map((q) => (q.b0 + q.b1) / 2), strict = [];
+      for (const um of tg) { const ws = this.wireState(sc, um), Sm = samples(this.arch, ws.O, ws.rigid); this.wire.update(Sm); const poses = this.plierPoses(sc, um, Sm); this.applyPliers(poses);
+        const pr = this.wire.probes(0.99, 1); let n = 0; const loc = []; for (const q of poses) { const beaks = [], inv = this.pl[q.key].matrixWorld.clone().invert(); this.pl[q.key].traverse((o) => { if (o.isMesh && o.userData.beak) beaks.push(o); }); for (const S of solidsOf(beaks)) for (const p of pr) if (inside(S, p)) { n++; if (loc.length < 4) { const l = p.clone().applyMatrix4(inv); loc.push([q.key, +p.s.toFixed(2), +l.x.toFixed(3), +l.y.toFixed(3), +l.z.toFixed(3)]); } } }
+        strict.push({ u: +um.toFixed(2), surface_points_inside_jaws: n, where: loc }); }
+      rep.bench[s.id].strict_contact = strict;
       // ---- clinic: wire vs brackets / teeth / ligatures during install + load; teeth vs teeth
       const pen = [], gaps = [], tt = [];
       for (let u = PH.install[0]; u <= 9.99; u += dt) {
@@ -618,6 +628,12 @@ export class Film {
     rep.section = { max_frame_error: orth, max_sample_gap_mm: seg, width_mm: WIRE.w, depth_mm: WIRE.d };
     // ideal brackets: base gaps, ligature vs body
     for (const k of TEETH) { const d = this.teeth[k].br0.userData; rep.teeth[k] = { base_thickness_range: d.gapRange.map((v) => +v.toFixed(3)) }; }
+    // STL jaw faces at phi = 0 (rig frame): flat faces must sit at |y| = a (touch the wire, no overlap)
+    rep.stl_grip = {};
+    for (const [key, P] of Object.entries(this.pl)) { P.matrix.identity(); P.setOpen(0); P.updateMatrixWorld(true); let up = 1e9, lo = -1e9;
+      P.traverse((o) => { if (!o.isMesh || !o.userData.beak) return; const g = o.geometry.attributes.position, M = o.matrixWorld, q = v3();
+        for (let i = 0; i < g.count; i++) { q.fromBufferAttribute(g, i).applyMatrix4(M); if (q.x < 0.05 && q.x > -P.faceW - 0.05 && Math.abs(q.z) < 0.7) { if (q.y > 0) up = Math.min(up, q.y); else lo = Math.max(lo, q.y); } } });
+      rep.stl_grip[key] = { a: +P.fulcrumR.toFixed(4), upper_face_y: +up.toFixed(4), lower_face_y: +lo.toFixed(4), jaw_width_mm: +P.faceW.toFixed(3), alpha_deg: +(P.alpha / D2R).toFixed(2) }; }
     this.setPose(null, 0);
     return rep;
   }
