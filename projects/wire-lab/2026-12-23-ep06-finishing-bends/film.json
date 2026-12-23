@@ -1,0 +1,21 @@
+{
+ "title": "WIRE LAB EP06 — FINISHING BENDS | 5 BENDS — 3 ORDERS",
+ "topics": ["wire", "wire-bending", "finishing", "first-order", "second-order", "third-order", "torque", "rotation", "tip", "pliers", "brackets"],
+ "appliances": ["wire", "bracket"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/qa_geometry.json"],
+ "teeth": [15, 14, 13, 12, 11, 21, 22, 23, 24, 25],
+ "studio": {"series": "wire-lab", "core": "legacy/ck-biomechanics-3d", "engine": "src/arch.js + src/wire6.js (new) + engines/wire-lab/pliers.js LIBRARY.tweed (reused, unchanged)"},
+ "duration_s": 60.0,
+ "outro_t0": 58.0,
+ "voice": "none (author brief); plier/wire foley + light bed (procedural, tools/sfx_mix.py)",
+ "status": "final render V1 (outputs/wire-lab/CK_WIRE_LAB_EP06_FINISHING_BENDS.mp4, not in git)",
+ "renderer": "three.js (legacy ck-core tools, --root studio)",
+ "wire": {"archwire": "SS 0.019x0.025 in", "slot": "0.022 x 0.028 in"},
+ "tools": ["Tweed arch bending pliers (Ormco 803-0125 per brief; jaw 1.27 mm per brief, manufacturer page not reachable - UNVERIFIED)"],
+ "evidence_level": "ILLUSTRATIVE (five independent examples; arrows show direction only, no magnitudes, no angles, no CR, no time; expected result labelled SCHEMATIC; no FEM)",
+ "geometry": "docs/FINISHING_BENDS_GEOMETRY.md",
+ "science": "docs/SCIENTIFIC_REFERENCES_EP06.md",
+ "version": "V1 (2026-12-23)"
+}
