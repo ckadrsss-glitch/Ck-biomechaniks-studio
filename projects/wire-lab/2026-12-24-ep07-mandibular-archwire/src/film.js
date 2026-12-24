@@ -21,7 +21,7 @@ import { project } from '/engines/wire-lab/overlay.js';
 import { Wire3, playAngle } from '/projects/wire-lab/2026-12-23-ep06-finishing-bends/src/wire6.js';
 import { Arch7, TEETH, TUBES, WIRE, SLOT, brW, brH } from './arch7.js';
 import { WireState, winFn, frameAtS, measuredTorque } from './wire7.js';
-import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, BASE, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, MEAS, measU, AS, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, BASE, TUR_TQ, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, MEAS, measU, AS, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const INK = { blue: '#4AA3FF', dim: '#2478C7', amber: '#FF9A3C', teal: '#2DD4BF', red: '#E56B52', white: '#ffffff', sub: 'rgba(235,242,255,0.80)' };
@@ -114,6 +114,10 @@ export class Film {
   stateAt(t) {
     const ws = this.ws, n = ws.n, k = ws.kap, th = ws.th, info = {};
     k.fill(0); th.fill(0);
+    // turret torque: while the rod presses the wire into the groove it tilts until it locks diagonally (TUR_TQ); bent in
+    // that position, the whole arch keeps the 7 deg (no plier step). The tilted section stands higher: contact radius RCt.
+    const gT = t >= BLOCK.turret[0] ? sm(ph(t, TUR.rodIn)) : 0; if (gT > 0) th.fill(TUR_TQ * D2R * gT);
+    const RCt = this.RC + this.tiltLift() * gT;
     if (t >= BLOCK.turret[0]) {
       // --- turret: rod at +psi wraps half -1, at -psi half +1. Contact region = drum curvature; the part the rod has
       // rolled back over springs back to the residual curvature (SCHEMATIC factor); never-wrapped part stays straight.
@@ -121,8 +125,8 @@ export class Film {
       for (const h of [-1, 1]) {
         const wrap = (p) => Math.max(0, h < 0 ? p : -p), c = wrap(psi), m = Math.max(c, ...hist.map(wrap));
         if (m <= 1e-6) continue;
-        const fc = c > 1e-6 ? winFn(0, this.RC * c, 0.05) : () => 0, fm = winFn(0, this.RC * m, 0.4);
-        for (let i = 0; i < n; i++) { if (!(this.half[i] === h || (h < 0 && this.half[i] === 0))) continue; const d = this.d[i], wc = fc(d); k[i] += -(1 / this.RC) * wc - (this.CSB / this.RC) * fm(d) * (1 - wc); }
+        const fc = c > 1e-6 ? winFn(0, RCt * c, 0.05) : () => 0, fm = winFn(0, this.RC * m, 0.4);
+        for (let i = 0; i < n; i++) { if (!(this.half[i] === h || (h < 0 && this.half[i] === 0))) continue; const d = this.d[i], wc = fc(d); k[i] += -(1 / RCt) * wc - (this.CSB / this.RC) * fm(d) * (1 - wc); }
       }
     }
     // --- first-order windows
@@ -139,6 +143,8 @@ export class Film {
     }
     return info;
   }
+  /** radial rise of the wire centre when the section turns by TUR_TQ in the groove (lowest corner stays on the floor) */
+  tiltLift() { const a = TUR_TQ * D2R; return (WIRE.d * Math.cos(a) + WIRE.w * Math.sin(a) - WIRE.d) / 2; }
   thetaFinal() { const keep = this.ws.th.slice(); this.stateAt(BLOCK.torque[1]); const out = this.ws.th.slice(); this.ws.th.set(keep); return out; }
 
   // =================================================================================================================
@@ -163,7 +169,7 @@ export class Film {
     const lift = 7 * (1 - sm(ph(t, T.seat))) + 34 * sm(ph(t, T.lift));
     const rodX = 10 * (1 - sm(ph(t, T.rodIn))) + 10 * sm(ph(t, T.rodOut));
     const M = new THREE.Matrix4().makeTranslation(0, 0, lift).multiply(this.Mt);
-    return { psi, M, anchor: { i: this.ws.i0, x: 0, z: this.RC, h: 0 }, lift, rodX };
+    return { psi, M, anchor: { i: this.ws.i0, x: 0, z: this.RC + this.tiltLift() * sm(ph(t, T.rodIn)), h: 0 }, lift, rodX };
   }
 
   // =================================================================================================================
@@ -296,7 +302,7 @@ export class Film {
     this.renderer.toneMappingExposure = this.exposure; this.renderer.render(this.scene, cam); this.camUsed = cam; this.renderer.toneMappingExposure = 1.0;
     x.drawImage(this.renderer.domElement, 0, 0, W, H);
     for (const f of this.post) f(x);
-    const cuts = [BLOCK.turret[0], BLOCK.base[0], BASE.meas1[1], BASE.meas2[0], BLOCK.first[0], BLOCK.torque[0], BLOCK.assess[0], TUR.form[0], AS.handle[0], AS.indicator[0], AS.cal[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
+    const cuts = [BLOCK.turret[0], BLOCK.base[0], ...BASE.st.slice(1).map((q) => q[0]), BLOCK.first[0], BLOCK.torque[0], BLOCK.assess[0], TUR.form[0], AS.handle[0], AS.indicator[0], AS.cal[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
     const dip = Math.max(0, ...cuts.map((c) => win(t, c - 0.16, c + 0.16, 0.16, 0.16))); if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.fillStyle = '#02060d'; x.fillRect(0, 0, W, H); x.restore(); }
     for (const f of this.ov) f(x, cam);
     this.typography(t);
@@ -340,7 +346,7 @@ export class Film {
     // circular rotation arrows around the turret axis while the working part turns (direction of each turn)
     for (let i = 1; i < K.length; i++) { const dir = Math.sign(K[i][1] - K[i - 1][1]), a = win(t, K[i - 1][0], K[i][0], 0.12, 0.12); if (dir && a > 0.01) this.ov.push((x, c) => this.axisArrow(x, c, 9, 13.5, P.psi, dir, a)); }
     // plan view of the groove plane (same wire state): wrap, contact, released (springing back) part
-    const pa = win(t, TUR.rodIn[0], TUR.lift[0] + 0.3, 0.3, 0.25); if (pa > 0.01) this.ov.push((x) => this.turretPlan(x, S, P, t, pa));
+    const pa = win(t, TUR.groove[1] - 0.15, TUR.lift[0] + 0.3, 0.3, 0.25); if (pa > 0.01) this.ov.push((x) => this.turretPlan(x, S, P, t, pa));
     const mid = S[this.ws.i0].p.clone();
     this.ov.push((x, c) => this.tag(x, c, mid.clone().add(v3(0, 0, 4.2)), 'CENTRE FIXED', INK.blue, win(t, TUR.rodIn[1] - 0.1, TUR.rodOut[0], 0.2, 0.2)));
     const ga = win(t, TUR.groove[0] + 0.25, TUR.groove[1], 0.3, 0.25); if (ga > 0.01) this.ov.push((x) => this.groovePanel(x, ga));
@@ -418,7 +424,10 @@ export class Film {
     x.textAlign = 'center'; x.fillStyle = INK.blue; x.font = `800 30px ${F}`; x.fillText('0.022″ GROOVE', cx, cy + 0.52 * sc + 62);
     x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 22px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '2px';
     x.fillText('SECTION THROUGH THE GROOVE · AUTHOR STL', cx, cy - phh / 2 + 40);
-    x.textAlign = 'left'; x.fillText('WIRE 0.019 × 0.025″', cx + 0.55 * sc, cy + 0.05 * sc); x.fillText('FLOOR ∥ AXIS · 0°', cx + 0.55 * sc, cy + 0.05 * sc + 34);
+    const gT = sm(ph(this._t, TUR.rodIn)), tl = Math.abs(m.deg);
+    x.textAlign = 'left'; x.fillText('WIRE 0.019 × 0.025″', cx + 0.55 * sc, cy + 0.05 * sc);
+    x.fillStyle = gT > 0.5 ? INK.blue : 'rgba(235,242,255,0.8)'; x.fillText(gT > 0.02 ? `LOCKS DIAGONALLY · ${tl.toFixed(1)}°` : 'BEFORE THE ROD · 0°', cx + 0.55 * sc, cy + 0.05 * sc + 34);
+    if (gT > 0.5) { x.textAlign = 'center'; x.fillStyle = 'rgba(235,242,255,0.72)'; x.font = `700 20px ${F}`; x.fillText('.019·cos7° + .025·sin7° = .0219″ < .022″ · NOMINAL GEOMETRY', cx, cy + phh / 2 - 22); }
     x.restore();
   }
   /** amber circular arrow around the drum axis (X) at axial position ax, radius r; dir +1 = wrap direction */
@@ -521,8 +530,8 @@ export class Film {
   }
   // ---------------- BASE TORQUE: measure -> correct (zone A ops, top view) -> measure ----------------
   renderBase(t) {
-    if (t < BASE.meas1[1]) return this.renderAxial({ t, tState: BASE.meas1[0], h: -1, d: TEETH_SIGMA[41], mode: 'base0', a: win(t, BASE.meas1[0], BASE.meas1[1], 0.3, 0.2) });
-    if (t >= BASE.meas2[0]) return this.renderAxial({ t, tState: BASE.meas2[0], h: -1, d: TEETH_SIGMA[41], mode: 'base7', a: win(t, BASE.meas2[0], BLOCK.base[1] + 0.3, 0.25, 0.2) });
+    const st = BASE.st.find((q) => t < q[1]) || BASE.st[BASE.st.length - 1], [a0, a1, k, h] = st; this._st = st;
+    return this.renderAxial({ t, tState: a0, h, d: TEETH_SIGMA[k], mode: 'check7', win: [a0, a1], a: win(t, a0, a1 + 0.3, 0.25, 0.2) });
     return this.renderTorque(t);
   }
   // ---------------- PRACTICAL TORQUE ASSESSMENT: replay of the canine +5 step with the pliers themselves ----------------
@@ -604,7 +613,7 @@ export class Film {
     if (op) { const pl = this.placeTQ(op, S, op.t0 + u * op.dur, tqOpt); if (u >= 0.999) this.pT.visible = false; plier = this.pT; jawClosed = u >= TQ_PH.close[1] - 0.02 && u < TQ_PH.release[0]; d = ZONES[op.z].b;
 }
     else { // measuring plier closed flat on the wire (no load)
-      const wd = wnd || (mode === 'base0' ? BASE.meas1 : [BASE.meas2[0], BLOCK.base[1]]), f = frameAtS(S, h * d), k = win(t, wd[0] + 0.1, wd[1] + 0.4, 0.35, 0.3);
+      const wd = wnd, f = frameAtS(S, h * d), k = win(t, wd[0] + 0.1, wd[1] + 0.4, 0.35, 0.3);
       this.rig(this.pT, f.p, f.eb.clone().multiplyScalar(h), f.en.clone().negate(), { splay: SPLAY, back: 9 * (1 - k), open: 2 * this.pT.alpha * (1 - sm((k - 0.4) / 0.6)) }); plier = this.pT; jawClosed = k > 0.999; }
     const cutD = d + this.pT.faceW + 0.45, i = S.reduce((bi, q, j) => (Math.abs(q.s - h * cutD) < Math.abs(S[bi].s - h * cutD) ? j : bi), 0), f = S[i];
     const nK = f.t.clone().multiplyScalar(-h), pl1 = new THREE.Plane(nK, -nK.dot(f.p) + 0.004), pl2 = new THREE.Plane(nK.clone().negate(), nK.dot(f.p) + 1.2);
@@ -644,7 +653,8 @@ export class Film {
       line(jaw, '#ffffff', 4);
       if (mode === 'base0') { line(7, INK.blue, 3, [5, 7]); T(`MEASURED ${(Math.abs(m.deg) < 0.05 ? 0 : m.deg).toFixed(1)}°  ·  TARGET 7°`, 1440, '#ffffff', 46); T('0° FLOOR IN THIS MODEL · CORRECT WITH PLIERS', 1520, INK.amber, 24, 700); }
       else if (mode === 'cal20') { line(20, ZCOL[20], 3, [5, 7]); T(`MEASURED ${m.deg.toFixed(1)}°  ·  TARGET 20°`, 1440, ZCOL[20], 46); T('2ND PREMOLAR · CALIBRATED ANGLE SCALE', 1520, 'rgba(235,242,255,0.8)', 24, 700); }
-      else { T(`MEASURED ${m.deg.toFixed(1)}°  ·  BASE CONFIRMED`, 1440, INK.blue, 46); T('INCISOR SEGMENT · BOTH HALVES', 1520, 'rgba(235,242,255,0.8)', 24, 700); }
+      else { line(TUR_TQ, INK.blue, 3, [5, 7]); const [, , k, h] = this._st, q = h < 0 ? 4 : 3, nm = { 41: 'CENTRAL INCISOR', 44: '1ST PREMOLAR', 46: '1ST MOLAR' }[k];
+        T(`MEASURED ${m.deg.toFixed(1)}°  ·  FROM THE TURRET`, 1440, INK.blue, 38); T(`${q}${k % 10} · ${nm} · READ ONLY · NO TWIST`, 1520, 'rgba(235,242,255,0.8)', 24, 700); }
     }
     { const A = project(cam, c3.clone().addScaledVector(f.n0, 0.95).addScaledVector(f.b0, -0.3), W, H); x.fillStyle = INK.blue; x.font = `800 22px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText('ARCH PLANE · 0°', A.x, A.y); }
     if (mode === 'measure') { const ta = win(u, 0.2, 0.74, 0.04, 0.04); if (ta > 0.01) { x.save(); x.globalAlpha = a * ta; x.font = `800 26px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = '3px'; const s2 = 'TWIST PLIER · JAWS', w2 = x.measureText(s2).width + 34; x.fillStyle = 'rgba(6,14,30,0.82)'; x.beginPath(); x.roundRect(W / 2 + 60 - w2 / 2, 560 - 24, w2, 48, 12); x.fill(); x.fillStyle = INK.amber; x.fillText(s2, W / 2 + 61, 561); x.restore(); } }
@@ -848,12 +858,11 @@ export class Film {
       T('SS 0.019 × 0.025″ · ONE WIRE', 30, 1640, { a: win(t, 0.6, 3.0, 0.3, 0.25), w: 700, sp: 3, color: INK.sub }); return; }
     if (t >= OUTRO_T0) return;
     const blk = Object.entries(BLOCK).find(([, [a, b]]) => t >= a && t < b)[0], [b0, b1] = BLOCK[blk], aB = win(t, b0 + 0.05, b1, 0.3, 0.25);
-    const head = { turret: ['TURRET FORMING', 'TASK-TYPE TURRET · 0.022″ GROOVE'], base: ['BASE TORQUE CHECK', 'TARGET 7° · MEASURE, THEN CORRECT'], first: ['FIRST-ORDER BENDS', 'BONWILL–HAWLEY CARD · TWEED PLIER'],
+    const head = { turret: ['TURRET FORMING', '.019 × .025 SS · 0.022″ GROOVE · 7° BUILT IN'], base: ['BASE TORQUE CHECK', '7° FROM THE TURRET · CHECK ONLY'], first: ['FIRST-ORDER BENDS', 'BONWILL–HAWLEY CARD · TWEED PLIER'],
       torque: ['PROGRESSIVE TORQUE', 'TWO TWEED ARCH TORQUING PLIERS'], assess: ['CHECK THE TORQUE', 'WITH THE TWEED PLIERS THEMSELVES'], check: ['FINAL CHECK', 'THE WHOLE ARCH'], clinic: ['CLINICAL APPLICATION', 'TUBES · SLOTS · PLAY'] }[blk];
     T(head[0], 54, 330, { a: aB, sp: 5 });
     let sub = head[1], subA = aB;
     if (blk === 'turret') { const sg = this.psiSeg(t), nm = ['', 'TURN ONE WAY · RIGHT HALF WRAPS', 'TURN BACK · LEFT HALF WRAPS', 'FURTHER · RIGHT HALF', 'FURTHER · LEFT HALF', 'BACK TO ZERO · ONE CONTINUOUS ARCH']; if (sg >= 1 && sg <= 5) sub = nm[sg]; else if (sg > 5 && t < TUR.form[0]) sub = 'ROD RETRACTED · ARCH LIFTED OUT'; if (t >= TUR.form[0]) sub = 'FORM CHECK · CARD LINE AS REFERENCE'; }
-    if (blk === 'base' && t >= BASE.meas1[1] && t < BASE.meas2[0]) { const op = this.tqOp(t); if (op) sub = `INCISORS · +7° · ${op.half < 0 ? 'RIGHT' : 'LEFT'} HALF`; }
     if (blk === 'first') { const op = this.foOp(t) || FO_OPS.find((o) => t < o.t0); if (op && t >= FO_IN[1] - 0.2 && t < FO_CHECK[0]) sub = `${op.step} · ${op.name}`; }
     if (blk === 'torque') { const op = this.tqOp(t); const nm = { B: 'CANINES + 1ST PREMOLARS · 7° + 5° = 12°', C: '2ND PREMOLARS + MOLARS · 12° + 8° = 20°' }; if (op) sub = nm[op.z]; if (t >= TQ_DIST[0]) sub = 'TORQUE DISTRIBUTION · BOTH HALVES'; }
     if (blk === 'assess') { const A = AS; sub = t < A.zoom[0] ? 'HOLD + TWIST · CANINE STEP (+5°)' : t < A.release[0] ? 'THE FLAT FACES TURN' : t < A.handle[0] ? 'RELEASE · TWIST PLIER OFF' : t < A.indicator[0] ? 'FREE PART vs HANDLE OF THE HOLD PLIER' : t < A.cal[0] ? 'TORQUE INDICATOR ON THE BEAK' : '20° ZONE · CALIBRATED SCALE'; }
@@ -862,7 +871,7 @@ export class Film {
     const chips = [];
     if (blk === 'turret') {
       chips.push([TUR.groove[0] + 0.1, TUR.rodIn[0], 'SEAT THE WIRE EDGEWISE IN THE GROOVE']);
-      chips.push([TUR.rodIn[0], TUR.psi[0][0] + 0.2, 'GUIDE ROD OVER THE MIDPOINT']);
+      chips.push([TUR.rodIn[0], TUR.psi[0][0] + 0.2, 'ROD PRESSES · THE WIRE LOCKS AT 7°']);
       chips.push([TUR.psi[0][0] + 0.2, TUR.psi[1][0], 'THE ROD ROLLS THE WIRE ONTO THE DRUM']);
       chips.push([TUR.psi[1][0], TUR.psi[2][0], 'NO FLIP · NO RE-SEATING · SAME AXIS']);
       chips.push([TUR.psi[2][0], TUR.psi[4][0], 'EACH TURN FORMS MORE OF THE ARCH']);
@@ -871,9 +880,10 @@ export class Film {
       chips.push([TUR.form[0] + 0.2, BLOCK.turret[1], 'SLIGHTLY WIDER THAN THE CARD · ENDS DISTAL']);
     }
     if (blk === 'base') {
-      chips.push([BASE.meas1[0] + 0.1, BASE.meas1[1], 'ORTHOGRAPHIC · ALONG THE WIRE AXIS']);
-      for (const op of TQ_OPS.filter((o) => o.base)) { const b = op.t0 + TQ_PH.twist[0] * op.dur, e = op.t0 + op.dur; chips.push([op.t0 + 0.05, b, 'HOLD AT THE MIDLINE · TWIST DISTAL']); chips.push([b, e - 0.1, 'ROTATE ABOUT THE WIRE AXIS']); }
-      chips.push([BASE.meas2[0] + 0.1, BLOCK.base[1], 'JAWS FLAT ON THE WIRE · READ THE JAWS']);
+      const S0 = BASE.st;
+      chips.push([S0[0][0] + 0.1, S0[1][0], 'JAWS FLAT ON THE WIRE · READ THE JAWS']);
+      chips.push([S0[1][0], S0[3][0], 'SAME 7° ALONG THE WHOLE ARCH']);
+      chips.push([S0[3][0], BLOCK.base[1], 'NO SEPARATE TORQUE STEP']);
     }
     if (blk === 'first') {
       chips.push([FO_IN[0] + 0.2, FO_IN[1], 'WIRE ON THE CARD · TEETH OUTLINED']);

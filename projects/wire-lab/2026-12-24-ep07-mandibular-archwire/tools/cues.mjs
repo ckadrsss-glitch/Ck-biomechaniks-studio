@@ -8,11 +8,10 @@ add(0, 'shimmer'); add(1.5, 'hit');
 add(BLOCK.turret[0], 'whoosh'); add(TUR.seat[1] - 0.1, 'clack'); add(TUR.rodIn[0], 'slide'); add(TUR.rodIn[1] - 0.05, 'grip');
 const K = TUR.psi; for (let i = 1; i < K.length; i++) { const r = [K[i - 1][0], K[i][0]]; add(r[0], 'ratchet', { dur: r[1] - r[0] }); add(r[0], 'bend', { dur: r[1] - r[0], big: i < K.length - 1 }); }
 add(K[K.length - 1][0] - 0.2, 'release'); add(TUR.form[0], 'sweep'); add(TUR.form[0] + 0.5, 'tick'); add(TUR.rodOut[0], 'slide'); add(TUR.lift[0], 'whoosh');
-// base torque check: measure, two twists, measure
-add(BLOCK.base[0], 'sweep'); add(BASE.meas1[0] + 0.45, 'grip'); add(BASE.meas1[0] + 0.6, 'tick'); add(BASE.meas2[0] + 0.3, 'grip'); add(BASE.meas2[0] + 0.45, 'tick');
+// base torque check (7 deg from the turret): jaws close flat on the wire at 4 stations, read only
+add(BLOCK.base[0], 'sweep'); for (const [a0] of BASE.st) { add(a0 + 0.4, 'grip'); add(a0 + 0.55, 'tick'); }
 const tq = (o) => { const T = (f) => o.t0 + f * o.dur; add(T(TQ_PH.approach[0]), 'slide', { soft: true }); add(T(TQ_PH.close[0]), 'grip'); add(T(TQ_PH.close[0]) + 0.08, 'grip');
   add(T(TQ_PH.twist[0]), 'bend', { dur: (TQ_PH.twist[1] - TQ_PH.twist[0]) * o.dur }); add(T(TQ_PH.release[0]), 'release'); };
-for (const o of TQ_OPS.filter((o) => o.base)) tq(o);
 // first order on the card
 add(FO_IN[0], 'whoosh'); add(FO_IN[0] + 0.5, 'clack');
 for (const o of FO_OPS) { const T = (f) => o.t0 + f * o.dur; add(T(FO_PH.approach[0]), 'slide', { soft: true }); add(T(FO_PH.close[0]), 'grip'); add(T(FO_PH.bend[0]), 'bend', { dur: (FO_PH.bend[1] - FO_PH.bend[0]) * o.dur }); add(T(FO_PH.open[0]), 'release'); }
