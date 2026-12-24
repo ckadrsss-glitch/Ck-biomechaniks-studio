@@ -19,8 +19,9 @@ F = pathlib.Path(__file__).resolve().parents[1] / 'assets/arch7.json'
 J = json.loads(F.read_text())
 DS = J['ds']; IN = 25.4
 RC = 8.93 + 0.025 * IN / 2              # wire centreline radius in groove #3 (floor r 8.93, author STL v1)
-PHI = np.deg2rad(60.0)                  # wrap angle per half (DESIGN, <= 85 deg so the wrapped half lifts off the drum)
-C_SB = 0.65                             # residual / drum curvature after release (SPRINGBACK, SCHEMATIC: not measured)
+PHI = np.deg2rad(146.0)                 # wrap angle per half, reached in growing alternate rotations (V3: full U-form)
+C_SB = 0.38                             # residual / drum curvature after release (SPRINGBACK, SCHEMATIC: not measured);
+                                        # chosen so the released arch is slightly wider than the card line (V3 brief)
 CARD_GAP = 0.25
 W = {'W1': (0.7, 6.5), 'W2': (7.0, 13.0), 'W3a': (20.4, 21.6), 'W3b': (22.6, 23.8), 'W4a': (38.6, 39.8), 'W4b': (41.0, 42.2)}
 TEETH = ['41', '42', '43', '44', '45', '46']
