@@ -1,6 +1,6 @@
 // EP07 sound cues from the film timeline (each sound on a visual event): node tools/cues.mjs -> outputs/wire-lab/ep07/audio/cues.json
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
-import { DURATION, OUTRO_T0, BLOCK, TUR, BASE, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, TQ_OPS, TQ_PH, MEAS, AS, FC, CL } from '../src/timeline.js';
+import { DURATION, OUTRO_T0, BLOCK, TUR, BASE, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, TQ_OPS, TQ_PH, MEAS, AS, READ, FC, CL } from '../src/timeline.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const c = [], add = (t, kind, extra = {}) => c.push({ t: +t.toFixed(3), kind, ...extra });
 add(0, 'shimmer'); add(1.5, 'hit');
@@ -19,7 +19,7 @@ add(FO_CHECK[0], 'tick'); add(FO_CHECK[0] + 0.2, 'tick');
 // progressive torque: two pliers
 add(TQ_IN[0], 'whoosh'); for (const o of TQ_OPS.filter((o) => !o.base)) tq(o); add(TQ_DIST[0], 'sweepUp');
 // how to measure: slow replay (grip, twist, release) on the knot times
-const M = MEAS.knots; add(BLOCK.assess[0], 'sweep'); add(M[1][0] - 0.3, 'grip'); add(M[1][0] - 0.22, 'grip'); add(M[1][0], 'bend', { dur: M[2][0] - M[1][0] }); add(M[2][0] + 0.1, 'release'); add(AS.handle[0], 'sweep'); add(AS.handle[0] + 0.6, 'tick'); add(AS.cal[0], 'sweep'); add(AS.cal[0] + 0.5, 'grip'); add(AS.cal[0] + 0.7, 'tick');
+const M = MEAS.knots; add(BLOCK.assess[0], 'sweep'); add(M[1][0] - 0.3, 'grip'); add(M[1][0] - 0.22, 'grip'); add(M[1][0], 'bend', { dur: M[2][0] - M[1][0] }); add(M[2][0] + 0.1, 'release'); add(AS.read[0], 'sweep'); for (const r of READ) { add(r[0] + 0.15, 'grip'); add(r[0] + 0.45, 'tick'); } add(AS.sign[0], 'sweep'); add(AS.sign[0] + 0.6, 'tick');
 add(BLOCK.check[0], 'whoosh'); add(FC.down[1], 'clack'); add(FC.list[0] + 0.2, 'tick'); add(FC.sections[0], 'shimmer');
 add(BLOCK.clinic[0], 'whoosh'); add(CL.tubes[0] + 0.1, 'tubeslide', { dur: CL.tubes[1] - CL.tubes[0] - 0.2 }); add(CL.slots[1] - 0.15, 'slot'); add(CL.slots[1] - 0.05, 'slot'); add(CL.section[0], 'sweep');
 add(OUTRO_T0, 'outro');

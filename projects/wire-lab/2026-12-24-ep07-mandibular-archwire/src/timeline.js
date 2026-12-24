@@ -4,7 +4,9 @@
 // alternate turns of growing amplitude; reworked grip loupes; practical torque assessment with the pliers.
 // V4: 7 deg base torque formed in the turret (check only). V5: slower first-order steps with labelled loupes, base check
 // in frontal + lateral segments, torque reading on one calibrated zero plane (no indicator marks), ortho final check,
-// clinic section: play -> contact -> couple, lingual crown moment on the tooth.
+// clinic section: play -> contact -> couple, lingual crown moment on the tooth. V6: author's sign convention on screen
+// (lingual crown = NEGATIVE: -7 / -12 / -20; internal theta+ stays lingual crown), reading on the INSTRUMENT scale
+// (0 = plier axis, arch plane on the target mark), two-sided scale, positive vs negative torque on two tooth sections.
 import { clamp01, smooth, easeInOut, easeOut, lerp } from '../../../../legacy/ck-biomechanics-3d/ck-core/web/ease.js';
 export { clamp01, smooth, easeInOut, easeOut, lerp };
 export const win = (t, a, b, fi = 0.25, fo = 0.25) => Math.min(smooth((t - a) / fi), 1 - smooth((t - (b - fo)) / fo));
@@ -26,11 +28,11 @@ export const TUR = {
 export const TUR_TQ = 7;                 // deg, author's methodology (nominal play angle of .019x.025 in .022 = 7.2 deg)
 export const BASE = { st: [[15.2, 16.6, 41, -1], [16.6, 18.0, 46, -1], [18.0, 19.4, 46, +1]] };
 // FIRST-ORDER BENDS on the arch card: one half (patient right) then the other; each op = grip -> plier motion -> shape
-export const FO_IN = [19.4, 20.0], FO_CHECK = [32.8, 33.3];
+export const FO_IN = [19.4, 20.0], FO_CHECK = [32.5, 33.3];
 export const FO_ORDER = [['W1', 'STEP 01', 'INCISAL CURVATURE'], ['W2', 'STEP 02', 'CANINE CURVATURE'], ['W3a', 'STEP 03', 'PREMOLAR OFFSET'], ['W3b', 'STEP 03', 'PREMOLAR OFFSET'], ['W4a', 'STEP 04', 'FIRST MOLAR OFFSET'], ['W4b', 'STEP 04', 'FIRST MOLAR OFFSET']];
 export const FO_OPS = [
   ...FO_ORDER.map(([w, st, name], i) => ({ win: w, step: st, name, half: -1, t0: 20.0 + i * 1.55, dur: 1.55 })),
-  ...FO_ORDER.map(([w, st, name], i) => ({ win: w, step: st, name, half: +1, t0: 29.5 + i * 0.55, dur: 0.55 })),
+  ...FO_ORDER.map(([w, st, name], i) => ({ win: w, step: st, name, half: +1, t0: 29.5 + i * 0.5, dur: 0.5 })),
 ];
 export const FO_PH = { approach: [0, 0.18], close: [0.18, 0.3], bend: [0.3, 0.65], open: [0.65, 0.77], retreat: [0.77, 1.0] };
 // TORQUE: two Tweed pliers, HOLD (fixed) + TWIST (rotates about the local long axis), twist zone between their jaws.
@@ -47,8 +49,11 @@ export const OVERTWIST = 0.3;           // SCHEMATIC springback allowance: handl
 // overview -> close-up of the twist (flat faces turn) -> release, TWIST removed, HOLD stays -> handle method (view along
 // the wire) -> torque indicator marks 5/10/15 on the HOLD beak -> 20 deg zone on a separate calibrated scale.
 // knots: block time -> op phase u
-export const MEAS = { op: 0, knots: [[40.1, 0.0], [41.4, 0.3], [43.4, 0.62], [44.2, 0.75], [44.7, 1.0], [48.7, 1.0]] };
-export const AS = { overview: [40.1, 41.4], zoom: [41.4, 43.4], release: [43.4, 44.7], handle: [44.7, 47.0], cal: [47.0, 48.7] };
+export const MEAS = { op: 0, knots: [[40.1, 0.0], [41.1, 0.3], [42.5, 0.62], [43.0, 0.75], [43.3, 1.0], [48.7, 1.0]] };
+export const AS = { overview: [40.1, 41.1], zoom: [41.1, 42.5], release: [42.5, 43.3], read: [43.3, 47.1], sign: [47.1, 48.7] };
+// HOW TO READ (V6): reading plier closed flat on the finished wire, view along the wire (orthographic); scale fixed to
+// the plier (0 = central axis, midway between the handles); the arch plane falls on the mark. [t0, t1, tooth, |target|]
+export const READ = [[43.3, 44.0, 41, 0], [44.0, 45.0, 41, 7], [45.0, 46.0, 43, 12], [46.0, 47.1, 45, 20]];
 // FINAL CHECK + CLINIC
 export const FC = { down: [48.7, 49.2], list: [49.0, 50.3], cam: [50.1, 51.2], sections: [50.6, 52.5] };
 export const CL = { show: [52.5, 52.9], tubes: [52.9, 53.8], slots: [53.8, 54.6], section: [54.6, 57.1] };

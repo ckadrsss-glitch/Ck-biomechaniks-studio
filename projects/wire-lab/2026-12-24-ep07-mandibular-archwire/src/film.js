@@ -21,13 +21,17 @@ import { project } from '/engines/wire-lab/overlay.js';
 import { Wire3, playAngle } from '/projects/wire-lab/2026-12-23-ep06-finishing-bends/src/wire6.js';
 import { Arch7, TEETH, TUBES, WIRE, SLOT, brW, brH } from './arch7.js';
 import { WireState, winFn, frameAtS, measuredTorque } from './wire7.js';
-import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, BASE, TUR_TQ, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, MEAS, measU, AS, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, BASE, TUR_TQ, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, MEAS, measU, AS, READ, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const INK = { blue: '#4AA3FF', dim: '#2478C7', amber: '#FF9A3C', teal: '#2DD4BF', red: '#E56B52', white: '#ffffff', sub: 'rgba(235,242,255,0.80)' };
 const ZCOL = { 7: '#4AA3FF', 12: '#2DD4BF', 20: '#FF9A3C' };
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sm = (x) => smooth(clamp01(x));
+// author's sign convention on screen (V6): lingual crown torque = NEGATIVE. Internal theta+ = lingual crown, so the
+// displayed value is -theta. SG(7.04, 1) -> '−7.0°'
+const SG = (v, n = 0) => { const r = +(-v).toFixed(n); return `${r < 0 ? '−' : r > 0 ? '+' : ''}${Math.abs(r).toFixed(n)}°`; };
+const SL = (L) => (L === 0 ? '0°' : `${L < 0 ? '−' : '+'}${Math.abs(L)}°`);
 const XG = -4.99;                                   // groove #3 centre on the drum axis (author STL v1)
 const GROOVE = { floorR: 8.93, width: 0.549 };      // measured, assets/instruments/ck-turret/README.md
 const ROD = { r: 1.32, R: 10.95 };
@@ -302,7 +306,7 @@ export class Film {
     this.renderer.toneMappingExposure = this.exposure; this.renderer.render(this.scene, cam); this.camUsed = cam; this.renderer.toneMappingExposure = 1.0;
     x.drawImage(this.renderer.domElement, 0, 0, W, H);
     for (const f of this.post) f(x);
-    const cuts = [BLOCK.turret[0], BLOCK.base[0], ...BASE.st.slice(1).map((q) => q[0]), BLOCK.first[0], BLOCK.torque[0], BLOCK.assess[0], TUR.form[0], AS.handle[0], AS.cal[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
+    const cuts = [BLOCK.turret[0], BLOCK.base[0], ...BASE.st.slice(1).map((q) => q[0]), BLOCK.first[0], BLOCK.torque[0], BLOCK.assess[0], TUR.form[0], AS.read[0], AS.sign[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
     const dip = Math.max(0, ...cuts.map((c) => win(t, c - 0.16, c + 0.16, 0.16, 0.16))); if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.fillStyle = '#02060d'; x.fillRect(0, 0, W, H); x.restore(); }
     for (const f of this.ov) f(x, cam);
     this.typography(t);
@@ -426,8 +430,8 @@ export class Film {
     x.fillText('SECTION THROUGH THE GROOVE · AUTHOR STL', cx, cy - phh / 2 + 40);
     const gT = sm(ph(this._t, TUR.rodIn)), tl = Math.abs(m.deg);
     x.textAlign = 'left'; x.fillText('WIRE 0.019 × 0.025″', cx + 0.55 * sc, cy + 0.05 * sc);
-    x.fillStyle = gT > 0.5 ? INK.blue : 'rgba(235,242,255,0.8)'; x.fillText(gT > 0.02 ? `SECTION TILTS · ${tl.toFixed(1)}°` : 'BEFORE THE ROD · 0°', cx + 0.55 * sc, cy + 0.05 * sc + 34);
-    if (gT > 0.5) { const yT = cy - phh / 2 - 70; x.textAlign = 'center'; x.fillStyle = 'rgba(4,10,24,0.9)'; x.beginPath(); x.roundRect(cx - 330, yT - 40, 660, 82, 16); x.fill(); x.fillStyle = INK.blue; x.font = `800 30px ${F}`; x.fillText('TARGET BASE TORQUE — 7°', cx, yT - 2); x.fillStyle = 'rgba(235,242,255,0.65)'; x.font = `700 17px ${F}`; x.fillText('DEMONSTRATION TARGET · INSTRUMENT NOT CALIBRATED', cx, yT + 28); }
+    x.fillStyle = gT > 0.5 ? INK.blue : 'rgba(235,242,255,0.8)'; x.fillText(gT > 0.02 ? `SECTION TILTS · ${SG(tl, 1)}` : 'BEFORE THE ROD · 0°', cx + 0.55 * sc, cy + 0.05 * sc + 34);
+    if (gT > 0.5) { const yT = cy - phh / 2 - 70; x.textAlign = 'center'; x.fillStyle = 'rgba(4,10,24,0.9)'; x.beginPath(); x.roundRect(cx - 330, yT - 40, 660, 82, 16); x.fill(); x.fillStyle = INK.blue; x.font = `800 30px ${F}`; x.fillText('BASE TORQUE — TARGET −7°', cx, yT - 2); x.fillStyle = 'rgba(235,242,255,0.65)'; x.font = `700 17px ${F}`; x.fillText('DEMONSTRATION TARGET · INSTRUMENT NOT CALIBRATED', cx, yT + 28); }
     x.restore();
   }
   /** amber circular arrow around the drum axis (X) at axial position ax, radius r; dir +1 = wrap direction */
@@ -553,12 +557,11 @@ export class Film {
   }
   renderAssess(t) {
     const op = TQ_OPS[MEAS.op], u = measU(t), Z = ZONES[op.z], h = op.half, A = AS;
-    if (t >= A.cal[0]) return this.renderAxial({ t, tState: BLOCK.torque[1] - 1e-3, h: -1, d: TEETH_SIGMA[45], mode: 'cal20', a: win(t, A.cal[0], BLOCK.assess[1] + 0.3, 0.25, 0.2), win: [A.cal[0], BLOCK.assess[1]] });
+    if (t >= A.read[0]) return this.renderRead(t);
     const tS = op.t0 + u * op.dur; this.stateAt(tS); const S = this.cardSamples(LIFT_TQ); this.wire.update(S); this.S = S;
     const pl = this.placeTQ(op, S, tS, { holdStays: t >= A.release[0], splayH: 0, splayT: 2 * SPLAY }); this.tqPl = pl; if (u >= 0.999) this.pT.visible = false;
     if (!this._reads) this.makeReads();
-    if (t >= A.handle[0]) return this.renderHandle(t, op, S, pl, 'handle');
-    if (t >= A.zoom[0]) return this.renderAxial({ t, tState: tS, h, op, u, mode: 'measure', a: win(t, A.zoom[0], A.handle[0] + 0.2, 0.3, 0.15), tqOpt: { holdStays: t >= A.release[0], splayH: 0, splayT: 2 * SPLAY } });
+    if (t >= A.zoom[0]) return this.renderAxial({ t, tState: tS, h, op, u, mode: 'measure', a: win(t, A.zoom[0], A.read[0] + 0.2, 0.3, 0.15), tqOpt: { holdStays: t >= A.release[0], splayH: 0, splayT: 2 * SPLAY } });
     const mid = pl.fh.p.clone().lerp(pl.ft.p, 0.5), lab = pl.fh.n0.clone().setY(0).normalize(), along = pl.fh.t.clone().multiplyScalar(h);
     const z = sm(ph(t, [A.zoom[0] - 0.3, A.zoom[0] + 0.5]));
     const tg = mid.clone().addScaledVector(lab, lerp(9, 0.6, z)).add(v3(0, lerp(0, 0.2, z), 0));
@@ -623,6 +626,82 @@ export class Film {
     });
     return cam;
   }
+
+  /** HOW TO READ (V6): reading plier closed flat on the finished wire, orthographic view along the wire. The scale is
+   *  FIXED TO THE PLIER: 0 = its central axis (midway between the handles), two-sided -20..+20. The arch plane falls on
+   *  the mark = the torque of the wire (author's sign: lingual crown negative). Handle edges = approximate guides only
+   *  (measured on this model, not calibrated). Then: positive vs negative torque on two sections of a lower tooth. */
+  renderRead(t) {
+    const sgn = t >= AS.sign[0], r = sgn ? READ[READ.length - 1] : (READ.find((q) => t < q[1]) || READ[READ.length - 1]), [r0, r1, k, tgt] = r, h = -1;
+    this.stateAt(BLOCK.torque[1] - 1e-3); const S = this.cardSamples(LIFT_TQ); this.wire.update(S); this.S = S; this.pT.visible = false; this.pF && (this.pF.visible = false);
+    const sg = h * TEETH_SIGMA[k], f0 = frameAtS(S, sg), cl = sgn ? 1 : sm(ph(t, [r0 + 0.02, r0 + 0.35]));
+    this.rig(this.pH, f0.p, f0.eb.clone().multiplyScalar(h), f0.en.clone().negate(), { splay: 0, back: 4 * (1 - cl), open: 2 * this.pH.alpha * (1 - cl) }); this.pH.updateMatrixWorld(true);
+    const cutD = TEETH_SIGMA[k] + this.pH.faceW + 0.45, i = S.reduce((bi, q, j) => (Math.abs(q.s - h * cutD) < Math.abs(S[bi].s - h * cutD) ? j : bi), 0), f = S[i];
+    const nK = f.t.clone().multiplyScalar(-h); this.M.wire.clippingPlanes = [new THREE.Plane(nK, -nK.dot(f.p) + 0.004), new THREE.Plane(nK.clone().negate(), nK.dot(f.p) + 1.2)];
+    const m = measuredTorque(this.wire, f.s), c3 = m.c, ang = (p) => { const q = p.clone().sub(c3); return Math.atan2(q.dot(f.b0), q.dot(f.n0)) / D2R; };
+    const Zp = v3().setFromMatrixColumn(this.pH.matrix, 2).normalize().negate(), axis = Math.atan2(Zp.dot(f.b0), Zp.dot(f.n0)) / D2R;
+    if (cl > 0.999) this._jawQA = { jaw: +axis.toFixed(3), wire: +m.deg.toFixed(3), mode: `read${tgt}` };
+    if (!this._hdlR) { const res = []; for (const L of [this.pH.upper, this.pH.lower]) { const v = []; L.traverse((o) => { if (!o.isMesh) return; const pa = o.geometry.attributes.position, V = v3(); for (let j = 0; j < pa.count; j += 2) { V.fromBufferAttribute(pa, j).applyMatrix4(o.matrixWorld); if (V.distanceTo(c3) > 45) v.push(ang(V) - axis); } });
+        if (v.length) { const mean = v.reduce((p, q) => p + q, 0) / v.length; res.push(mean > 0 ? { inner: Math.min(...v), outer: Math.max(...v) } : { inner: -Math.max(...v), outer: -Math.min(...v) }); } }
+      this._hdlR = res.length ? { inner: res.reduce((p, q) => p + q.inner, 0) / res.length, outer: res.reduce((p, q) => p + q.outer, 0) / res.length } : null; }
+    const Hd = this._hdlR, cam = this.ortho(f.t.clone().multiplyScalar(h), c3.clone().addScaledVector(Zp, 40), 118, Zp.clone()); this.exposure = 0.8;
+    const a = win(t, AS.read[0], BLOCK.assess[1] + 0.3, 0.25, 0.2), col = tgt ? ZCOL[tgt] : '#ffffff';
+    this.ov.push((x, cam2) => {
+      const dir = (deg) => v3().addScaledVector(f.n0, Math.cos(deg * D2R)).addScaledVector(f.b0, Math.sin(deg * D2R)), lp = (deg, rr) => project(cam2, c3.clone().addScaledVector(dir(deg), rr), W, H);
+      const ray = (deg, r0_, r1_, c, lw, dash = []) => { const A1 = lp(deg, r0_), B1 = lp(deg, r1_); x.strokeStyle = c; x.lineWidth = lw; x.setLineDash(dash); x.beginPath(); x.moveTo(A1.x, A1.y); x.lineTo(B1.x, B1.y); x.stroke(); x.setLineDash([]); };
+      const lab = (B, s2, c, dx = 0, dy = 0, px = 24) => { x.font = `800 ${px}px ${F}`; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s2, B.x + dx, B.y + dy); };
+      const T = (s2, y, c, px = 30, w = 800) => { x.fillStyle = c; x.font = `${w} ${px}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s2, W / 2, y); };
+      x.save(); x.globalAlpha = a; const Lr = 118, Rs = 66;
+      // handle edges (both sides, symmetric): approximate guides, no number
+      if (Hd) for (const sgn2 of [-1, 1]) for (const e of [Hd.inner, Hd.outer]) ray(axis + sgn2 * e, 0, Lr, 'rgba(255,154,60,0.55)', 2, [6, 6]);
+      // central axis of the plier = 0
+      ray(axis, 0, Lr, '#ffffff', 4, [10, 8]);
+      // two-sided scale fixed to the plier, all lines from the grip point (wire centre)
+      x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 3; x.beginPath(); for (let g = -23; g <= 23; g += 0.5) { const q = lp(axis + g, Rs); g === -23 ? x.moveTo(q.x, q.y) : x.lineTo(q.x, q.y); } x.stroke();
+      for (let g = -23; g <= 23; g++) { const big = [0, 7, 12, 20].includes(Math.abs(g)), A1 = lp(axis + g, Rs), B1 = lp(axis + g, Rs * (big ? 0.94 : 0.98)); x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = big ? 4 : 1.5; x.beginPath(); x.moveTo(A1.x, A1.y); x.lineTo(B1.x, B1.y); x.stroke();
+        if (big) { const hit = tgt && g === -tgt; lab(lp(axis + g, Rs * 1.07), SL(g), hit ? col : g === 0 ? '#ffffff' : 'rgba(235,242,255,0.75)', 0, 0, hit ? 30 : 22); } }
+      lab(lp(axis, Rs * 1.2), 'CENTRAL AXIS', '#ffffff', 0, 0, 20);
+      if (Hd) lab(lp(axis - Hd.outer - 4, Rs * 0.72), 'HANDLE EDGES ≈ GUIDES', INK.amber, -40, 0, 17);
+      if (tgt) { // the arch plane (reference of the arch, not of the plier) lands on the mark
+        const k2 = sm(ph(t, [r0 + 0.3, r0 + 0.6])); x.globalAlpha = a * k2; ray(0, 0, Lr, col, 6); lab(lp(0, Rs * 0.8), 'ARCH PLANE', col, 100, 0, 22);
+        x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); for (let g = 0; g <= 1.001; g += 0.05) { const q = lp(axis * (1 - g), Rs * 0.45); g ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.globalAlpha = a; }
+      x.fillStyle = 'rgba(4,10,24,0.86)'; x.beginPath(); x.roundRect(110, 1350, W - 220, 210, 22); x.fill();
+      if (!tgt) { T('0° = CENTRAL AXIS OF THE PLIER', 1420, '#ffffff', 40); T('MIDWAY BETWEEN THE HANDLES · BOTH SIDES SYMMETRIC', 1478, 'rgba(235,242,255,0.85)', 22, 700); T('JAWS CLOSED FLAT ON THE WIRE · NO TWIST · NO SLIP', 1525, 'rgba(235,242,255,0.6)', 20, 700); }
+      else { const zn = { 7: 'INCISORS', 12: 'CANINES + 1ST PREMOLARS', 20: '2ND PREMOLARS + MOLARS' }[tgt];
+        T(`ARCH PLANE ON ${SG(axis, 1)}`, 1428, col, 48); T(`${zn} · ${k} · TARGET ${SL(-tgt)}`, 1488, 'rgba(235,242,255,0.85)', 22, 700); T('HANDLE EDGES APPROXIMATE · READ THE ANGLE SCALE', 1530, 'rgba(235,242,255,0.6)', 18, 700); }
+      x.restore();
+      if (sgn) { const sa = win(t, AS.sign[0], BLOCK.assess[1] + 0.4, 0.3, 0.25); x.save(); x.globalAlpha = 0.93 * sa; x.fillStyle = '#050b18'; x.fillRect(0, 0, W, H); x.restore(); this.signPanel(x, sa, ph(t, [AS.sign[0] + 0.15, BLOCK.assess[1] - 0.2])); }
+    });
+    return cam;
+  }
+  /** POSITIVE vs NEGATIVE torque: the same lower-tooth section (45, clinic geometry), labial to the right, occlusal up.
+   *  Arrows and arc = moment ON THE TOOTH. Positive: labial crown / lingual root (clockwise here); negative: lingual
+   *  crown / labial root (counter-clockwise here). The sign is anatomical, not a screen side. */
+  signPanel(x, a, u) {
+    if (a <= 0.01) return; const C = this.secSlices('45').C, pts = C.tooth.flat(), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1])), z0 = Math.min(...pts.map((p) => p[0])), z1 = Math.max(...pts.map((p) => p[0]));
+    const sc = 560 / (y1 - y0), zc = (z0 + z1) / 2, yc = (y0 + y1) / 2, pa = sm(ph(u, [0.1, 0.5]));
+    const T2 = (s2, X, Yy, c, px = 20, w = 800) => { x.font = `${w} ${px}px ${F}`; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s2, X, Yy); };
+    x.save(); x.globalAlpha = a;
+    for (const [cx, pos] of [[285, true], [795, false]]) {
+      const cy = 1030, P = (p) => [cx + (p[0] - zc) * sc, cy - (p[1] - yc) * sc], hl = !pos, col = pos ? '#ffffff' : INK.blue;
+      x.fillStyle = 'rgba(4,10,24,0.9)'; x.strokeStyle = hl ? 'rgba(74,163,255,0.85)' : 'rgba(120,180,255,0.3)'; x.lineWidth = hl ? 4 : 2; x.beginPath(); x.roundRect(cx - 235, 560, 470, 900, 24); x.fill(); x.stroke();
+      T2(pos ? 'POSITIVE TORQUE (+)' : 'NEGATIVE TORQUE (\u2212)', cx, 612, col, 28); T2(pos ? 'LABIAL CROWN · LINGUAL ROOT' : 'LINGUAL CROWN · LABIAL ROOT', cx, 650, 'rgba(235,242,255,0.8)', 18, 700);
+      const draw = (segs, c, lw) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (const [p, q] of segs) { const A1 = P(p), B1 = P(q); x.moveTo(A1[0], A1[1]); x.lineTo(B1[0], B1[1]); } x.stroke(); };
+      draw(C.tooth, 'rgba(245,238,225,0.9)', 2.5); draw(C.base, 'rgba(180,186,195,0.9)', 2); draw(C.body, 'rgba(225,230,236,0.95)', 2.5);
+      const d = pos ? 1 : -1, yT = y1 - 0.12 * (y1 - y0), yR = y0 + 0.22 * (y1 - y0), mid = (yy) => { const q = pts.filter((p) => Math.abs(p[1] - yy) < 0.5); return q.length ? q.reduce((s2, p) => s2 + p[0], 0) / q.length : zc; };
+      x.globalAlpha = a * pa;
+      const arrow = (yy, dd, s2) => { const [X, Yy] = P([mid(yy), yy]); x.strokeStyle = INK.amber; x.lineWidth = 6; x.beginPath(); x.moveTo(X - dd * 34, Yy); x.lineTo(X + dd * 34, Yy); x.stroke(); x.fillStyle = INK.amber; x.beginPath(); x.moveTo(X + dd * 50, Yy); x.lineTo(X + dd * 28, Yy - 12); x.lineTo(X + dd * 28, Yy + 12); x.fill(); T2(s2, X, Yy - 22, INK.amber, 16); };
+      arrow(yT, d, d > 0 ? 'CROWN → LABIAL' : 'CROWN → LINGUAL'); arrow(yR, -d, d > 0 ? 'ROOT → LINGUAL' : 'ROOT → LABIAL');
+      // moment on the tooth: clockwise (positive) / counter-clockwise (negative) on this screen orientation
+      const [mx, my] = P([zc, yc + 0.08 * (y1 - y0)]), Rm = 92, a0 = pos ? -2.6 : -0.55, a1 = pos ? a0 + 4.0 : a0 - 4.0;
+      x.strokeStyle = INK.amber; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(mx, my, Rm, a0, a1, !pos); x.stroke();
+      const ex = mx + Rm * Math.cos(a1), ey = my + Rm * Math.sin(a1), tg = a1 + (pos ? Math.PI / 2 : -Math.PI / 2); x.fillStyle = INK.amber; x.beginPath(); x.moveTo(ex + 14 * Math.cos(tg), ey + 14 * Math.sin(tg)); x.lineTo(ex - 24 * Math.cos(tg - 0.5), ey - 24 * Math.sin(tg - 0.5)); x.lineTo(ex - 24 * Math.cos(tg + 0.5), ey - 24 * Math.sin(tg + 0.5)); x.fill();
+      x.globalAlpha = a;
+      x.fillStyle = 'rgba(255,255,255,0.65)'; x.font = `700 17px ${F}`; x.textAlign = 'left'; x.fillText('\u2190 LINGUAL', cx - 220, 1438); x.textAlign = 'right'; x.fillText('LABIAL \u2192', cx + 220, 1438); x.textAlign = 'center'; x.fillText('OCCLUSAL \u2191', cx, 690);
+    }
+    T2('MOMENT ON THE TOOTH · THIS EPISODE: NEGATIVE (\u2212)', W / 2, 1505, INK.blue, 24); T2('OTHER HALF: PLIERS MIRRORED · SAME ANATOMICAL DIRECTION', W / 2, 1545, 'rgba(235,242,255,0.8)', 19, 700);
+    x.restore();
+  }
   /** a reading taken on a scratch copy of the wire (deterministic, frame-order independent) */
   readAt(tState, s) { const keep = this.ws.clone(); this.stateAt(tState); this.ghost.update(this.cardSamples(LIFT_TQ)); const m = measuredTorque(this.ghost, s).deg; this.ws.copy(keep); return m; }
   /** orthographic view ALONG the local wire axis at a cut just distal of the measuring jaws; protractor with 0 on the arch plane */
@@ -653,10 +732,12 @@ export class Film {
     x.save(); x.globalAlpha = a;
     // cap of the cut wire = measured ring
     x.fillStyle = 'rgba(206,212,220,0.97)'; x.strokeStyle = '#ffffff'; x.lineWidth = 2.5; x.beginPath(); m.ring.forEach((p, i) => { const q = project(cam, p, W, H); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); }); x.closePath(); x.fill(); x.stroke();
-    // scale: arc -5 .. 25 deg, ticks every 1 deg, labels every 5 deg, zero on the arch plane
-    x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 3; x.beginPath(); for (let g = -5; g <= 25; g += 0.5) { const q = P(g, Rw); g === -5 ? x.moveTo(q.x, q.y) : x.lineTo(q.x, q.y); } x.stroke();
-    for (let g = -5; g <= 25; g++) { const big = [0, 7, 12, 20].includes(g), A = P(g, Rw), B = P(g, Rw * (big ? 0.88 : g % 5 === 0 ? 0.93 : 0.96)); x.lineWidth = big ? 3 : 1.5; x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke();
-      if (big) { const L = P(g, Rw * 1.14); x.fillStyle = g === 0 ? INK.blue : 'rgba(235,242,255,0.9)'; x.font = `800 ${g === 0 ? 34 : 26}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(`${g}°`, L.x, L.y); } }
+    // scale. check7 (V6): FIXED TO THE PLIER, 0 = plier axis (jaws flat on the wire), two-sided; the arch plane falls on
+    // the -7 mark. measure: zero on the arch plane, labels in the author's sign (lingual crown negative).
+    const inst = mode === 'check7', ref = inst ? jaw : 0, g0 = inst ? -23 : -5, g1 = inst ? 23 : 25;
+    x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 3; x.beginPath(); for (let g = g0; g <= g1; g += 0.5) { const q = P(ref + g, Rw); g === g0 ? x.moveTo(q.x, q.y) : x.lineTo(q.x, q.y); } x.stroke();
+    for (let g = g0; g <= g1; g++) { const big = [0, 7, 12, 20].includes(inst ? Math.abs(g) : g), A = P(ref + g, Rw), B = P(ref + g, Rw * (big ? 0.88 : g % 5 === 0 ? 0.93 : 0.96)); x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = big ? 3 : 1.5; x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke();
+      if (big) { const L = P(ref + g, Rw * 1.14), hit = inst && g === -TUR_TQ; x.fillStyle = hit ? INK.blue : g === 0 ? (inst ? '#ffffff' : INK.blue) : 'rgba(235,242,255,0.9)'; x.font = `800 ${hit || g === 0 ? 32 : 24}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(inst ? SL(g) : SL(-g), L.x, L.y); } }
     // reference: the arch plane (0)
     { const A = project(cam, c3.clone().addScaledVector(f.n0, -2.35), W, H), B = project(cam, c3.clone().addScaledVector(f.n0, 2.35), W, H); x.strokeStyle = INK.blue; x.lineWidth = 3; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); x.setLineDash([]); }
     const R = this._reads, T = (s, y, col, px = 30, w = 800) => { x.fillStyle = col; x.font = `${w} ${px}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s, W / 2, y); };
@@ -665,17 +746,18 @@ export class Film {
       if (u >= 0.25) line(R.init, 'rgba(255,255,255,0.9)', 3, [6, 6]);
       if (u >= 0.27 && u < 0.92) line(jaw, INK.amber, 5);
       if (u >= 0.74) line(m.deg, INK.blue, 5);
-      const r1 = u >= 0.27 ? `${R.init.toFixed(1)}°` : '—', r3 = u >= 0.74 ? `${R.res.toFixed(1)}°` : '—', r2 = u >= 0.74 ? `+${(R.res - R.init).toFixed(1)}°` : '—';
+      const r1 = u >= 0.27 ? SG(R.init, 1) : '—', r3 = u >= 0.74 ? SG(R.res, 1) : '—', r2 = u >= 0.74 ? SG(R.res - R.init, 1) : '—';
       [['INITIAL', r1, '#ffffff'], ['ADDED', r2, INK.amber], ['RESIDUAL', r3, INK.blue]].forEach(([k, v, col], j) => { const cx = W / 2 + (j - 1) * 290; x.textAlign = 'center'; x.fillStyle = 'rgba(235,242,255,0.75)'; x.font = `700 22px ${F}`; x.fillText(k, cx, 1385); x.fillStyle = col; x.font = `800 56px ${F}`; x.fillText(v, cx, 1460); });
       T(u < 0.27 ? 'JAWS FLAT ON THE WIRE FACES' : u < 0.62 ? 'AMBER = JAWS · TWIST + OVERBEND (SCHEMATIC)' : u < 0.74 ? 'RELEASE · THE WIRE SPRINGS BACK' : 'RESIDUAL = WIRE FACE AFTER RELEASE', 1535, 'rgba(235,242,255,0.8)', 22, 700);
     } else {
       line(jaw, '#ffffff', 4);
       if (mode === 'base0') { line(7, INK.blue, 3, [5, 7]); T(`MEASURED ${(Math.abs(m.deg) < 0.05 ? 0 : m.deg).toFixed(1)}°  ·  TARGET 7°`, 1440, '#ffffff', 46); T('0° FLOOR IN THIS MODEL · CORRECT WITH PLIERS', 1520, INK.amber, 24, 700); }
       else if (mode === 'cal20') { line(20, ZCOL[20], 3, [5, 7]); T(`MEASURED ${m.deg.toFixed(1)}°  ·  TARGET 20°`, 1440, ZCOL[20], 46); T('2ND PREMOLAR · CALIBRATED ANGLE SCALE', 1520, 'rgba(235,242,255,0.8)', 24, 700); }
-      else { line(TUR_TQ, INK.blue, 3, [5, 7]); const [, , k, h] = this._st, q = h < 0 ? 4 : 3, seg = k === 41 ? 'FRONTAL SEGMENT' : h < 0 ? 'RIGHT LATERAL SEGMENT' : 'LEFT LATERAL SEGMENT';
-        T(`MEASURED ${m.deg.toFixed(1)}°  ·  TARGET 7°`, 1430, INK.blue, 44); T(`${seg} · ${q}${k % 10} · vs ARCH PLANE`, 1500, 'rgba(235,242,255,0.85)', 24, 700); T('DEMONSTRATION TARGET · READ ONLY', 1548, 'rgba(235,242,255,0.55)', 18, 700); }
+      else { const [, , k, h] = this._st, q = h < 0 ? 4 : 3, seg = k === 41 ? 'FRONTAL SEGMENT' : h < 0 ? 'RIGHT LATERAL SEGMENT' : 'LEFT LATERAL SEGMENT';
+        { const A = P(jaw, Rw * 0.7); x.fillStyle = '#ffffff'; x.font = `800 20px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText('PLIER AXIS · 0°', A.x, A.y - 26); }
+        T(`ARCH PLANE ON ${SG(jaw, 1)}  ·  TARGET ${SL(-TUR_TQ)}`, 1430, INK.blue, 40); T(`${seg} · ${q}${k % 10} · vs ARCH PLANE`, 1500, 'rgba(235,242,255,0.85)', 24, 700); T('DEMONSTRATION TARGET · READ ONLY', 1548, 'rgba(235,242,255,0.55)', 18, 700); }
     }
-    { const A = project(cam, c3.clone().addScaledVector(f.n0, 0.95).addScaledVector(f.b0, -0.3), W, H); x.fillStyle = INK.blue; x.font = `800 22px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText('ARCH PLANE · 0°', A.x, A.y); }
+    { const A = project(cam, c3.clone().addScaledVector(f.n0, 0.95).addScaledVector(f.b0, -0.3), W, H); x.fillStyle = INK.blue; x.font = `800 22px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(mode === 'check7' ? 'ARCH PLANE' : 'ARCH PLANE · 0°', A.x, A.y); }
     if (mode === 'measure') { const ta = win(u, 0.2, 0.74, 0.04, 0.04); if (ta > 0.01) { x.save(); x.globalAlpha = a * ta; x.font = `800 26px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = '3px'; const s2 = 'TWIST PLIER · JAWS', w2 = x.measureText(s2).width + 34; x.fillStyle = 'rgba(6,14,30,0.82)'; x.beginPath(); x.roundRect(W / 2 + 60 - w2 / 2, 560 - 24, w2, 48, 12); x.fill(); x.fillStyle = INK.amber; x.fillText(s2, W / 2 + 61, 561); x.restore(); } }
     x.restore();
   }
@@ -708,8 +790,8 @@ export class Film {
     // long axis + angle arc
     const ang = m.deg * D2R, L = hw * 1.5; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - L * Math.cos(ang), y + L * Math.sin(ang)); x.lineTo(cx + L * Math.cos(ang), y - L * Math.sin(ang)); x.stroke();
     x.strokeStyle = INK.amber; x.lineWidth = 5; x.beginPath(); x.arc(cx, y, L * 0.92, -ang, 0, false); x.stroke();
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.font = `800 ${small ? 44 : 64}px ${F}`; x.fillText(`${m.deg.toFixed(1)}°`, cx, y + (small ? 112 : 175));
-    if (other !== null) { x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 20px ${F}`; x.fillText(`R ${m.deg.toFixed(1)}° · L ${other.toFixed(1)}°`, cx, y + 146); }
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.font = `800 ${small ? 44 : 64}px ${F}`; x.fillText(SG(m.deg, 1), cx, y + (small ? 112 : 175));
+    if (other !== null) { x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 20px ${F}`; x.fillText(`R ${SG(m.deg, 1)} · L ${SG(other, 1)}`, cx, y + 146); }
     x.fillStyle = 'rgba(235,242,255,0.75)'; x.font = `700 ${small ? 18 : 24}px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '2px';
     x.fillText(small ? title : 'MEASURED ON THE 3D SECTION', cx, y - phh / 2 + (small ? 18 : 22));
     if (!small) { x.font = `600 21px ${F}`; x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillText('DASHED: BEFORE TWIST · AMBER: OVERTWIST, SPRINGBACK (SCHEMATIC)', cx, y + 225); }
@@ -720,7 +802,7 @@ export class Film {
     const X = (s) => x0 + (s + ws.L / 2) / ws.L * (x1 - x0), Y = (d) => yb - d / tmax * (yb - yt);
     x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,24,0.88)'; x.beginPath(); x.roundRect(x0 - 50, yt - 90, x1 - x0 + 100, yb - yt + 190, 22); x.fill();
     x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(x0, yb); x.lineTo(x1, yb); x.stroke();
-    for (const d of [7, 12, 20]) { x.setLineDash([8, 8]); x.strokeStyle = ZCOL[d]; x.globalAlpha = a * 0.6; x.beginPath(); x.moveTo(x0, Y(d)); x.lineTo(x1, Y(d)); x.stroke(); x.setLineDash([]); x.globalAlpha = a; x.fillStyle = ZCOL[d]; x.font = `800 26px ${F}`; x.textAlign = 'right'; x.fillText(`${d}°`, x0 - 8, Y(d) + 9); }
+    for (const d of [7, 12, 20]) { x.setLineDash([8, 8]); x.strokeStyle = ZCOL[d]; x.globalAlpha = a * 0.6; x.beginPath(); x.moveTo(x0, Y(d)); x.lineTo(x1, Y(d)); x.stroke(); x.setLineDash([]); x.globalAlpha = a; x.fillStyle = ZCOL[d]; x.font = `800 26px ${F}`; x.textAlign = 'right'; x.fillText(SL(-d), x0 - 8, Y(d) + 9); }
     x.strokeStyle = '#ffffff'; x.lineWidth = 5; x.beginPath(); for (let i = 0; i < ws.n; i += 4) { const px = X(ws.sig[i]), py = Y(ws.th[i] / D2R); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke();
     x.font = `700 20px ${F}`; x.textAlign = 'center'; x.fillStyle = 'rgba(235,242,255,0.7)';
     for (const k of TEETH) { const sg = +k[0] === 4 ? -1 : 1, s = sg * TEETH_SIGMA[+k[1] === 6 ? 46 : 40 + +k[1]]; x.fillText(k, X(s), yb + 34); }
@@ -861,14 +943,19 @@ export class Film {
     return out;
   }
   /** 2D section through tooth + bracket + wire at the bracket centre (plane normal = slot X), from the 3D meshes */
-  toothSection(x, k, a, u = 1) {
-    if (a <= 0.01) return; const ap = this.app[k], Mw = ap.Mw, o = v3().setFromMatrixPosition(Mw), X = v3().setFromMatrixColumn(Mw, 0).normalize(), Y = v3(0, 1, 0), Z = v3().setFromMatrixColumn(Mw, 2).normalize();
+  /** planar slices (bracket-centre plane, tooth frame: z labial, y occlusal) of tooth k, its bracket, and one tie wing */
+  secSlices(k) {
+    const ap = this.app[k], Mw = ap.Mw, o = v3().setFromMatrixPosition(Mw), X = v3().setFromMatrixColumn(Mw, 0).normalize(), Y = v3(0, 1, 0), Z = v3().setFromMatrixColumn(Mw, 2).normalize();
     if (!this._secCache) this._secCache = {};
     const slice = (mesh, off = 0) => { const T = worldTris(mesh), v = T.v, tr = T.tris, seg = []; const dist = (j) => (v[3 * j] - o.x) * X.x + (v[3 * j + 1] - o.y) * X.y + (v[3 * j + 2] - o.z) * X.z - off; const P = (j) => v3(v[3 * j], v[3 * j + 1], v[3 * j + 2]);
       for (let q = 0; q < tr.length; q += 3) { const ids = [tr[q], tr[q + 1], tr[q + 2]], ds = ids.map(dist), pts = []; for (let e = 0; e < 3; e++) { const i1 = ids[e], i2 = ids[(e + 1) % 3], d1 = ds[e], d2 = ds[(e + 1) % 3]; if ((d1 > 0) !== (d2 > 0)) { const u = d1 / (d1 - d2); pts.push(P(i1).lerp(P(i2), u)); } } if (pts.length === 2) seg.push(pts); }
       return seg.map(([p, q]) => [[p.clone().sub(o).dot(Z), p.clone().sub(o).dot(Y)], [q.clone().sub(o).dot(Z), q.clone().sub(o).dot(Y)]]); };
-    const key = k; if (!this._secCache[key]) this._secCache[key] = { tooth: slice(this.teeth[k].mesh), body: slice(ap.g.userData.body), base: slice(ap.g.userData.base), wing: slice(ap.g.userData.body, brW(k) / 4) };   // wing: plane through one tie wing (slot walls)
-    const C = this._secCache[key], cx = W / 2 + 40, cy = 1160, sc = 46;
+    if (!this._secCache[k]) this._secCache[k] = { tooth: slice(this.teeth[k].mesh), body: slice(ap.g.userData.body), base: slice(ap.g.userData.base), wing: slice(ap.g.userData.body, brW(k) / 4) };   // wing: plane through one tie wing (slot walls)
+    return { C: this._secCache[k], o, X, Y, Z, ap };
+  }
+  toothSection(x, k, a, u = 1) {
+    if (a <= 0.01) return; const ap = this.app[k], Mw = ap.Mw, o = v3().setFromMatrixPosition(Mw), X = v3().setFromMatrixColumn(Mw, 0).normalize(), Y = v3(0, 1, 0), Z = v3().setFromMatrixColumn(Mw, 2).normalize();
+    const C = this.secSlices(k).C, cx = W / 2 + 40, cy = 1160, sc = 46;
     x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,24,0.9)'; x.strokeStyle = 'rgba(120,180,255,0.3)'; x.lineWidth = 2; x.beginPath(); x.roundRect(90, cy - 430, W - 180, 760, 24); x.fill(); x.stroke();
     const draw = (segs, col, lw) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); for (const [p, q] of segs) { x.moveTo(cx + p[0] * sc, cy - p[1] * sc); x.lineTo(cx + q[0] * sc, cy - q[1] * sc); } x.stroke(); };
     x.save(); x.beginPath(); x.roundRect(90, cy - 430, W - 180, 760, 24); x.clip();
@@ -927,14 +1014,15 @@ export class Film {
       T('SS 0.019 × 0.025″ · ONE WIRE', 30, 1640, { a: win(t, 0.6, 3.0, 0.3, 0.25), w: 700, sp: 3, color: INK.sub }); return; }
     if (t >= OUTRO_T0) return;
     const blk = Object.entries(BLOCK).find(([, [a, b]]) => t >= a && t < b)[0], [b0, b1] = BLOCK[blk], aB = win(t, b0 + 0.05, b1, 0.3, 0.25);
-    const head = { turret: ['TURRET FORMING', '.019 × .025 SS · 0.022″ GROOVE'], base: ['BASE TORQUE CHECK', 'TARGET BASE TORQUE — 7°'], first: ['FIRST-ORDER BENDS', 'BONWILL–HAWLEY CARD · TWEED PLIER'],
-      torque: ['PROGRESSIVE TORQUE', 'TWO TWEED ARCH TORQUING PLIERS'], assess: ['CHECK THE TORQUE', 'WITH THE TWEED PLIERS THEMSELVES'], check: ['FINAL CHECK', 'THE WHOLE ARCH'], clinic: ['CLINICAL APPLICATION', 'TUBES · SLOTS · PLAY'] }[blk];
+    const head = { turret: ['TURRET FORMING', '.019 × .025 SS · 0.022″ GROOVE'], base: ['BASE TORQUE CHECK', 'BASE TORQUE — TARGET −7°'], first: ['FIRST-ORDER BENDS', 'BONWILL–HAWLEY CARD · TWEED PLIER'],
+      torque: ['PROGRESSIVE TORQUE', 'TWO TWEED ARCH TORQUING PLIERS'], assess: ['HOW TO READ TORQUE', 'WITH THE TWEED PLIERS THEMSELVES'], check: ['FINAL CHECK', 'THE WHOLE ARCH'], clinic: ['CLINICAL APPLICATION', 'TUBES · SLOTS · PLAY'] }[blk];
     T(head[0], 54, 330, { a: aB, sp: 5 });
     let sub = head[1], subA = aB;
     if (blk === 'turret') { const sg = this.psiSeg(t), nm = ['', 'TURN ONE WAY · RIGHT HALF WRAPS', 'TURN BACK · LEFT HALF WRAPS', 'FURTHER · RIGHT HALF', 'FURTHER · LEFT HALF', 'BACK TO ZERO · ONE CONTINUOUS ARCH']; if (sg >= 1 && sg <= 5) sub = nm[sg]; else if (sg > 5 && t < TUR.form[0]) sub = 'ROD RETRACTED · ARCH LIFTED OUT'; if (t >= TUR.form[0]) sub = 'FORM CHECK · CARD LINE AS REFERENCE'; }
     if (blk === 'first') { const op = this.foOp(t) || FO_OPS.find((o) => t < o.t0); if (op && t >= FO_IN[1] - 0.2 && t < FO_CHECK[0]) sub = `${op.step} · ${op.name}`; }
-    if (blk === 'torque') { const op = this.tqOp(t); const nm = { B: 'CANINES + 1ST PREMOLARS · 7° + 5° = 12°', C: '2ND PREMOLARS + MOLARS · 12° + 8° = 20°' }; if (op) sub = nm[op.z]; if (t >= TQ_DIST[0]) sub = 'TORQUE DISTRIBUTION · BOTH HALVES'; }
-    if (blk === 'assess') { const A = AS; sub = t < A.zoom[0] ? 'HOLD + TWIST · CANINE STEP (+5°)' : t < A.release[0] ? 'THE FLAT FACES TURN' : t < A.handle[0] ? 'RELEASE · TWIST PLIER OFF' : t < A.cal[0] ? 'ARCH PLANE · HANDLES · ONE ZERO' : '20° ZONE · CALIBRATED SCALE'; }
+    if (blk === 'torque') { const op = this.tqOp(t); const nm = { B: 'CANINES + 1ST PREMOLARS · −7° − 5° = −12°', C: '2ND PREMOLARS + MOLARS · −12° − 8° = −20°' }; if (op) sub = nm[op.z]; if (t >= TQ_DIST[0]) sub = 'TORQUE DISTRIBUTION · BOTH HALVES'; }
+    if (blk === 'assess') { const A = AS; if (t < A.read[0]) sub = t < A.zoom[0] ? 'HOLD + TWIST · CANINE STEP (−5°)' : t < A.release[0] ? 'THE FLAT FACES TURN' : 'RELEASE · TWIST PLIER OFF';
+      else if (t < A.sign[0]) { const r = READ.find((q) => t < q[1]) || READ[READ.length - 1]; sub = { 0: 'SCALE ON THE PLIER · 0° = CENTRAL AXIS', 7: 'INCISORS · −7°', 12: 'CANINES + 1ST PREMOLARS · −12°', 20: '2ND PREMOLARS + MOLARS · −20°' }[r[3]]; } else sub = 'POSITIVE vs NEGATIVE TORQUE'; }
     T(sub, 34, 392, { w: 700, a: subA, sp: 3, color: INK.blue });
     // bottom chips (instrument logic)
     const chips = [];
@@ -951,24 +1039,24 @@ export class Film {
     if (blk === 'base') {
       const S0 = BASE.st;
       chips.push([S0[0][0] + 0.1, S0[1][0], 'JAWS FLAT ON THE WIRE · READ ONLY']);
-      chips.push([S0[1][0], S0[2][0], 'LATERAL SEGMENT · SAME 7°']);
+      chips.push([S0[1][0], S0[2][0], 'LATERAL SEGMENT · SAME −7°']);
       chips.push([S0[2][0], BLOCK.base[1], 'NO SEPARATE TORQUE STEP']);
     }
     if (blk === 'first') {
       chips.push([FO_IN[0] + 0.2, FO_IN[1], 'WIRE ON THE CARD · TEETH OUTLINED']);
       for (const op of FO_OPS) { const b = op.t0 + FO_PH.bend[0] * op.dur, o = op.t0 + FO_PH.open[0] * op.dur, e = op.t0 + op.dur; if (op.half < 0) { chips.push([op.t0 + 0.05, b, 'JAWS MESIAL · BEND FORMS DISTAL OF THE EDGE']); chips.push([b, o, 'MOVE THE FREE PART AROUND THE BEAK']); chips.push([o, e - 0.05, 'OPEN · COMPARE WITH THE BLUE OUTLINE']); } }
       chips.push([FO_OPS[6].t0, FO_OPS[11].t0 + FO_OPS[11].dur, 'RIGHT HALF DONE · LEFT HALF · MIRROR']);
-      chips.push([FO_CHECK[0], BLOCK.first[1], 'WIRE FOLLOWS THE DENTITION']);
+      chips.push([FO_CHECK[0], BLOCK.first[1], 'RE-CHECK · TORQUE −7° KEPT · ARCH FLAT']);
     }
     if (blk === 'torque') {
       for (const op of TQ_OPS.filter((o) => !o.base)) { const b = op.t0 + TQ_PH.twist[0] * op.dur, r = op.t0 + TQ_PH.release[0] * op.dur, e = op.t0 + op.dur; if (op.half < 0) { chips.push([op.t0 + 0.05, b, 'HOLD MESIAL · TWIST DISTAL']); chips.push([b, r, 'ROTATE ABOUT THE WIRE AXIS']); chips.push([r, e - 0.1, 'RELEASE · SPRINGBACK']); } else chips.push([op.t0 + 0.05, e - 0.1, 'LEFT HALF · SAME LINGUAL CROWN TORQUE']); }
       chips.push([TQ_DIST[0] + 0.1, BLOCK.torque[1], 'ARCH CENTRELINE UNCHANGED']);
     }
-    if (blk === 'assess') { const A = AS; chips.push([A.overview[0] + 0.2, A.zoom[0], 'ONE PLIER HOLDS · ONE TWISTS']); chips.push([A.zoom[0], A.release[0], 'ROTATION ABOUT THE LONG AXIS']); chips.push([A.release[0], A.handle[0], 'HOLD STAYS ON THE WIRE']); chips.push([A.handle[0], A.cal[0], 'VIEW ALONG THE WIRE · NO PERSPECTIVE']); chips.push([A.cal[0], BLOCK.assess[1], 'RESIDUAL ANGLE AFTER RELEASE']); }
+    if (blk === 'assess') { const A = AS; chips.push([A.overview[0] + 0.2, A.zoom[0], 'ONE PLIER HOLDS · ONE TWISTS']); chips.push([A.zoom[0], A.release[0], 'ROTATION ABOUT THE LONG AXIS']); chips.push([A.release[0], A.read[0], 'HOLD STAYS ON THE WIRE']); chips.push([A.read[0], A.sign[0], 'VIEW ALONG THE WIRE · NO PERSPECTIVE']); chips.push([A.sign[0], BLOCK.assess[1], 'MOMENT ON THE TOOTH · NOT ON THE WIRE']); }
     if (blk === 'check') { chips.push([FC.down[0] + 0.3, FC.list[1], 'ORTHOGRAPHIC TOP VIEW · ON THE CARD']); chips.push([FC.list[1], BLOCK.check[1], 'WIRE SILVER · COLOURS = ZONE MARKERS']); }
-    if (blk === 'clinic') { chips.push([CL.show[0] + 0.1, CL.tubes[1], 'CLOSED TUBE: ALONG ITS AXIS']); chips.push([CL.slots[0], CL.slots[1] + 0.2, 'OPEN SLOT: FROM THE LABIAL SIDE']); chips.push([CL.section[0] + 0.3, CL.section[0] + 1.3, 'PLAY FIRST · THEN THE WALLS ENGAGE']); chips.push([CL.section[0] + 1.3, BLOCK.clinic[1], 'EXPRESSED < WIRE TORQUE: PLAY · PRESCRIPTION']); }
+    if (blk === 'clinic') { chips.push([CL.show[0] + 0.1, CL.tubes[1], 'CLOSED TUBE: ALONG ITS AXIS']); chips.push([CL.slots[0], CL.slots[1] + 0.2, 'OPEN SLOT: FROM THE LABIAL SIDE']); chips.push([CL.section[0] + 0.3, CL.section[0] + 1.3, 'PLAY FIRST · THEN THE WALLS ENGAGE']); chips.push([CL.section[0] + 1.3, BLOCK.clinic[1], 'WIRE TORQUE ≠ CLINICAL TORQUE EXPRESSION']); }
     for (const [a, b, s] of chips) { const al = win(t, a, b, 0.15, 0.15); if (al > 0.01) this.chip(s, 1615, al); }
-    if (blk === 'clinic' && t >= CL.section[0]) this.text('NO GUARANTEED 7° / 12° / 20° TOOTH MOVEMENT', 24, 1545, { a: win(t, CL.section[0] + 0.5, BLOCK.clinic[1], 0.3, 0.2), w: 700, sp: 3, color: INK.sub });
+    if (blk === 'clinic' && t >= CL.section[0]) this.text('NO GUARANTEED −7° / −12° / −20° TOOTH MOVEMENT', 24, 1545, { a: win(t, CL.section[0] + 0.5, BLOCK.clinic[1], 0.3, 0.2), w: 700, sp: 3, color: INK.sub });
     this.text('ILLUSTRATIVE · DEMO MODEL', 20, 1700, { a: 0.55 * aB, w: 600, sp: 3, color: INK.sub });
   }
   chip(s, y, a) {
