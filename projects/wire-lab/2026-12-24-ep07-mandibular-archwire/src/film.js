@@ -21,7 +21,7 @@ import { project } from '/engines/wire-lab/overlay.js';
 import { Wire3, playAngle } from '/projects/wire-lab/2026-12-23-ep06-finishing-bends/src/wire6.js';
 import { Arch7, TEETH, TUBES, WIRE, SLOT, brW, brH } from './arch7.js';
 import { WireState, winFn, frameAtS, measuredTorque } from './wire7.js';
-import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_MEAS, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { FPS, DURATION, OUTRO_T0, BLOCK, TUR, BASE, FO_IN, FO_CHECK, FO_OPS, FO_PH, TQ_IN, TQ_DIST, ZONES, TQ_OPS, TQ_PH, OVERTWIST, MEAS, measU, FC, CL, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const INK = { blue: '#4AA3FF', dim: '#2478C7', amber: '#FF9A3C', teal: '#2DD4BF', red: '#E56B52', white: '#ffffff', sub: 'rgba(235,242,255,0.80)' };
@@ -53,10 +53,10 @@ export class Film {
   async init() {
     const R = this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
     R.setSize(W, H, false); R.setPixelRatio(1); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
-    R.outputColorSpace = THREE.SRGBColorSpace; R.setClearColor(0x000000, 0);
+    R.outputColorSpace = THREE.SRGBColorSpace; R.setClearColor(0x000000, 0); R.localClippingEnabled = true;
     this.env = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.035).texture; this.menv = studioEnv(R);
     this.cam = new THREE.PerspectiveCamera(30, W / H, 0.5, 2000);
-    this.ocam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.5, 2000);
+    this.ocam = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.5, 2000); this.ocam2 = new THREE.OrthographicCamera(-10, 10, 10, -10, 0.5, 2000);
     const S = this.scene = new THREE.Scene(); this.lights(S);
     const A = this.arch = new Arch7(); await A.load(this.env);
     this.D = A.J.design; this.mats();
@@ -106,22 +106,22 @@ export class Film {
     this.designErr = err;
     this.z0 = D.z0; this.y0 = this.arch.J.y0;
   }
-  /** wrapped curvature on one half: drum arc over [0, RC psi] */
-  kWrap(half, psi) { const L = this.RC * psi, f = winFn(0, L, 0.05); return (i) => (this.half[i] === half || this.d[i] < 1e-9 ? -(1 / this.RC) * f(this.d[i]) : 0); }
-
+  /** rotation of the working part (right knob + guide rod) about the drum axis */
+  psiAt(t) { const T = TUR, P = this.PHI; if (t < T.rot1[0]) return 0; if (t < T.rot2[0]) return P * sm(ph(t, T.rot1)); if (t < T.rot3[0]) return P * (1 - 2 * sm(ph(t, T.rot2))); return -P * (1 - sm(ph(t, T.rot3))); }
   /** full wire state at time t: kappa, theta (+ extra info for the instruments) */
   stateAt(t) {
     const ws = this.ws, n = ws.n, k = ws.kap, th = ws.th, info = {};
     k.fill(0); th.fill(0);
     if (t >= BLOCK.turret[0]) {
-      // --- turret: half 1 (patient right, sigma < 0), then half 2
-      const T = TUR, PHI = this.PHI;
-      const half = (h, wrap, back, sb) => {
-        if (t < wrap[0]) return;
-        const psi = PHI * sm(ph(t, wrap)), r = sm(ph(t, sb)), kw = this.kWrap(h, psi);
-        for (let i = 0; i < n; i++) { if (this.half[i] !== h) continue; const a = kw(i), b = this.kT[i]; k[i] += t < sb[0] ? a : lerp(-(1 / this.RC) * winFn(0, this.RC * PHI, 0.05)(this.d[i]), b, r); }
-      };
-      half(-1, T.wrap1, T.back1, T.sb1); half(+1, T.wrap2, T.back2, T.sb2);
+      // --- turret: rod at +psi wraps half -1, at -psi half +1. Contact region = drum curvature; the part the rod has
+      // rolled back over springs back to the residual curvature (SCHEMATIC factor); never-wrapped part stays straight.
+      const psi = this.psiAt(t), hist = [TUR.rot1[1], TUR.rot2[1], TUR.rot3[1]].filter((b) => b <= t).map((b) => this.psiAt(b));
+      for (const h of [-1, 1]) {
+        const wrap = (p) => Math.max(0, h < 0 ? p : -p), c = wrap(psi), m = Math.max(c, ...hist.map(wrap));
+        if (m <= 1e-6) continue;
+        const fc = c > 1e-6 ? winFn(0, this.RC * c, 0.05) : () => 0, fm = winFn(0, this.RC * m, 0.4);
+        for (let i = 0; i < n; i++) { if (!(this.half[i] === h || (h < 0 && this.half[i] === 0))) continue; const d = this.d[i], wc = fc(d); k[i] += -(1 / this.RC) * wc - (this.CSB / this.RC) * fm(d) * (1 - wc); }
+      }
     }
     // --- first-order windows
     for (const op of FO_OPS) {
@@ -154,24 +154,14 @@ export class Film {
     // sits on the -y side: the right knob (+x, carries the guide rod) is on the operator's right, the wire wraps toward them
     this.Mt = new THREE.Matrix4().makeBasis(v3(0, 1, 0), v3(-1, 0, 0), v3(0, 0, 1)).setPosition(XG, 0, 0);
   }
-  /** turret pose + wire placement at time t */
+  /** turret pose + wire placement at time t: midpoint fixed at the top of the groove (under the rod), lowered in and
+   *  lifted out radially while the rod is retracted along its own axis (assumption for STL v1, see README) */
   turretPose(t) {
-    const T = TUR, PHI = this.PHI, L2 = this.ws.L / 2;
-    let psi = 0;
-    if (t < T.back1[1]) psi = PHI * sm(ph(t, T.wrap1)) * (1 - sm(ph(t, T.back1)));
-    else if (t >= T.wrap2[0] && t < T.back2[1]) psi = PHI * sm(ph(t, T.wrap2)) * (1 - sm(ph(t, T.back2)));
-    let sc = 0;                                              // wire coordinate at the contact under the rod
-    if (t < T.thread1[1]) sc = L2 * (1 - sm(ph(t, T.thread1)));
-    else if (t < T.un1[0]) sc = 0; else if (t < T.thread2[0]) sc = L2 * sm(ph(t, T.un1));
-    else if (t < T.thread2[1]) sc = L2 * (1 - sm(ph(t, T.thread2))); else if (t < T.un2[0]) sc = 0; else sc = L2 * sm(ph(t, T.un2));
-    const lift = 36 * (sm(ph(t, T.lift)) - sm(ph(t, T.lower))) + 42 * sm(ph(t, [T.out[0] + 0.18, T.out[1]]));
-    const flip = Math.PI * (t >= T.lift[0] ? sm(ph(t, T.flip)) : 0) + (t >= T.lower[1] ? 0 : 0);
-    const flipped = t >= T.flip[1];
-    const Rz = new THREE.Matrix4().makeTranslation(XG, 0, 0).multiply(new THREE.Matrix4().makeRotationZ(t >= T.flip[0] ? (flipped ? Math.PI : flip) : 0)).multiply(new THREE.Matrix4().makeTranslation(-XG, 0, 0));
-    const slide = 8 * sm(ph(t, [T.out[0], T.out[0] + 0.18])), dirW = v3(-1, 0, 0).transformDirection(new THREE.Matrix4().multiplyMatrices(Rz, this.Mt));
-    const M = new THREE.Matrix4().makeTranslation(dirW.x * slide, dirW.y * slide, dirW.z * slide).multiply(new THREE.Matrix4().makeTranslation(0, 0, lift)).multiply(Rz).multiply(this.Mt);
-    const i = this.ws.idx(sc);
-    return { psi, sc, M, anchor: { i, x: 0, z: this.RC, h: 0 }, lift, flipped };
+    const T = TUR, psi = this.psiAt(t);
+    const lift = 7 * (1 - sm(ph(t, T.seat))) + 34 * sm(ph(t, T.lift));
+    const rodX = 10 * (1 - sm(ph(t, T.rodIn))) + 10 * sm(ph(t, T.rodOut));
+    const M = new THREE.Matrix4().makeTranslation(0, 0, lift).multiply(this.Mt);
+    return { psi, M, anchor: { i: this.ws.i0, x: 0, z: this.RC, h: 0 }, lift, rodX };
   }
 
   // =================================================================================================================
@@ -186,6 +176,18 @@ export class Film {
     const line = this.cardLine = []; const zc = this.z0 + 0 + (C.zc - this.D.z0) * 0, Rr = C.R;
     // card geometry was fitted in design coordinates (midline wire at z0): centre zc absolute
     for (const sg of [1, -1]) { const pts = []; for (let u = 0; u <= 60; u += 0.25) { let q; if (u <= Rr * C.ang3) { const a = u / Rr; q = [Rr * Math.sin(a), C.zc + Rr * Math.cos(a)]; } else { const a3 = C.ang3, q3 = [Rr * Math.sin(a3), C.zc + Rr * Math.cos(a3)], d = C.line_dir; q = [q3[0] + (u - Rr * a3) * d[0], q3[1] + (u - Rr * a3) * d[1]]; } pts.push([sg * q[0], q[1]]); } line.push(pts); }
+    // occlusal outlines of the demo dentition (crown silhouettes: convex hull of the top 4 mm of each tooth mesh)
+    this.cardOutline = {};
+    for (const k of TEETH) {
+      const tm = this.arch.toothMesh(k, this.M.ghost); tm.updateMatrixWorld(true); const pa = tm.geometry.attributes.position, V = new THREE.Vector3(), pts = []; let ymax = -1e9;
+      for (let i = 0; i < pa.count; i++) { V.fromBufferAttribute(pa, i).applyMatrix4(tm.matrix); pts.push([V.x, V.y, V.z]); ymax = Math.max(ymax, V.y); }
+      const top = pts.filter((q) => q[1] > ymax - 4).map((q) => [q[0], q[2]]).sort((p1, p2) => p1[0] - p2[0] || p1[1] - p2[1]);
+      const cr = (o, a2, b2) => (a2[0] - o[0]) * (b2[1] - o[1]) - (a2[1] - o[1]) * (b2[0] - o[0]), lo = [], hi = [];
+      for (const q of top) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (const q of top.slice().reverse()) { while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+      const hull = lo.slice(0, -1).concat(hi.slice(0, -1)); this.cardOutline[k] = hull;
+      x.fillStyle = 'rgba(160,200,255,0.07)'; x.strokeStyle = 'rgba(190,215,255,0.30)'; x.lineWidth = 2.5; x.beginPath(); hull.forEach((q, i) => (i ? x.lineTo(...P(q[0], q[1])) : x.moveTo(...P(q[0], q[1])))); x.closePath(); x.fill(); x.stroke();
+    }
     x.strokeStyle = 'rgba(255,255,255,0.92)'; x.lineWidth = 4; for (const pts of line) { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(...P(p[0], p[1])) : x.moveTo(...P(p[0], p[1])))); x.stroke(); }
     x.setLineDash([14, 12]); x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(...P(0, zA - 2)); x.lineTo(...P(0, zB + 4)); x.stroke(); x.setLineDash([]);
     // tooth position ticks + FDI labels (slot centres of the demo dentition projected on the card line)
@@ -197,7 +199,7 @@ export class Film {
       x.strokeStyle = 'rgba(255,255,255,0.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(...P(best[0] - o * nx * 1.2, best[1] - o * nz * 1.2)); x.lineTo(...P(best[0] + o * nx * 1.6, best[1] + o * nz * 1.6)); x.stroke();
       x.fillStyle = 'rgba(200,225,255,0.85)'; { const [u, w] = P(best[0] + o * nx * 4.6, best[1] + o * nz * 4.6); x.save(); x.translate(u, w); x.scale(-1, 1); x.fillText(k, 0, 0); x.restore(); }   // seen from above, screen right = -x
     }
-        const sb = P(-40, zB + 3), se = P(-30, zB + 3); x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(...sb); x.lineTo(...se); x.moveTo(sb[0], sb[1] - 10); x.lineTo(sb[0], sb[1] + 10); x.moveTo(se[0], se[1] - 10); x.lineTo(se[0], se[1] + 10); x.stroke();
+        const sb = P(-27, this.z0 - 47), se = P(-17, this.z0 - 47); x.strokeStyle = '#fff'; x.lineWidth = 4; x.beginPath(); x.moveTo(...sb); x.lineTo(...se); x.moveTo(sb[0], sb[1] - 10); x.lineTo(sb[0], sb[1] + 10); x.moveTo(se[0], se[1] - 10); x.lineTo(se[0], se[1] + 10); x.stroke();
     x.font = `700 ${Math.round(2.0 * mm)}px ${F}`; x.fillStyle = 'rgba(220,235,255,0.8)'; x.save(); x.translate((sb[0] + se[0]) / 2, sb[1] - 1.8 * mm); x.scale(-1, 1); x.fillText('10 mm', 0, 0); x.restore();
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.repeat.set(1, -1); tex.offset.set(0, 1);   // box top face: canvas top = -z; flip z only so the card matches world x/z
     const geo = new THREE.BoxGeometry(x1 - x0, 0.3, zA - zB); const top = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0 }), side = new THREE.MeshStandardMaterial({ color: '#0f1d38', roughness: 0.9 });
@@ -252,7 +254,7 @@ export class Film {
     const ap = 1 - sm(u / FO_PH.approach[1]) + sm((u - FO_PH.retreat[0]) / (1 - FO_PH.retreat[0]));
     const open = 2 * this.pF.alpha * clamp01(1 - sm((u - FO_PH.approach[1]) / (FO_PH.close[1] - FO_PH.approach[1])) + sm((u - FO_PH.open[0]) / (FO_PH.open[1] - FO_PH.open[0])));
     const Y = f.en.clone().multiplyScalar(op.half), Z = f.eb.clone().negate();
-    return { ...this.rig(this.pF, f.p, Y, Z, { back: 14 * clamp01(ap), open }), f, s: sg };
+    return { ...this.rig(this.pF, f.p, Y, Z, { back: 6 * clamp01(ap), open }), f, s: sg };
   }
   placeTQ(op, S, t) {
     const Z = ZONES[op.z], u = (t - op.t0) / op.dur, h = op.half;
@@ -279,16 +281,20 @@ export class Film {
     paintBackground(x, W, H);
     for (const p of [this.pF, this.pH, this.pT]) p.visible = false;
     this.tur.visible = false; this.card.visible = false; this.dent.visible = false; this.ghost.mesh.visible = false; this.wire.mesh.visible = true;
+    this.M.wire.clippingPlanes = []; this.post = []; this._jawQA = null; this.exposure = 1.0;
     let cam;
     if (t < BLOCK.hook[1]) cam = this.renderHook(t);
     else if (t < BLOCK.turret[1]) cam = this.renderTurret(t);
+    else if (t < BLOCK.base[1]) cam = this.renderBase(t);
     else if (t < BLOCK.first[1]) cam = this.renderFirst(t);
     else if (t < BLOCK.torque[1]) cam = this.renderTorque(t);
+    else if (t < BLOCK.measure[1]) cam = this.renderMeasure(t);
     else if (t < BLOCK.check[1]) cam = this.renderCheck(t);
     else cam = this.renderClinic(t);
-    this.renderer.render(this.scene, cam); this.camUsed = cam;
+    this.renderer.toneMappingExposure = this.exposure; this.renderer.render(this.scene, cam); this.camUsed = cam; this.renderer.toneMappingExposure = 1.0;
     x.drawImage(this.renderer.domElement, 0, 0, W, H);
-    const cuts = [BLOCK.turret[0], BLOCK.first[0], BLOCK.torque[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
+    for (const f of this.post) f(x);
+    const cuts = [BLOCK.turret[0], BLOCK.base[0], BASE.meas1[1], BASE.meas2[0], BLOCK.first[0], BLOCK.torque[0], BLOCK.measure[0], BLOCK.check[0], BLOCK.clinic[0], 1.5];
     const dip = Math.max(0, ...cuts.map((c) => win(t, c - 0.16, c + 0.16, 0.16, 0.16))); if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.fillStyle = '#02060d'; x.fillRect(0, 0, W, H); x.restore(); }
     for (const f of this.ov) f(x, cam);
     this.typography(t);
@@ -300,7 +306,7 @@ export class Film {
     return this.out;
   }
   look(pos, tg, up = v3(0, 1, 0), fov = 30) { const c = this.cam; c.fov = fov; c.position.copy(pos); c.up.copy(up); c.lookAt(tg); c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; }
-  ortho(dir, tg, half, up) { const c = this.ocam; c.left = -half * W / H; c.right = half * W / H; c.top = half; c.bottom = -half; c.position.copy(tg).addScaledVector(dir, 400); c.up.copy(up); c.lookAt(tg); c.near = 1; c.far = 1200; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; }
+  ortho(dir, tg, half, up, c = this.ocam) { c.left = -half * W / H; c.right = half * W / H; c.top = half; c.bottom = -half; c.position.copy(tg).addScaledVector(dir, 400); c.up.copy(up); c.lookAt(tg); c.near = 1; c.far = 1200; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; }
   cardSamples(lift = 0) { return this.ws.samples({ M: new THREE.Matrix4().makeTranslation(0, this.y0 + lift, 0), anchor: { i: this.ws.i0, x: 0, z: this.z0, h: 0 } }); }
 
   // ---------------- HOOK ----------------
@@ -318,20 +324,53 @@ export class Film {
   // ---------------- TURRET ----------------
   renderTurret(t) {
     this.tur.visible = true; this.stateAt(t); const P = this.turretPose(t);
-    this.turRight.rotation.x = P.psi; this.turRight.updateMatrixWorld(true);
+    this.turRight.rotation.x = P.psi; this.turParts.rod.position.x = P.rodX; this.turRight.updateMatrixWorld(true);
     const S = this.ws.samples({ M: P.M, anchor: P.anchor }); this.wire.update(S); this.S = S; this.turP = P;
-    // camera: overview while threading / flipping, close on the groove while wrapping
-    const close = clamp01(win(t, TUR.hold1[0], TUR.un1[0], 0.35, 0.3) + win(t, TUR.thread2[1] - 0.2, TUR.un2[0], 0.3, 0.3));
-    const out = sm(ph(t, TUR.out));
-    const tg = v3(lerp(-2, 1, close), lerp(10, 4.5, close), lerp(2, 1.5, close)).add(v3(0, 24 * out, 20 * out));
-    const pos = tg.clone().add(v3(lerp(-62, -34, close), lerp(-118, -84, close), lerp(70, 54, close)).multiplyScalar(lerp(1, 1.25, out)));
-    const cam = this.look(pos, tg, v3(0, 0, 1), 32);
-    // circular rotation arrow around the turret axis while the right knob turns
-    const wrapA = Math.max(win(t, TUR.wrap1[0], TUR.wrap1[1], 0.15, 0.15), win(t, TUR.wrap2[0], TUR.wrap2[1], 0.15, 0.15));
-    const backA = Math.max(win(t, TUR.back1[0], TUR.back1[1], 0.1, 0.1), win(t, TUR.back2[0], TUR.back2[1], 0.1, 0.1));
-    if (wrapA > 0.01) this.ov.push((x, c) => this.axisArrow(x, c, 9, 13.5, P.psi, +1, wrapA));
-    if (backA > 0.01) this.ov.push((x, c) => this.axisArrow(x, c, 9, 13.5, P.psi, -1, backA * 0.7));
+    // camera: close on the groove (section inset), then wider so both halves are seen wrapping, wide for the lift-out
+    const wide = sm(ph(t, [TUR.rodIn[1], TUR.rot1[0] + 0.4])), out = sm(ph(t, [TUR.rodOut[0], TUR.lift[1]]));
+    // rotations: oblique view ALONG the drum axis from above the left knob, so the groove plane (and the wrap) is seen open
+    const D0 = v3(-30, -64, 36), D1 = v3(-0.72, -0.12, 0.68).multiplyScalar(118), dirC = D0.clone().lerp(D1, wide).add(v3(0, 0, 40 * out));
+    const tg = v3(lerp(-3.5, -5, wide), lerp(2, -1, wide), lerp(8.5, 3.5, wide)).add(v3(0, 0, 14 * out));
+    const cam = this.look(tg.clone().add(dirC), tg, v3(0, 0, 1).lerp(v3(0, 0.28, 1), wide).normalize(), lerp(32, 36, wide));
+    for (const h of [-1, 1]) { const c = Math.max(0, h < 0 ? P.psi : -P.psi); if (c > 0.02) { const L = this.RC * c, pts = S.filter((q) => Math.sign(q.s) === h && Math.abs(q.s) <= L).map((q) => { const r = v3(0, q.p.y, q.p.z).normalize(); return q.p.clone().addScaledVector(r, 0.9); });
+      this.ov.push((x, cc) => { x.save(); x.strokeStyle = INK.blue; x.lineWidth = 6; x.lineCap = 'round'; x.shadowColor = INK.blue; x.shadowBlur = 10; x.beginPath(); pts.forEach((p, i) => { const q = project(cc, p, W, H); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); }); x.stroke(); x.restore(); }); } }
+    // circular rotation arrows around the turret axis while the working part turns; centre-fixed marker
+    const rots = [[TUR.rot1, +1], [TUR.rot2, -1], [TUR.rot3, +1]];
+    for (const [r, dir] of rots) { const a = win(t, r[0], r[1], 0.15, 0.15); if (a > 0.01) this.ov.push((x, c) => this.axisArrow(x, c, 9, 13.5, P.psi, dir, a)); }
+    const mid = S[this.ws.i0].p.clone();
+    this.ov.push((x, c) => this.tag(x, c, mid.clone().add(v3(0, 0, 4.2)), 'CENTRE FIXED', INK.blue, win(t, TUR.rodIn[1] - 0.1, TUR.rodOut[0], 0.2, 0.2)));
+    const ga = win(t, TUR.groove[0] + 0.25, TUR.groove[1], 0.3, 0.25); if (ga > 0.01) this.ov.push((x) => this.groovePanel(x, ga));
     return cam;
+  }
+  /** enlarged section through the groove at the midpoint (plane containing the drum axis), from the STL meshes */
+  groovePanel(x, a) {
+    if (!this._groove) {
+      const o = v3(XG, 0, this.RC), sl = (mesh) => { const T = worldTris(mesh), v = T.v, tr = T.tris, seg = [];
+        for (let q = 0; q < tr.length; q += 3) { const ids = [tr[q], tr[q + 1], tr[q + 2]], ys = ids.map((j) => v[3 * j + 1]), pts = [];
+          for (let e = 0; e < 3; e++) { const i1 = ids[e], i2 = ids[(e + 1) % 3], d1 = ys[e], d2 = ys[(e + 1) % 3]; if ((d1 > 0) !== (d2 > 0)) { const u = d1 / (d1 - d2); pts.push([v[3 * i1] + u * (v[3 * i2] - v[3 * i1]) - o.x, v[3 * i1 + 2] + u * (v[3 * i2 + 2] - v[3 * i1 + 2]) - o.z]); } }
+          if (pts.length === 2 && pts[0][1] > -1.6 && pts[1][1] > -1.6 && pts[0][1] < 4 && pts[1][1] < 4) seg.push(pts); }
+        return seg; };
+      const rotSave = this.turRight.rotation.x, rodSave = this.turParts.rod.position.x; this.turRight.rotation.x = 0; this.turParts.rod.position.x = 0; this.turRight.updateMatrixWorld(true);
+      this._groove = { drum: sl(this.turParts.drum), rod: sl(this.turParts.rod), o };
+      this.turRight.rotation.x = rotSave; this.turParts.rod.position.x = rodSave; this.turRight.updateMatrixWorld(true);
+    }
+    const G = this._groove, cx = W / 2, cy = 1225, sc = 300, pw = 900, phh = 560;
+    const P = (p) => [cx + p[0] * sc, cy - p[1] * sc];
+    x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,24,0.88)'; x.strokeStyle = 'rgba(120,180,255,0.32)'; x.lineWidth = 2; x.beginPath(); x.roundRect(cx - pw / 2, cy - phh / 2, pw, phh, 22); x.fill(); x.stroke();
+    x.save(); x.beginPath(); x.roundRect(cx - pw / 2, cy - phh / 2, pw, phh, 22); x.clip();
+    const draw = (segs, col, lw) => { x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); for (const [p, q] of segs) { x.moveTo(...P(p)); x.lineTo(...P(q)); } x.stroke(); };
+    draw(G.drum, 'rgba(214,220,228,0.95)', 3); { const rx = this.turParts.rod.position.x; draw(G.rod.map(([p, q]) => [[p[0] + rx, p[1]], [q[0] + rx, q[1]]]), 'rgba(238,241,244,0.75)', 2.5); }
+    // wire section = ring of the 3D wire mesh at the midpoint (axial = world x, radial = world z)
+    const m = measuredTorque(this.wire, 0); x.fillStyle = 'rgba(214,220,228,0.95)'; x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.beginPath();
+    m.ring.forEach((p, i) => { const [u, w] = P([p.x - G.o.x, p.z - G.o.z]); i ? x.lineTo(u, w) : x.moveTo(u, w); }); x.closePath(); x.fill(); x.stroke();
+    x.restore();
+    // dimension: groove width (measured on the STL) and wire size
+    const gw = GROOVE.width; x.strokeStyle = INK.blue; x.lineWidth = 3; x.beginPath(); x.moveTo(...P([-gw / 2, -0.38])); x.lineTo(...P([-gw / 2, -0.6])); x.moveTo(...P([gw / 2, -0.38])); x.lineTo(...P([gw / 2, -0.6])); x.moveTo(...P([-gw / 2, -0.52])); x.lineTo(...P([gw / 2, -0.52])); x.stroke();
+    x.textAlign = 'center'; x.fillStyle = INK.blue; x.font = `800 30px ${F}`; x.fillText('0.022″ GROOVE', cx, cy + 0.52 * sc + 62);
+    x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 22px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '2px';
+    x.fillText('SECTION THROUGH THE GROOVE · AUTHOR STL', cx, cy - phh / 2 + 40);
+    x.textAlign = 'left'; x.fillText('WIRE 0.019 × 0.025″', cx + 0.55 * sc, cy + 0.05 * sc); x.fillText('FLOOR ∥ AXIS · 0°', cx + 0.55 * sc, cy + 0.05 * sc + 34);
+    x.restore();
   }
   /** amber circular arrow around the drum axis (X) at axial position ax, radius r; dir +1 = wrap direction */
   axisArrow(x, cam, ax, r, psi, dir, a) {
@@ -343,32 +382,37 @@ export class Film {
   }
 
   // ---------------- FIRST ORDER on the card ----------------
+  /** lift of a torqued wire resting on its corners on the card (mm) */
+  rest(deg) { const a = deg * D2R; return (WIRE.w / 2) * Math.cos(a) + (WIRE.d / 2) * Math.sin(a) - WIRE.w / 2 + 0.002; }
   renderFirst(t) {
     this.card.visible = true; this.stateAt(t);
-    const op = this.foOp(t); let lift = 0;
-    if (op) { const u = (t - op.t0) / op.dur; lift = LIFT_FO * (sm((u - FO_PH.approach[1] + 0.06) / 0.08) - sm((u - FO_PH.open[1]) / 0.08)); }
-    const drop = 6 * (1 - sm(ph(t, FO_IN)));
+    const op = this.foOp(t); let lift = this.rest(7);
+    if (op) { const u = (t - op.t0) / op.dur; lift += LIFT_FO * (sm((u - FO_PH.approach[1] + 0.06) / 0.08) - sm((u - FO_PH.open[1]) / 0.08)); }
+    const drop = (LIFT_TQ - this.rest(7)) * (1 - sm(ph(t, FO_IN)));
     const S = this.cardSamples(lift + drop); this.wire.update(S); this.S = S;
-    // ghost of the shape before the active bend
+    let pl = null;
     if (op) {
       const u = (t - op.t0) / op.dur;
       if (u > FO_PH.close[0] && u < FO_PH.open[1]) { const keep = this.ws.clone(); this.stateAt(op.t0 + 0.001); const G = this.cardSamples(lift); this.ghost.update(G); this.ghost.mesh.visible = true; this.ws.copy(keep); }
-      const pl = this.placeFO(op, S, t); this.foPl = pl;
+      pl = this.placeFO(op, S, t); this.foPl = pl;
       const w = this.D.windows[op.win], bendA = win(u, FO_PH.bend[0] - 0.02, FO_PH.bend[1] + 0.05, 0.05, 0.08);
       if (bendA > 0.01) this.ov.push((x, c) => this.bendArrow(x, c, pl.f, op, w, bendA));
       this.ov.push((x, c) => this.gripMark(x, c, pl.f.p, win(u, FO_PH.approach[1] - 0.06, FO_PH.open[1], 0.06, 0.06)));
+      // loupe: oblique close view of the grip from the labial side (same scene, second camera)
+      const la = win(u, 0.02, 0.98, 0.08, 0.08), f = pl.f, lab = f.n0.clone().setY(0).normalize(), tilt = 30 * D2R;
+      const dir = v3(0, 1, 0).multiplyScalar(Math.cos(tilt)).addScaledVector(lab, Math.sin(tilt)).normalize();
+      const lc = this.ortho(dir, f.p.clone().addScaledVector(f.t, op.half * 2.6).addScaledVector(lab, -1.0), 8.5, v3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), this.ocam2);
+      if (la > 0.01) this.post.push((x) => this.loupe(x, lc, la));
     }
-    // camera: oblique orthographic top view from the labial side of the working segment (plier leans into the arch)
-    const focus = this.foFocus(t), f = frameAtS(this.formedS, focus.s), lab = f.n0.clone().setY(0).normalize();
-    const dir = v3(0, 1, 0).multiplyScalar(Math.cos(focus.tilt)).addScaledVector(lab, Math.sin(focus.tilt)).normalize();
-    const tg = f.p.clone().lerp(v3(0, this.y0, this.z0 - 22), focus.wide).add(v3(0, 0, 0));
-    return this.ortho(dir, tg, lerp(focus.half, 44, focus.wide), v3(0, 0, 1).addScaledVector(dir, -dir.z).normalize());
+    // camera: STABLE orthographic occlusal view of the whole arch (incisors up), the same for every step
+    return this.ortho(v3(0, 1, 0), v3(0, this.y0, this.z0 - 22.5), 60, v3(0, 0, 1));
   }
-  foFocus(t) {
-    const ops = FO_OPS, wide = Math.max(1 - sm(ph(t, [FO_IN[1] - 0.25, FO_IN[1] + 0.15])), sm(ph(t, [FO_CHECK[0] - 0.1, FO_CHECK[1] - 0.05])), win(t, ops[6].t0 - 0.35, ops[6].t0 + 0.25, 0.25, 0.25) * 0.9);
-    const sOf = (o) => o.half * (this.D.windows[o.win].a + 2.5);
-    let s = sOf(ops[0]); for (let i = 0; i < ops.length; i++) { const o = ops[i], nx = ops[i + 1]; if (t >= o.t0) s = nx && t > nx.t0 - 0.3 ? lerp(sOf(o), sOf(nx), sm((t - (nx.t0 - 0.3)) / 0.3)) : sOf(o); }
-    return { s, wide, tilt: 24 * D2R, half: 23 };
+  loupe(x, cam, a) {
+    const R = this.renderer; R.render(this.scene, cam); const cx = W / 2, cy = 1365, r = 200;
+    x.save(); x.globalAlpha = a; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#0a1630'; x.fill(); x.save(); x.clip();
+    x.drawImage(R.domElement, 0, (H - W) / 2, W, W, cx - r, cy - r, 2 * r, 2 * r); x.restore();
+    x.strokeStyle = 'rgba(120,180,255,0.75)'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+    x.fillStyle = 'rgba(235,242,255,0.85)'; x.font = `800 22px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '3px'; x.fillText('GRIP · DETAIL', cx, cy - r - 16); x.restore();
   }
   bendArrow(x, cam, f, op, w, a) {
     const c = project(cam, f.p, W, H), sign = Math.sign(w.amp) * op.half, r = 70;
@@ -381,29 +425,88 @@ export class Film {
 
   // ---------------- PROGRESSIVE TORQUE (two Tweed pliers, in the air above the card) ----------------
   renderTorque(t) {
-    this.stateAt(t); const inA = sm(ph(t, TQ_IN));
-    this.card.visible = t < TQ_IN[1]; const S = this.cardSamples(LIFT_TQ * inA); this.wire.update(S); this.S = S;
+    this.stateAt(t); const inA = t >= BLOCK.torque[0] ? sm(ph(t, TQ_IN)) : 1;
+    this.card.visible = t >= BLOCK.torque[0] && t < TQ_IN[1]; const S = this.cardSamples(this.rest(7) + (LIFT_TQ - this.rest(7)) * inA); this.wire.update(S); this.S = S;
     const op = this.tqOp(t); let tg, pos, up = v3(0, 1, 0);
-    if (op && !(t >= TQ_MEAS[0] && t < TQ_MEAS[1])) {
-      const pl = this.placeTQ(op, S, t); this.tqPl = pl; const Z = ZONES[op.z];
+    if (op) {
+      const pl = this.placeTQ(op, S, t); this.tqPl = pl;
       const mid = pl.fh.p.clone().lerp(pl.ft.p, 0.5), lab = pl.fh.n0.clone().setY(0).normalize(), along = pl.fh.t.clone().multiplyScalar(op.half);
-      tg = mid.clone().addScaledVector(lab, 5.0).add(v3(0, 0.0, 0));
+      tg = mid.clone().addScaledVector(lab, 5.0);
       pos = tg.clone().addScaledVector(v3(0, 1, 0), 118).addScaledVector(lab, -40).addScaledVector(along, -12); up = lab.clone().negate();
       const twA = win(pl.u, TQ_PH.twist[0] - 0.03, TQ_PH.release[1], 0.05, 0.08);
       if (twA > 0.01) this.ov.push((x, c) => this.twistArrow(x, c, pl.ft, op.half, twA, pl.tw));
       this.ov.push((x, c) => this.tag(x, c, pl.H1.o.clone().addScaledVector(pl.H1.Z, -9), 'HOLD', '#ffffff', win(pl.u, 0.2, 0.95, 0.06, 0.08)));
       this.ov.push((x, c) => this.tag(x, c, pl.T1.o.clone().addScaledVector(pl.T1.Z, -9), 'TWIST', INK.amber, win(pl.u, 0.2, 0.95, 0.06, 0.08)));
-    } else if (t >= TQ_MEAS[0] && t < TQ_MEAS[1]) {
-      const f = frameAtS(S, -TEETH_SIGMA[41]); tg = f.p.clone(); const along = f.t.clone();
-      pos = tg.clone().addScaledVector(along, -lerp(26, 18, sm(ph(t, TQ_MEAS)))).add(v3(0, 6, 0)).addScaledVector(f.n0, 8);
-      this.ov.push((x) => this.sectionPanel(x, -TEETH_SIGMA[41], { a: win(t, TQ_MEAS[0], TQ_MEAS[1], 0.3, 0.25), base: 0, d: 7, y: 1210 }));
     } else if (t >= TQ_DIST[0]) {
       tg = v3(0, this.y0 + LIFT_TQ, this.z0 - 24); pos = tg.clone().add(v3(0, 150, -40)); up = v3(0, 0, 1);
       this.ov.push((x) => this.thetaChart(x, win(t, TQ_DIST[0], TQ_DIST[1] + 0.3, 0.3, 0.2)));
     } else { const f = frameAtS(S, -1.0); tg = f.p.clone().addScaledVector(f.n0, 6); pos = tg.clone().add(v3(-30, 90, 40)); }
-    const cam = this.look(pos, tg, up, 30);
-    if (!this._camPrev || Math.abs(t - this._tPrev) > 0.2) this._camPrev = null;
+    return this.look(pos, tg, up, 30);
+  }
+  // ---------------- BASE TORQUE: measure -> correct (zone A ops, top view) -> measure ----------------
+  renderBase(t) {
+    if (t < BASE.meas1[1]) return this.renderAxial({ t, tState: BASE.meas1[0], h: -1, d: TEETH_SIGMA[41], mode: 'base0', a: win(t, BASE.meas1[0], BASE.meas1[1], 0.3, 0.2) });
+    if (t >= BASE.meas2[0]) return this.renderAxial({ t, tState: BASE.meas2[0], h: -1, d: TEETH_SIGMA[41], mode: 'base7', a: win(t, BASE.meas2[0], BLOCK.base[1] + 0.3, 0.25, 0.2) });
+    return this.renderTorque(t);
+  }
+  // ---------------- HOW TO MEASURE: replay of the canine +5 step along the wire axis ----------------
+  renderMeasure(t) {
+    const op = TQ_OPS[MEAS.op], u = measU(t);
+    return this.renderAxial({ t, tState: op.t0 + u * op.dur, h: op.half, op, u, mode: 'measure', a: win(t, BLOCK.measure[0], BLOCK.measure[1] + 0.3, 0.3, 0.2) });
+  }
+  /** a reading taken on a scratch copy of the wire (deterministic, frame-order independent) */
+  readAt(tState, s) { const keep = this.ws.clone(); this.stateAt(tState); this.ghost.update(this.cardSamples(LIFT_TQ)); const m = measuredTorque(this.ghost, s).deg; this.ws.copy(keep); return m; }
+  /** orthographic view ALONG the local wire axis at a cut just distal of the measuring jaws; protractor with 0 on the arch plane */
+  renderAxial({ t, tState, h, d = null, op = null, u = 0, mode, a = 1 }) {
+    this.stateAt(tState); const S = this.cardSamples(LIFT_TQ); this.wire.update(S); this.S = S;
+    let jaw = null, plier = null, jawClosed = false;
+    if (op) { const pl = this.placeTQ(op, S, op.t0 + u * op.dur); plier = this.pT; jawClosed = u >= TQ_PH.close[1] - 0.02 && u < TQ_PH.release[0]; d = ZONES[op.z].b;
+}
+    else { // measuring plier closed flat on the wire (no load)
+      const f = frameAtS(S, h * d), k = win(t, (mode === 'base0' ? BASE.meas1 : BASE.meas2)[0] + 0.1, (mode === 'base0' ? BASE.meas1 : [BASE.meas2[0], BLOCK.base[1]])[1] + 0.4, 0.35, 0.3);
+      this.rig(this.pT, f.p, f.eb.clone().multiplyScalar(h), f.en.clone().negate(), { splay: SPLAY, back: 9 * (1 - k), open: 2 * this.pT.alpha * (1 - sm((k - 0.4) / 0.6)) }); plier = this.pT; jawClosed = k > 0.999; }
+    const cutD = d + this.pT.faceW + 0.45, i = S.reduce((bi, q, j) => (Math.abs(q.s - h * cutD) < Math.abs(S[bi].s - h * cutD) ? j : bi), 0), f = S[i];
+    const nK = f.t.clone().multiplyScalar(-h), pl1 = new THREE.Plane(nK, -nK.dot(f.p) + 0.004), pl2 = new THREE.Plane(nK.clone().negate(), nK.dot(f.p) + 1.2);
+    this.M.wire.clippingPlanes = [pl1, pl2];
+    const Y = v3().setFromMatrixColumn(plier.matrix, 1).normalize(); if (Y.dot(f.b0) < 0) Y.negate();
+    jaw = Math.atan2(-Y.dot(f.n0), Y.dot(f.b0)) / D2R;
+    const m = measuredTorque(this.wire, f.s);
+    if (jawClosed) this._jawQA = { jaw: +jaw.toFixed(3), wire: +m.deg.toFixed(3), mode };
+    // readings (scratch wire): INITIAL before the twist, RESIDUAL after release; base: before / after the correction
+    if (!this._reads) { const o = TQ_OPS[MEAS.op], sM = o.half * (ZONES[o.z].b + this.pT.faceW + 0.45); this._reads = { init: this.readAt(o.t0 + 0.3 * o.dur, sM), res: this.readAt(o.t0 + 0.92 * o.dur, sM) }; }
+    const cam = this.ortho(f.t.clone().multiplyScalar(h), f.p.clone().addScaledVector(f.n0, -0.75), 4.2, f.b0.clone()); this.exposure = 0.62;
+    this.ov.push((x, c) => this.protractor(x, c, f, m, jaw, { mode, u, a, jawClosed }));
     return cam;
+  }
+  protractor(x, cam, f, m, jaw, { mode, u, a, jawClosed }) {
+    if (a <= 0.01) return; const c3 = m.c, Rw = 1.75, P = (deg, r) => { const q = (180 + deg) * D2R; return project(cam, c3.clone().addScaledVector(f.n0, r * Math.cos(q)).addScaledVector(f.b0, r * Math.sin(q)), W, H); };
+    const line = (deg, col, lw, dash = []) => { const A = P(deg, Rw * 1.08), B = P(deg + 180, Rw * 0.55); x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash); x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); x.setLineDash([]); };
+    x.save(); x.globalAlpha = a;
+    // cap of the cut wire = measured ring
+    x.fillStyle = 'rgba(206,212,220,0.97)'; x.strokeStyle = '#ffffff'; x.lineWidth = 2.5; x.beginPath(); m.ring.forEach((p, i) => { const q = project(cam, p, W, H); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); }); x.closePath(); x.fill(); x.stroke();
+    // scale: arc -5 .. 25 deg, ticks every 1 deg, labels every 5 deg, zero on the arch plane
+    x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 3; x.beginPath(); for (let g = -5; g <= 25; g += 0.5) { const q = P(g, Rw); g === -5 ? x.moveTo(q.x, q.y) : x.lineTo(q.x, q.y); } x.stroke();
+    for (let g = -5; g <= 25; g++) { const big = g % 5 === 0, A = P(g, Rw), B = P(g, Rw * (big ? 0.9 : 0.95)); x.lineWidth = big ? 3 : 1.5; x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke();
+      if (big) { const L = P(g, Rw * 1.14); x.fillStyle = g === 0 ? INK.blue : 'rgba(235,242,255,0.9)'; x.font = `800 ${g === 0 ? 34 : 26}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(`${g}°`, L.x, L.y); } }
+    // reference: the arch plane (0)
+    { const A = project(cam, c3.clone().addScaledVector(f.n0, -2.35), W, H), B = project(cam, c3.clone().addScaledVector(f.n0, 2.35), W, H); x.strokeStyle = INK.blue; x.lineWidth = 3; x.setLineDash([14, 10]); x.beginPath(); x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); x.stroke(); x.setLineDash([]); }
+    const R = this._reads, T = (s, y, col, px = 30, w = 800) => { x.fillStyle = col; x.font = `${w} ${px}px ${F}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s, W / 2, y); };
+    x.fillStyle = 'rgba(4,10,24,0.82)'; x.beginPath(); x.roundRect(110, 1330, W - 220, 250, 22); x.fill();
+    if (mode === 'measure') {
+      if (u >= 0.25) line(R.init, 'rgba(255,255,255,0.9)', 3, [6, 6]);
+      if (u >= 0.27 && u < 0.92) line(jaw, INK.amber, 5);
+      if (u >= 0.74) line(m.deg, INK.blue, 5);
+      const r1 = u >= 0.27 ? `${R.init.toFixed(1)}°` : '—', r3 = u >= 0.74 ? `${R.res.toFixed(1)}°` : '—', r2 = u >= 0.74 ? `+${(R.res - R.init).toFixed(1)}°` : '—';
+      [['INITIAL', r1, '#ffffff'], ['ADDED', r2, INK.amber], ['RESIDUAL', r3, INK.blue]].forEach(([k, v, col], j) => { const cx = W / 2 + (j - 1) * 290; x.textAlign = 'center'; x.fillStyle = 'rgba(235,242,255,0.75)'; x.font = `700 22px ${F}`; x.fillText(k, cx, 1385); x.fillStyle = col; x.font = `800 56px ${F}`; x.fillText(v, cx, 1460); });
+      T(u < 0.27 ? 'JAWS FLAT ON THE WIRE FACES' : u < 0.62 ? 'AMBER = JAWS · TWIST + OVERBEND (SCHEMATIC)' : u < 0.74 ? 'RELEASE · THE WIRE SPRINGS BACK' : 'RESIDUAL = WIRE FACE AFTER RELEASE', 1535, 'rgba(235,242,255,0.8)', 22, 700);
+    } else {
+      line(jaw, '#ffffff', 4);
+      if (mode === 'base0') { line(7, INK.blue, 3, [5, 7]); T(`MEASURED ${(Math.abs(m.deg) < 0.05 ? 0 : m.deg).toFixed(1)}°  ·  TARGET 7°`, 1440, '#ffffff', 46); T('0° FLOOR IN THIS MODEL · CORRECT WITH PLIERS', 1520, INK.amber, 24, 700); }
+      else { T(`MEASURED ${m.deg.toFixed(1)}°  ·  BASE CONFIRMED`, 1440, INK.blue, 46); T('INCISOR SEGMENT · BOTH HALVES', 1520, 'rgba(235,242,255,0.8)', 24, 700); }
+    }
+    { const A = project(cam, c3.clone().addScaledVector(f.n0, 0.95).addScaledVector(f.b0, -0.3), W, H); x.fillStyle = INK.blue; x.font = `800 22px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText('ARCH PLANE · 0°', A.x, A.y); }
+    if (mode === 'measure') { const ta = win(u, 0.2, 0.74, 0.04, 0.04); if (ta > 0.01) { x.save(); x.globalAlpha = a * ta; x.font = `800 26px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; if ('letterSpacing' in x) x.letterSpacing = '3px'; const s2 = 'TWIST PLIER · JAWS', w2 = x.measureText(s2).width + 34; x.fillStyle = 'rgba(6,14,30,0.82)'; x.beginPath(); x.roundRect(W / 2 + 60 - w2 / 2, 560 - 24, w2, 48, 12); x.fill(); x.fillStyle = INK.amber; x.fillText(s2, W / 2 + 61, 561); x.restore(); } }
+    x.restore();
   }
   twistArrow(x, cam, f, half, a, prog) {
     // rotation about the wire's own long axis, drawn as a circular arrow around the TWIST jaw (screen space: from above the
@@ -419,11 +522,11 @@ export class Film {
     const w = x.measureText(s).width + 34; x.fillStyle = 'rgba(6,14,30,0.82)'; x.beginPath(); x.roundRect(c.x - w / 2, c.y - 24, w, 48, 12); x.fill(); x.fillStyle = col; x.fillText(s, c.x + 1.5, c.y + 1); x.restore();
   }
   /** cross-section panel: neutral axis, initial (0) outline, overtwist ghost, measured section, arc + measured angle */
-  sectionPanel(x, s, { a = 1, base = 0, d = 0, y = 1250, cx = W / 2, scale = 330, title = 'RESIDUAL ANGLE', small = false, col = INK.blue } = {}) {
+  sectionPanel(x, s, { a = 1, base = 0, d = 0, y = 1250, cx = W / 2, scale = 330, title = 'RESIDUAL ANGLE', small = false, col = INK.blue, other = null } = {}) {
     if (a <= 0.01) return; const m = measuredTorque(this.wire, s), q = m.q;
     const P2 = (p) => { const r = p.clone().sub(m.c); return [cx + r.dot(q.n0) * scale, y - r.dot(q.b0) * scale]; };
     x.save(); x.globalAlpha = a;
-    const pw = small ? 300 : 820, phh = small ? 330 : 470; x.fillStyle = 'rgba(4,10,24,0.86)'; x.strokeStyle = 'rgba(120,180,255,0.30)'; x.lineWidth = 2; x.beginPath(); x.roundRect(cx - pw / 2, y - phh / 2 - 20, pw, phh, 22); x.fill(); x.stroke();
+    const pw = small ? 300 : 820, phh = small ? 350 : 470; x.fillStyle = 'rgba(4,10,24,0.86)'; x.strokeStyle = 'rgba(120,180,255,0.30)'; x.lineWidth = 2; x.beginPath(); x.roundRect(cx - pw / 2, y - phh / 2 - 20, pw, phh, 22); x.fill(); x.stroke();
     // neutral axis (arch plane) + initial outline (0 deg)
     x.strokeStyle = 'rgba(255,255,255,0.45)'; x.lineWidth = 2; x.setLineDash([10, 8]); x.beginPath(); x.moveTo(cx - pw / 2 + 30, y); x.lineTo(cx + pw / 2 - 30, y); x.stroke();
     const hw = WIRE.d / 2 * scale, hh = WIRE.w / 2 * scale; x.strokeStyle = 'rgba(255,255,255,0.55)'; x.strokeRect(cx - hw, y - hh, 2 * hw, 2 * hh); x.setLineDash([]);
@@ -434,7 +537,8 @@ export class Film {
     // long axis + angle arc
     const ang = m.deg * D2R, L = hw * 1.5; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - L * Math.cos(ang), y + L * Math.sin(ang)); x.lineTo(cx + L * Math.cos(ang), y - L * Math.sin(ang)); x.stroke();
     x.strokeStyle = INK.amber; x.lineWidth = 5; x.beginPath(); x.arc(cx, y, L * 0.92, -ang, 0, false); x.stroke();
-    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.font = `800 ${small ? 44 : 64}px ${F}`; x.fillText(`${m.deg.toFixed(1)}°`, cx, y + (small ? 120 : 175));
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = col; x.font = `800 ${small ? 44 : 64}px ${F}`; x.fillText(`${m.deg.toFixed(1)}°`, cx, y + (small ? 112 : 175));
+    if (other !== null) { x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 20px ${F}`; x.fillText(`R ${m.deg.toFixed(1)}° · L ${other.toFixed(1)}°`, cx, y + 146); }
     x.fillStyle = 'rgba(235,242,255,0.75)'; x.font = `700 ${small ? 18 : 24}px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '2px';
     x.fillText(small ? title : 'MEASURED ON THE 3D SECTION', cx, y - phh / 2 + (small ? 18 : 22));
     if (!small) { x.font = `600 21px ${F}`; x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillText('DASHED: BEFORE TWIST · AMBER: OVERTWIST, SPRINGBACK (SCHEMATIC)', cx, y + 225); }
@@ -456,20 +560,34 @@ export class Film {
   // ---------------- FINAL CHECK ----------------
   renderCheck(t, { hook = false, u = 0 } = {}) {
     this.card.visible = true; this.stateAt(Math.max(t, BLOCK.torque[1] - 1e-3));
-    const rest = (WIRE.w / 2) * Math.cos(20 * D2R) + (WIRE.d / 2) * Math.sin(20 * D2R) - WIRE.w / 2 + 0.002;   // torqued wire rests on its corners
+    const rest = this.rest(20);                      // torqued wire rests on its corners
     const lift = rest + (hook ? 0 : (LIFT_TQ - rest) * (1 - sm(ph(t, FC.down))));
     const S = this.cardSamples(lift); this.wire.update(S); this.S = S;
     const k = hook ? 0.35 + 0.4 * u : sm(ph(t, FC.cam));
     const tg = v3(0, this.y0, this.z0 - 24 + 4 * k), dir = v3(0, 1, 0).multiplyScalar(Math.cos(k * 52 * D2R)).add(v3(0, 0, -Math.sin(k * 52 * D2R))).normalize();
-    const cam = this.look(tg.clone().addScaledVector(dir, lerp(300, 205, k)), tg, v3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), lerp(19, 24, k));
+    const cam = this.look(tg.clone().addScaledVector(dir, lerp(300, 205, k)), tg, v3(0, 0, 1).addScaledVector(dir, -dir.z).normalize(), lerp(hook ? 19 : 23.5, 24, k));
     const segA = hook ? 1 : win(t, FC.down[1] - 0.2, BLOCK.check[1] + 0.3, 0.4, 0.2);
     this.ov.push((x, c) => this.segments(x, c, S, segA));
     if (!hook) {
+      if (!this._chk) this._chk = this.checkNumbers(S, lift);
+      const la = win(t, FC.list[0], FC.list[1], 0.25, 0.25); if (la > 0.01) this.ov.push((x) => this.checkList(x, la));
       const sa = win(t, FC.sections[0], FC.sections[1] + 0.3, 0.35, 0.2);
-      this.ov.push((x) => { const spec = [[-TEETH_SIGMA[41], 'INCISORS', 7], [-TEETH_SIGMA[43], 'CANINE', 12], [-TEETH_SIGMA[45], '2ND PREMOLAR', 20]];
-        spec.forEach(([s, name, z], i) => this.sectionPanel(x, s, { a: sa, y: 1400, cx: W / 2 + (i - 1) * 330, scale: 170, small: true, title: name, col: ZCOL[z] })); });
+      this.ov.push((x) => { const spec = [[TEETH_SIGMA[41], 'INCISORS', 7], [TEETH_SIGMA[43], 'CANINE', 12], [TEETH_SIGMA[45], '2ND PREMOLAR', 20]];
+        spec.forEach(([s, name, z], i) => this.sectionPanel(x, -s, { a: sa, y: 1400, cx: W / 2 + (i - 1) * 330, scale: 170, small: true, title: name, col: ZCOL[z], other: measuredTorque(this.wire, s).deg })); });
     }
     return cam;
+  }
+  /** measured on the finished wire: mirror symmetry of the centreline, vertical deviation from the arch plane */
+  checkNumbers(S, lift) {
+    const by = new Map(S.map((q) => [Math.round(q.s * 100), q])); let sym = 0, vert = 0;
+    for (const q of S) { const m = by.get(Math.round(-q.s * 100)); if (m) sym = Math.max(sym, Math.hypot(q.p.x + m.p.x, q.p.y - m.p.y, q.p.z - m.p.z)); vert = Math.max(vert, Math.abs(q.p.y - (this.y0 + lift))); }
+    const dv = Object.values(this.D.card_dev_mm).map(Math.abs); return { sym, vert, card: Math.max(...dv) };
+  }
+  checkList(x, a) {
+    const C = this._chk, rows = [['SYMMETRY (MIRROR)', `${C.sym.toFixed(2)} mm`], ['VERTICAL DEVIATION', `${C.vert.toFixed(2)} mm`], ['FIRST ORDER vs CARD', `≤ ${C.card.toFixed(1)} mm`], ['TORQUE R = L', '7 · 12 · 20°']];
+    x.save(); x.globalAlpha = a; x.fillStyle = 'rgba(4,10,24,0.86)'; x.strokeStyle = 'rgba(120,180,255,0.3)'; x.lineWidth = 2; x.beginPath(); x.roundRect(150, 1240, W - 300, 300, 22); x.fill(); x.stroke();
+    rows.forEach(([k, v], i) => { const y = 1300 + i * 66; x.font = `700 26px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.textAlign = 'left'; x.fillStyle = 'rgba(235,242,255,0.85)'; x.fillText(k, 200, y); x.textAlign = 'right'; x.fillStyle = INK.blue; x.font = `800 30px ${F}`; x.fillText(v, W - 200, y); });
+    x.restore();
   }
   segments(x, cam, S, a) {
     if (a <= 0.01) return; const zone = (d) => (d < 13.9 ? 7 : d < 31.7 ? 12 : 20);
@@ -588,34 +706,44 @@ export class Film {
       T('SS 0.019 × 0.025″ · ONE WIRE', 30, 1640, { a: win(t, 0.6, 3.0, 0.3, 0.25), w: 700, sp: 3, color: INK.sub }); return; }
     if (t >= OUTRO_T0) return;
     const blk = Object.entries(BLOCK).find(([, [a, b]]) => t >= a && t < b)[0], [b0, b1] = BLOCK[blk], aB = win(t, b0 + 0.05, b1, 0.3, 0.25);
-    const head = { turret: ['TURRET FORMING', 'GROOVE 0.0216″ · 0° FLOOR'], first: ['FIRST-ORDER BENDS', 'ARCH CARD · TWEED PLIER'], torque: ['PROGRESSIVE TORQUE', 'HOLD + TWIST · TWO TWEED PLIERS'], check: ['FINAL CHECK', 'RESIDUAL SECTION ANGLES'], clinic: ['CLINICAL APPLICATION', 'TUBES · SLOTS · PLAY'] }[blk];
+    const head = { turret: ['TURRET FORMING', 'TASK-TYPE TURRET · 0.022″ GROOVE'], base: ['BASE TORQUE CHECK', 'TARGET 7° · MEASURE, THEN CORRECT'], first: ['FIRST-ORDER BENDS', 'BONWILL–HAWLEY CARD · TWEED PLIER'],
+      torque: ['PROGRESSIVE TORQUE', 'TWO TWEED ARCH TORQUING PLIERS'], measure: ['HOW TO MEASURE TORQUE', 'VIEW ALONG THE WIRE AXIS'], check: ['FINAL CHECK', 'THE WHOLE ARCH'], clinic: ['CLINICAL APPLICATION', 'TUBES · SLOTS · PLAY'] }[blk];
     T(head[0], 54, 330, { a: aB, sp: 5 });
     let sub = head[1], subA = aB;
+    if (blk === 'turret') { if (t >= TUR.rot1[0] && t < TUR.rot2[0]) sub = 'ROTATE ONE WAY · RIGHT HALF WRAPS'; else if (t >= TUR.rot2[0] && t < TUR.rot3[0]) sub = 'ROTATE BACK · LEFT HALF WRAPS'; else if (t >= TUR.rot3[0]) sub = 'BACK TO ZERO · ONE CONTINUOUS ARCH'; }
+    if (blk === 'base' && t >= BASE.meas1[1] && t < BASE.meas2[0]) { const op = this.tqOp(t); if (op) sub = `INCISORS · +7° · ${op.half < 0 ? 'RIGHT' : 'LEFT'} HALF`; }
     if (blk === 'first') { const op = this.foOp(t) || FO_OPS.find((o) => t < o.t0); if (op && t >= FO_IN[1] - 0.2 && t < FO_CHECK[0]) sub = `${op.step} · ${op.name}`; }
-    if (blk === 'torque') { const op = this.tqOp(t); const nm = { A: 'INCISORS · 7°', B: 'CANINES + 1ST PREMOLARS · 7° + 5° = 12°', C: '2ND PREMOLARS + MOLARS · 12° + 8° = 20°' }; if (op && !(t >= TQ_MEAS[0] && t < TQ_MEAS[1])) sub = nm[op.z]; if (t >= TQ_MEAS[0] && t < TQ_MEAS[1]) sub = 'MEASURE THE RESIDUAL ANGLE'; if (t >= TQ_DIST[0]) sub = 'TORQUE DISTRIBUTION'; }
+    if (blk === 'torque') { const op = this.tqOp(t); const nm = { B: 'CANINES + 1ST PREMOLARS · 7° + 5° = 12°', C: '2ND PREMOLARS + MOLARS · 12° + 8° = 20°' }; if (op) sub = nm[op.z]; if (t >= TQ_DIST[0]) sub = 'TORQUE DISTRIBUTION · BOTH HALVES'; }
+    if (blk === 'measure') { const u = measU(t); sub = u < 0.27 ? 'REFERENCE = ARCH PLANE · 0°' : u < 0.62 ? 'CANINE STEP · REPLAY' : u < 0.75 ? 'RELEASE THE LOAD' : 'READ THE RESIDUAL ANGLE'; }
     T(sub, 34, 392, { w: 700, a: subA, sp: 3, color: INK.blue });
     // bottom chips (instrument logic)
     const chips = [];
     if (blk === 'turret') {
-      chips.push([TUR.thread1[0] + 0.1, TUR.hold1[1], 'MIDPOINT UNDER THE GUIDE ROD']);
-      chips.push([TUR.wrap1[0], TUR.back1[1], 'LEFT KNOB HOLDS · RIGHT KNOB ROTATES']);
-      chips.push([TUR.sb1[0], TUR.un1[1], 'RELEASE · SPRINGBACK (SCHEMATIC)']);
-      chips.push([TUR.lift[0], TUR.thread2[1], 'TURN THE WIRE OVER · SECOND HALF']);
-      chips.push([TUR.wrap2[0], TUR.back2[1], 'SAME GROOVE · SAME DIRECTION']);
-      chips.push([TUR.sb2[0], BLOCK.turret[1], 'PRE-FORMED ARCH']);
+      chips.push([TUR.groove[0] + 0.1, TUR.rodIn[0], 'SEAT THE WIRE EDGEWISE IN THE GROOVE']);
+      chips.push([TUR.rodIn[0], TUR.rot1[0] + 0.2, 'GUIDE ROD OVER THE MIDPOINT']);
+      chips.push([TUR.rot1[0] + 0.2, TUR.rot2[0], 'THE ROD ROLLS THE WIRE ONTO THE DRUM']);
+      chips.push([TUR.rot2[0], TUR.rot3[0], 'NO FLIP · NO RE-SEATING · SAME AXIS']);
+      chips.push([TUR.rot3[0], TUR.rodOut[1], 'RELEASE · SPRINGBACK (SCHEMATIC)']);
+      chips.push([TUR.rodOut[0], BLOCK.turret[1], 'ROD RETRACTED · WIRE LIFTED OUT']);
+    }
+    if (blk === 'base') {
+      chips.push([BASE.meas1[0] + 0.1, BASE.meas1[1], 'ORTHOGRAPHIC · ALONG THE WIRE AXIS']);
+      for (const op of TQ_OPS.filter((o) => o.base)) { const b = op.t0 + TQ_PH.twist[0] * op.dur, e = op.t0 + op.dur; chips.push([op.t0 + 0.05, b, 'HOLD AT THE MIDLINE · TWIST DISTAL']); chips.push([b, e - 0.1, 'ROTATE ABOUT THE WIRE AXIS']); }
+      chips.push([BASE.meas2[0] + 0.1, BLOCK.base[1], 'JAWS FLAT ON THE WIRE · READ THE JAWS']);
     }
     if (blk === 'first') {
-      chips.push([FO_IN[0] + 0.2, FO_IN[1], 'PRE-FORMED WIRE vs CARD LINE']);
-      for (const op of FO_OPS) { const g = op.t0 + FO_PH.approach[1] * op.dur, b = op.t0 + FO_PH.bend[0] * op.dur, e = op.t0 + FO_PH.open[1] * op.dur; if (op.half < 0) { chips.push([op.t0 + 0.05, b, 'GRIP · DISTAL OF THE JAW BENDS']); chips.push([b, e, 'BEND AROUND THE BEAK EDGE']); } }
+      chips.push([FO_IN[0] + 0.2, FO_IN[1], 'WIRE ON THE CARD · TEETH OUTLINED']);
+      for (const op of FO_OPS) { const b = op.t0 + FO_PH.bend[0] * op.dur, e = op.t0 + FO_PH.open[1] * op.dur; if (op.half < 0) { chips.push([op.t0 + 0.05, b, 'GRIP · DISTAL OF THE JAW BENDS']); chips.push([b, e, 'BEND AROUND THE BEAK EDGE']); } }
       chips.push([FO_OPS[6].t0, FO_OPS[11].t0 + FO_OPS[11].dur, 'SECOND HALF · MIRROR']);
-      chips.push([FO_CHECK[0], BLOCK.first[1], 'CUSPID ON THE LINE · DEMO MODEL']);
+      chips.push([FO_CHECK[0], BLOCK.first[1], 'WIRE FOLLOWS THE DENTITION']);
     }
     if (blk === 'torque') {
-      for (const op of TQ_OPS) { const b = op.t0 + TQ_PH.twist[0] * op.dur, r = op.t0 + TQ_PH.release[0] * op.dur, e = op.t0 + op.dur; if (op.half < 0 || op.z === 'A') { chips.push([op.t0 + 0.05, b, 'HOLD MESIAL · TWIST DISTAL']); chips.push([b, r, 'ROTATE ABOUT THE WIRE AXIS']); chips.push([r, e - 0.1, 'RELEASE · SPRINGBACK']); } else chips.push([op.t0 + 0.05, e - 0.1, 'SECOND HALF · SAME LINGUAL CROWN TORQUE']); }
+      for (const op of TQ_OPS.filter((o) => !o.base)) { const b = op.t0 + TQ_PH.twist[0] * op.dur, r = op.t0 + TQ_PH.release[0] * op.dur, e = op.t0 + op.dur; if (op.half < 0) { chips.push([op.t0 + 0.05, b, 'HOLD MESIAL · TWIST DISTAL']); chips.push([b, r, 'ROTATE ABOUT THE WIRE AXIS']); chips.push([r, e - 0.1, 'RELEASE · SPRINGBACK']); } else chips.push([op.t0 + 0.05, e - 0.1, 'LEFT HALF · SAME LINGUAL CROWN TORQUE']); }
       chips.push([TQ_DIST[0] + 0.1, BLOCK.torque[1], 'ARCH CENTRELINE UNCHANGED']);
     }
-    if (blk === 'check') chips.push([FC.down[0] + 0.3, BLOCK.check[1], 'WIRE SILVER · COLOURS = ZONE MARKERS']);
-    if (blk === 'clinic') { chips.push([CL.show[0] + 0.1, CL.tubes[1], 'CLOSED TUBE: ALONG ITS AXIS']); chips.push([CL.slots[0], CL.slots[1] + 0.2, 'OPEN SLOT: FROM THE LABIAL SIDE']); chips.push([CL.section[0] + 0.3, BLOCK.clinic[1], 'EXPRESSION LIMITED BY SLOT PLAY']); }
+    if (blk === 'measure') { chips.push([BLOCK.measure[0] + 0.2, 35.7, 'CAMERA ALONG THE WIRE · ORTHOGRAPHIC']); chips.push([35.7, 38.3, 'READ THE JAW FACES · NOT THE HANDLE']); chips.push([38.3, BLOCK.measure[1], 'PLIERS + PROTRACTOR: CHECK EVERY STEP']); }
+    if (blk === 'check') { chips.push([FC.down[0] + 0.3, FC.list[1], 'MEASURED ON THE FINISHED WIRE']); chips.push([FC.list[1], BLOCK.check[1], 'WIRE SILVER · COLOURS = ZONE MARKERS']); }
+    if (blk === 'clinic') { chips.push([CL.show[0] + 0.1, CL.tubes[1], 'CLOSED TUBE: ALONG ITS AXIS']); chips.push([CL.slots[0], CL.slots[1] + 0.2, 'OPEN SLOT: FROM THE LABIAL SIDE']); chips.push([CL.section[0] + 0.3, CL.section[0] + 1.4, 'TWISTED WIRE → COUPLE IN THE SLOT']); chips.push([CL.section[0] + 1.4, BLOCK.clinic[1], 'EXPRESSION LIMITED BY SLOT PLAY']); }
     for (const [a, b, s] of chips) { const al = win(t, a, b, 0.15, 0.15); if (al > 0.01) this.chip(s, 1615, al); }
     if (blk === 'clinic' && t >= CL.section[0]) this.text('NO GUARANTEED TOOTH MOVEMENT', 26, 1545, { a: win(t, CL.section[0] + 0.5, BLOCK.clinic[1], 0.3, 0.2), w: 700, sp: 3, color: INK.sub });
     this.text('ILLUSTRATIVE · DEMO MODEL', 20, 1700, { a: 0.55 * aB, w: 600, sp: 3, color: INK.sub });
@@ -643,7 +771,7 @@ export class Film {
     if (this.dent.visible) for (const k of TEETH) { solids.push(worldTris(this.teeth[k].mesh)); for (const m of this.app[k].g.userData.solids) solids.push(worldTris(m)); }
     let pen = 0; const first = [];
     for (const S of solids) { const near = probes.filter((p) => S.box.distanceToPoint(p) < 0.01); for (const p of near) if (inside(S, p)) { pen++; if (first.length < 4) first.push([S.name, +p.s.toFixed(2)]); } }
-    r.pen = pen; r.first = first; if (this._flex && this.dent.visible) { r.flexRes = this._flex.last.map((v) => +v.toFixed(5)); r.slide = +this._flex.slide.toFixed(3); }
+    r.pen = pen; r.first = first; if (this._jawQA) r.jaw = this._jawQA; if (this._flex && this.dent.visible) { r.flexRes = this._flex.last.map((v) => +v.toFixed(5)); r.slide = +this._flex.slide.toFixed(3); }
     if (this.card.visible) { let mn = 1e9; for (const q of this.wire.S) for (const v of [q.eb, q.en]) for (const sg of [1, -1]) { /* corners */ } for (let i = 0; i < this.wire.pos.length; i += 3) mn = Math.min(mn, this.wire.pos[i + 1] - this.cardTop); r.cardClear = +mn.toFixed(4); }
     // plier vs plier (torque): any beak vertex of one inside the other's beak
     if (this.pH.visible && this.pT.visible) { const A = beaks(this.pH), B = beaks(this.pT); let c = 0, dmin = 1e9; for (const a of A) for (const b of B) { for (let i = 0; i < a.v.length; i += 9) { const p = v3(a.v[i], a.v[i + 1], a.v[i + 2]); dmin = Math.min(dmin, b.box.distanceToPoint(p)); if (b.box.containsPoint(p) && inside(b, p)) c++; } } r.plierPlier = c; r.plierBoxGap = +dmin.toFixed(3); }
