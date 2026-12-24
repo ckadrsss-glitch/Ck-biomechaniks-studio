@@ -1,0 +1,42 @@
+{
+ "title": "WIRE LAB EP07 — CUSTOM MANDIBULAR ARCHWIRE | TURRET · FIRST-ORDER BENDS · PROGRESSIVE TORQUE",
+ "topics": [
+  "wire",
+  "wire-bending",
+  "archwire",
+  "first-order",
+  "third-order",
+  "torque",
+  "turret",
+  "pliers",
+  "brackets",
+  "tubes"
+ ],
+ "appliances": [
+  "wire",
+  "bracket",
+  "tube"
+ ],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": [
+  "docs/qa/qa_geometry.json"
+ ],
+ "teeth": [
+  46,
+  45,
+  44,
+  43,
+  42,
+  41,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36
+ ],
+ "duration_s": 47,
+ "evidence_level": "ILLUSTRATIVE",
+ "voice": "none (foley + light music)"
+}

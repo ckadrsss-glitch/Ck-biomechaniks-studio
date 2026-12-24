@@ -35,6 +35,7 @@
 | ID | Что | Источник · путь | Уровень | Статус проверки |
 | --- | --- | --- | --- | --- |
 | IN-TWEED | Щипцы Tweed для изгибов дуги, две половины с общим шарниром | STL автора → `assets/instruments/ck-tweed-pliers/` (README, `prep.py`, `rig.json`); движок `engines/wire-lab/tweed_stl.js` | source (автор) | вершины = исходный STL; захват и контакт с дугой — QA EP06 V3 |
+| IN-TURRET | Arch forming turret: барабан с 8 пазами, вал, две рукоятки, стержень | STL автора v1 → `assets/instruments/ck-turret/` (README, `prep.py`, `turret.glb`) | source (автор) | пазы измерены (README); дно 0°; QA EP07 — 0 проникновений дуги |
 
 ## Конструкции — пробелы
 Hyrax, MARPE, MSE, лицевая маска, мини-винты как 3D-модели — **нет** в студии (есть процедурные OBJ винта/брекета/трубки
