@@ -118,13 +118,23 @@ export class Arch7 {
     }
     const margin = (s) => { let i = 0; while (i < cej.length - 2 && cej[i + 1].s < s) i++; const A = cej[i], B = cej[i + 1], u = Math.min(Math.max((s - A.s) / (B.s - A.s), 0), 1), yc = A.y + (B.y - A.y) * u; return yc - crest + papilla * Math.pow(Math.sin(Math.PI * u), 6); };
     const sheet = (G, sgn) => {
-      const pos = [], idx = [], nyU = 40;
+      const pos = [], idx = [], nyU = 40, E = Array.from({ length: ns }, () => new Float64Array(nyU));
       for (let a = 0; a < ns; a++) {
-        const s = s0 + a * ds, f = wire.at(s), ym = margin(s);
+        const ym = margin(s0 + a * ds);
         for (let b = 0; b < nyU; b++) {
           const yy = ym - b / (nyU - 1) * depth, iy = Math.min(ny - 1, Math.max(0, Math.round((yTop - yy) / dy)));
           let e = G[a][iy]; for (let q = Math.max(0, iy - 2); q <= Math.min(ny - 1, iy + 2); q++) e = sgn > 0 ? Math.max(e, G[a][q]) : Math.min(e, G[a][q]);
-          if (Math.abs(e) > 1e8) e = sgn > 0 ? 3 : -5;
+          if (Math.abs(e) > 1e8) e = sgn > 0 ? 3 : -5; E[a][b] = e;
+        }
+      }
+      // V5: the raw envelope jumps between neighbouring columns (roots) -> folded faces = radial streaks. Box-smooth along
+      // the arch and in depth; keep the envelope (smoothed value never inside the roots: max/min with a widened envelope).
+      for (let pass = 0; pass < 4; pass++) { const F = E.map((r) => r.slice()); for (let a = 0; a < ns; a++) for (let b = 0; b < nyU; b++) { let acc = 0, c = 0; for (let da = -3; da <= 3; da++) for (let db = -1; db <= 1; db++) { const aa = a + da, bb = b + db; if (aa >= 0 && aa < ns && bb >= 0 && bb < nyU) { acc += F[aa][bb]; c++; } } const v = acc / c; E[a][b] = sgn > 0 ? Math.max(v, F[a][b]) : Math.min(v, F[a][b]); } }
+      for (let pass = 0; pass < 3; pass++) { const F = E.map((r) => r.slice()); for (let a = 0; a < ns; a++) for (let b = 0; b < nyU; b++) { let acc = 0, c = 0; for (let da = -2; da <= 2; da++) for (let db = -1; db <= 1; db++) { const aa = a + da, bb = b + db; if (aa >= 0 && aa < ns && bb >= 0 && bb < nyU) { acc += F[aa][bb]; c++; } } E[a][b] = acc / c; } }
+      for (let a = 0; a < ns; a++) {
+        const s = s0 + a * ds, f = wire.at(s), ym = margin(s);
+        for (let b = 0; b < nyU; b++) {
+          const yy = ym - b / (nyU - 1) * depth, e = E[a][b];
           const th = thick * Math.min(1, (ym - yy) / 1.6 + 0.08), p = f.p.clone().addScaledVector(f.n, e + sgn * th); p.y = yy; pos.push(p.x, p.y, p.z);
         }
       }
