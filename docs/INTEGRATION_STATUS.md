@@ -15,6 +15,7 @@
 | @gltf-transform/cli | npm, lockfile | 4.5.0 | `fetch_assets.sh` | 35 GLB декодированы |
 | Playwright + Chromium | предустановлен | Chromium 158 | `render_shot.cjs` | Тесты 12–14 |
 | FFmpeg | система | libx264 + aac | `ck_export` | Тесты 14, 15 |
+| MPFB2 (персонаж) | расширение Blender, симлинк на форк | `30c159e` | `engines/character/ck_char_build.py` | PATIENT SERIES EP01, тест S01; в `run_tests.py` не включён |
 | preflight / route / retention ядра | импорт из submodule (`scripts/ck_project.py`), без копий | `344c4a0` | адаптер студии | Episode 01: preflight в рабочей копии и в свежем клоне |
 | ElevenLabs (Принц Нури, eleven_multilingual_v2) | MCP-коннектор владельца | — | вручную, по разрешению владельца | V2-K: 1 дубль, 55 кредитов; Ep01 (Phase 1.1): 1 дубль 47.7 с, 769 кредитов из квоты подписки; Ep01 v3: 1 дубль 59.1 с, 959 кредитов (остаток квоты до генерации 73 386); голос выбран из `creative_list_voices` |
 
