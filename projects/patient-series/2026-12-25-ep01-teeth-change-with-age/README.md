@@ -28,4 +28,4 @@ MPFB2 ставится как расширение Blender: симлинк `exte
 | Зубы, дёсны, челюсти | из библиотеки CK (Z-Anatomy / BodyParts3D, см. `docs/ASSET_REGISTRY.md`) | зубы персонажа и рентген-переход |
 | Кожа, волосы, глаза, комната | собственные процедурные | — |
 | npm `makehuman-data` (скины) | помечены AGPL-3.0, 512 px | **не использованы** |
-| Poly Haven (CC0) | — | не использован: домен закрыт сетевой политикой |
+| Poly Haven: `brown_photostudio_02` (HDRI), `clay_plaster`, `natural_walnut_veneer` | CC0 | свет и материалы комнаты; загрузка с проверкой md5 — `tools/polyhaven.py <папка>`, путь передать в `CK_PH` |

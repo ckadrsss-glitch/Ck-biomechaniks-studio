@@ -13,9 +13,18 @@ def box(n,c,s,m,bev=.002):
     bpy.ops.mesh.primitive_cube_add(size=1,location=c); o=bpy.context.object; o.name=n; o.scale=s; bpy.ops.object.transform_apply(location=False,scale=True); o.data.materials.append(m)
     if bev: q=o.modifiers.new('b','BEVEL'); q.width=bev; q.segments=3
     return o
+PH=os.environ.get('CK_PH','assets/third_party/polyhaven')+'/'   # Poly Haven CC0 files, see tools/polyhaven.py
+def ph(a,scale,rot,tint,sat):
+    k=N(a); tc=k.n('TexCoord'); mp=k.n('Mapping'); mp.inputs['Scale'].default_value=scale; mp.inputs['Rotation'].default_value=rot; k.l(tc.outputs['Object'],mp.inputs[0])
+    def im(m,raw):
+        i=bpy.data.images.load(PH+f'{a}_{m}.jpg',check_existing=True); i.colorspace_settings.name='Non-Color' if raw else 'sRGB'; x=k.n('TexImage',image=i,projection='BOX',projection_blend=.2); k.l(mp.outputs[0],x.inputs[0]); return x.outputs[0]
+    h=k.n('HueSaturation'); h.inputs['Saturation'].default_value=sat; k.l(k.mix(1.0,im('Diffuse',False),tint,'MULTIPLY'),h.inputs['Color']); k.l(h.outputs[0],k.b.inputs['Base Color'])
+    k.l(im('Rough',True),k.b.inputs['Roughness']); return k
+def hdri(f,st):
+    w=bpy.context.scene.world or bpy.data.worlds.new('W'); bpy.context.scene.world=w; w.use_nodes=True; t=w.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputWorld'); b=t.nodes.new('ShaderNodeBackground'); e=t.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(PH+f); b.inputs[1].default_value=st; t.links.new(e.outputs[0],b.inputs[0]); t.links.new(b.outputs[0],o.inputs[0])
 def room():
-    st=N('Stone'); tc=st.n('TexCoord'); n=st.n('TexNoise'); n.inputs['Scale'].default_value=2.2; n.inputs['Detail'].default_value=9; n.inputs['Distortion'].default_value=1.6; st.l(tc.outputs['Object'],n.inputs['Vector']); st.l(st.mix(n.outputs[0],(.045,.043,.042),(.15,.14,.13)),st.b.inputs['Base Color']); st.b.inputs['Roughness'].default_value=.45
-    wd=N('Oak'); tc=wd.n('TexCoord'); mp=wd.n('Mapping'); mp.inputs['Scale'].default_value=(14,14,1.1); n=wd.n('TexNoise'); n.inputs['Scale'].default_value=3; n.inputs['Detail'].default_value=7; wd.l(tc.outputs['Object'],mp.inputs[0]); wd.l(mp.outputs[0],n.inputs['Vector']); wd.l(wd.mix(n.outputs[0],(.07,.032,.014),(.25,.135,.065)),wd.b.inputs['Base Color']); wd.b.inputs['Roughness'].default_value=.4
+    st=ph('clay_plaster',(1.1,1.1,1.1),(0,0,0),(.62,.60,.60),.55); wd=ph('natural_walnut_veneer',(1.4,1.4,1.4),(0,np.pi/2,0),(.75,.70,.66),.95)
+    hdri('brown_photostudio_02_2k.hdr',.30)
     brass=simple('Brass',(.62,.42,.20),.25).m; brass.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=1
     mr=simple('Mirror',(.93,.95,.95),0).m; mr.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=1
     warm=emit('LED',(1,.80,.58),8); cool=emit('Window',(.42,.6,1),1.6); wht=simple('Ceramic',(.75,.73,.70),.12,coat=.5).m
@@ -44,14 +53,14 @@ class Shot:
         ivory=simple('CK_Bone',(.62,.53,.41),.55,.4,.0015).m; hot=N('CK_Third'); b=hot.b; b.inputs['Base Color'].default_value=(.9,.62,.30,1); b.inputs['Emission Color'].default_value=(1,.42,.10,1); b.inputs['Emission Strength'].default_value=1.1; b.inputs['Roughness'].default_value=.3
         up=N('CK_BoneUpper'); up.b.inputs['Base Color'].default_value=(.62,.53,.41,1); up.b.inputs['Roughness'].default_value=.55   # upper bone fades out towards the cut edge of the source mesh
         tc=up.n('TexCoord'); sx=up.n('SeparateXYZ'); up.l(tc.outputs['Object'],sx.inputs[0]); mr=up.n('MapRange',interpolation_type='SMOOTHSTEP'); up.l(sx.outputs[2],mr.inputs['Value'])
-        for q,v in (('From Min',.0165),('From Max',.0245),('To Min',1),('To Max',0)): mr.inputs[q].default_value=v
+        for q,v in (('From Min',.0225),('From Max',.0305),('To Min',1),('To Max',0)): mr.inputs[q].default_value=v
         up.l(mr.outputs[0],up.b.inputs['Alpha'])
         s.anat=[]
         for k in ('mandible-body','mandibular-condyle-left','mandibular-condyle-right','mandibular-alveolar-process','maxillary-alveolar-process-left','maxillary-alveolar-process-right','tooth-38','tooth-48'):
             o=mesh(k,AN['v_'+k]*.001,AN['f_'+k],hot.m if 'tooth' in k else up.m if 'maxil' in k else ivory); o.location=s.P.toff; s.anat.append(o)
         s.xl=area((.25,-.42,1.0),(0,-.1,.78),0,.25,(.8,.9,1)); s.cam=camera((0,0,0),(0,-1,0),60,2.8,1)
     def at(s,t):
-        P=s.P; age=float(key(t,[(.25,20),(1.35,40),(1.7,40),(2.9,60)])); sm=float(key(t,[(1.0,.0),(2.8,.80)])); cr=float(key(t,[(1.2,0),(3.9,1)])); xr=float(key(t,[(4.0,0),(4.7,1)]))
+        P=s.P; age=float(key(t,[(.25,20),(1.35,40),(1.7,40),(2.9,60)])); sm=float(key(t,[(1.0,.0),(2.8,.70)])); cr=float(key(t,[(1.2,0),(3.9,1)])); xr=float(key(t,[(4.0,0),(4.7,1)]))
         P.pose(age,sm,blink=float(max(0,1-abs(t-.62)/.09))*.9,gaze=(0,.02),crowd=cr)
         P.skin.node_tree.nodes['XRAY'].outputs[0].default_value=xr
         for o in s.anat: o.hide_render=xr<=0; o.location=mathutils.Vector(P.toff)+mathutils.Vector((0,P.teeth['tooth-36'].location.y-P.toff[1],0 if 'maxil' in o.name else -.0026*sm))
