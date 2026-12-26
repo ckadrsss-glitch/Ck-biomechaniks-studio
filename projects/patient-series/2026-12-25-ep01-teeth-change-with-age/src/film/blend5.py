@@ -36,3 +36,6 @@ elif JOB=='orb':
 elif JOB=='hold':
     c,_=orb(O1); cam(J,c['pitch'],c['yaw'],c['ppm'],c['T'],H)
     for i in ([0] if W8 else range(9)): shot(f'hold{"8" if W8 else "0"}_{i:02d}',.6+.4*i/8)
+elif JOB in('chew','close'):
+    A=dict(chew=(46,32,17.5,(0,2,-4)),close=(38,-6,33,(0,-19,-3)))[JOB]; cam(J,*A,H)
+    for i in ([int(x) for x in sys.argv[4].split(',')] if len(sys.argv)>4 else range(13)): shot(f'{JOB}_{i:02d}',i/12)

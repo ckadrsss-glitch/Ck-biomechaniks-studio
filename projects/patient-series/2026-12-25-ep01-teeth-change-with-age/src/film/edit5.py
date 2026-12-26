@@ -1,4 +1,4 @@
-"""EP01 full film edit, 50.0 s / 1500 frames. Frames 0-149 = approved V4 hook, untouched."""
+"""EP01 full film edit, 54.4 s / 1632 frames. Frames 0-149 = approved V4 hook, untouched."""
 import numpy as np,json,os,sys,glob
 from functools import lru_cache
 from PIL import Image,ImageDraw,ImageFilter
@@ -136,31 +136,60 @@ def s04(t):
                     k=cy+(park.box(P[i],T[i])[:,1].min()-120-cy)*z; x=540+sg*(park.R+123)*z; seg(q,(x,k-86),(x,k),10); seg(q,(x,k),(x-26,k-30),10); seg(q,(x,k),(x+26,k-30),10)
             d=ink(d,ar,CORAL,a,6)
         d=tx(d,'less',F(t,22.95,23.25)*(1-F(t,25.0,25.3))); return tx(d,'meta',F(t,21.2,21.6)*(1-F(t,25.2,25.6)))
-    b=onbg(aff(pl('s4L_12'),z,cx,cy,0,0,1.7)); C=meta('s4_12'); T=lambda p:(cx+(p[0]-cx)*z,cy+(p[1]-cy)*z); P=[T(p) for p in arch(C['cen'])]; k=ease((t-27.35)/.8); n=max(2,int(k*len(P)))
-    a=F(t,27.3,27.5)*(1-F(t,29.25,29.5)); b=ink(b,lambda q:[seg(q,m,n_,8) for m,n_ in zip(P[:n],P[1:n])],W3,a,6)
-    def ar(q):
-        for e,sg in((P[0],-1),(P[-1],1)): y=e[1]-70+16*np.sin((t-28)*5); seg(q,(e[0],y-80),(e[0],y),10); seg(q,(e[0],y),(e[0]-26,y-30),10); seg(q,(e[0],y),(e[0]+26,y-30),10)
-    b=ink(b,ar,CORAL,a*F(t,27.9,28.2),6); return tx(b,'arch',F(t,27.4,27.75)*(1-F(t,29.25,29.5)))
+    return onbg(aff(pl('s4L_12'),z,cx,cy,0,0,1.7))
 # ---------- S05
 UP=-250
+def s04b(t):
+    """why teeth crowd without third molars: chewing push -> shorter, narrower arch -> no room in front (schematic)"""
+    A,B_=31.15,34.45
+    def chew(t):
+        z=1.03+.06*(t-27.8)/3.4; dy=-250; T=lambda p:np.array([540+(p[0]-540)*z,960+(p[1]-960)*z+dy]); b=onbg(aff(pl('chew_00'),z,540,960,0,dy)); c=meta('chew_00')['cen']; g=F(t,28.05,28.4)*(1-F(t,30.95,31.2))
+        P=[[T(c[str(f)]) for f in r] for r in((47,46,45,44,43,42,41),(37,36,35,34,33,32,31))]; per=.98; q=(t-28.45)/per; v=q%1 if 0<=q<3 else -1
+        if v>=0:
+            press=float(np.exp(-((v-.10)/.09)**2))
+            for r in P:
+                h=v*8.2-1.0
+                for i,p in enumerate(r): w=float(np.exp(-((h-i)/.75)**2)); R=62 if i<2 else 46; d=np.hypot(xx-p[0],yy-p[1])/R; b=np.clip(b+(np.exp(-(d/.95)**4)*.34*w*g)[...,None]*np.array([1.,.50,.30]),0,1)
+        else: press=0
+        def down(qd):
+            for r in P:
+                for p in r[:2]: y=p[1]-34+26*press; seg(qd,(p[0],y-92),(p[0],y),9); seg(qd,(p[0],y),(p[0]-22,y-26),9); seg(qd,(p[0],y),(p[0]+22,y-26),9)
+        b=ink(b,down,CORAL,g*(.55+.45*press),6)
+        def fwd(qd):       # path of the push, drawn in the free space inside the arch
+            s=np.linspace(0,1,40)[:,None]; C=[np.array(p,float) for p in((452,330),(420,640),(440,850),(700,872))]; Q=C[0]*(1-s)**3+3*C[1]*s*(1-s)**2+3*C[2]*s*s*(1-s)+C[3]*s**3
+            k=max(2,int(40*(ease(np.clip((v-.08)/.62,0,1)) if v>=0 else 1))); Q=Q[:k]; [seg(qd,m,n,13) for m,n in zip(Q,Q[1:])]; u=Q[-1]-Q[max(0,k-4)]; u=u/(np.linalg.norm(u)+1e-6); n=np.array([u[1],-u[0]]); seg(qd,Q[-1],Q[-1]-u*36+n*32,13); seg(qd,Q[-1],Q[-1]-u*36-n*32,13)
+        b=ink(b,fwd,CORAL,g,6); b=tx(b,'y1',F(t,28.2,28.55)*(1-F(t,30.95,31.2))); return tx(b,'n1',F(t,28.2,28.55)*(1-F(t,30.95,31.2)))
+    def arc(t):
+        u=.75*F(t,31.7,33.9); z=1.06-.03*(t-31.2)/3.3; dy=-330; b=onbg(aff(pose('s4',u),z,540,960,0,dy)); i=u*12; k=min(int(i),11); m0,m1=meta(f's4_{k:02d}'),meta(f's4_{k+1:02d}'); P0=arch(meta('s4_00')['cen']); P1=arch(m0['cen'])*(1-i+k)+arch(m1['cen'])*(i-k); T=lambda P:np.stack([540+(P[...,0]-540)*z,960+(P[...,1]-960)*z+dy],-1); a=F(t,31.4,31.75)*(1-F(t,34.25,34.5))
+        b=ink(b,lambda q:dash(q,T(P0),6),W3,.95*a,6); b=ink(b,lambda q:[seg(q,m,n,8) for m,n in zip(T(P1),T(P1)[1:])],CORAL,a*F(u,.02,.15),6)
+        c3=T(np.array(m0['cusp33'])*(1-i+k)+np.array(m1['cusp33'])*(i-k)); c4=T(np.array(m0['cusp43'])*(1-i+k)+np.array(m1['cusp43'])*(i-k)); L,R=sorted((c3,c4),key=lambda p:p[0]); y=min(L[1],R[1])-70; a2=F(t,32.3,32.7)*(1-F(t,34.25,34.5))
+        b=ink(b,lambda q:(seg(q,(L[0],y),(R[0],y),6),seg(q,(L[0],y-22),(L[0],L[1]-14),4),seg(q,(R[0],y-22),(R[0],R[1]-14),4)),W3,a2,6); b=tx(b,'mm',a2,y-865)
+        def ar(q):
+            s=12*np.sin((t-31.7)*5.5); e=T(P1); l,r,m=e[24],e[-25],e[len(e)//2]
+            for p,d in((l,(1,0)),(r,(-1,0)),(m,(0,-1))): d=np.array(d); n=np.array([d[1],-d[0]]); tip=p-d*(84-s); seg(q,tip-d*76,tip,10); seg(q,tip,tip-d*28+n*26,10); seg(q,tip,tip-d*28-n*26,10)
+        b=ink(b,ar,CORAL,a,6); b=tx(b,'y2',F(t,33.0,33.3)*(1-F(t,34.25,34.5))); return tx(b,'n2',a2)
+    def close(t):
+        u=.90*F(t,34.9,37.0); z=1.0+.07*ease((t-34.4)/3); b=onbg(aff(pose('close',u),z,540,900,0,-445)); a=F(t,34.95,35.25)*(1-F(t,37.12,37.38)); b=tx(b,'y3',a); return tx(b,'n3',a)
+    for x,p,q in((A,chew,arc),(B_,arc,close)):
+        if x-.15<t<x+.15: k=F(t,x-.15,x+.15); return p(t).astype('f4')*(1-k)+q(t).astype('f4')*k
+    return chew(t) if t<A else arc(t) if t<B_ else close(t)
 def s05(t):
-    f=int(round(t*30))
-    if f<=1017: j=pl(f'orb_{min(max(f,885),1017):04d}')
-    else:
-        u=F(t,36.7,38.8); w=F(t,35.5,36.5); j=pose('hold0',u,8) if w>=1 else (pl('hold8_00') if w<=0 else pl('hold8_00')*(1-w)+pl('hold0_00')*w)
-    z=1+.07*ease((t-33.9)/5.4); j=aff(j,z,540,1100,0,UP); b=onbg(j)
-    if f<=1017 or t<36.4:
-        c=meta(f'orb_{min(max(f,885),1017):04d}')['cen']; g=F(t,31.0,31.5)*(1-F(t,33.0,33.3))+F(t,34.9,35.3)*(1-F(t,35.7,36.3))
+    f=min(max(int(round(t*30))-222,885),1017); w=F(t,41.45,42.1); u=F(t,42.1,43.6)
+    if w<=0: j=pl(f'orb_{f:04d}')
+    else: j=pose('hold0',u,8) if w>=1 else pl('orb_1017')*(1-w)+pl('hold0_00')*w
+    z=1+.07*ease((t-39.4)/4.4); j=aff(j,z,540,1100,0,UP); b=onbg(j)
+    if w<1:
+        c=meta(f'orb_{f:04d}')['cen']; g=F(t,37.9,38.4)*(1-w)
         for k in('38','48'):
             x,y=c[k]; x=540+(x-540)*z; y=1100+(y-1100)*z+UP; d=np.hypot((xx-x)/66,(yy-y)/62); b=mask(b,np.exp(-((d-1.05)/.05)**2),CORAL,.95*g)
-    d1,d2=[90*(1-ease((t-q)/.5)) for q in(30.0,30.9)]; o=1-F(t,33.3,33.55); a1,a2=F(t,30.0,30.35)*o,F(t,30.9,31.25)*o
-    b=glass(b,(60,1180,522,1486),a1,d1); b=tx(b,'k24',a1,d1); b=glass(b,(558,1180,1020,1486),a2,d2); b=tx(b,'k21',a2,d2)
-    b=tx(b,'notonly',F(t,33.5,33.8)*(1-F(t,35.1,35.4))); return tx(b,'noguar',F(t,35.55,35.85)*(1-F(t,38.8,39.15)))
+    d1=90*(1-ease((t-38.0)/.5)); a1=F(t,38.0,38.35)*(1-F(t,41.1,41.35)); b=glass(b,(60,1130,1020,1480),a1,d1); b=tx(b,'dis',a1,d1)
+    return tx(b,'noguar',F(t,41.5,41.8)*(1-F(t,43.2,43.5)))
 # ---------- S06
 MI=[np.asarray(Image.open(f).convert('RGB'),'f4')/255 for f in('mirror_y.png','mirror.png')]
 def mir(t,w):
     z=1.02+.0085*(t-39.2); a=MI[0]*(1-w)+MI[1]*w if 0<w<1 else MI[int(w>=1)]; return aff(a,z,520,760,0,0,1152/1080)
 def s06(t):
+    t-=4.4      # approved ending, moved later
     if t<42.32 or t>=43.58: b=mir(t,F(t,39.9,41.8))
     else: b=None
     k=F(t,41.95,42.3)*(1-F(t,43.6,44.0))
@@ -168,12 +197,12 @@ def s06(t):
         m=E4.old.at(2.15+.16*(t-42),540,880)*np.array([1.03,.985,.93]); b=m if b is None or k>=1 else b*(1-k)+m*k
     if t>=43.6:
         g=(np.clip((yy-980)/420,0,1)*.62*F(t,43.9,44.6))[...,None]; b=b*(1-g)+np.array([.010,.011,.014])*g; b=tx(b,'fin',F(t,44.15,44.6),14*(1-ease((t-44.15)/.6))); b=tx(b,'hand',F(t,46.0,46.45)); b=tx(b,'brand',F(t,46.4,46.9)*.85)
-    return b*(1-F(t,49.8,50.0)*.0)
+    return b
 def s02b(t): return s02(t,True)
-CUT=[(7.55,7.95,s02,s02b),(11.55,11.85,s02b,s03),(20.0,20.35,s03,s04),(29.45,29.75,s04,s05),(39.1,39.5,s05,s06)]
+CUT=[(7.55,7.95,s02,s02b),(11.55,11.85,s02b,s03),(20.0,20.35,s03,s04),(27.75,28.05,s04,s04b),(37.4,37.7,s04b,s05),(43.5,43.9,s05,s06)]
 def frame(f):
     t=f/30
-    fn=s02 if t<7.75 else s02b if t<11.7 else s03 if t<20.17 else s04 if t<29.6 else s05 if t<39.3 else s06; b=None
+    fn=s02 if t<7.75 else s02b if t<11.7 else s03 if t<20.17 else s04 if t<27.9 else s04b if t<37.55 else s05 if t<43.7 else s06; b=None
     for a,c,p,q in CUT:
         if a<t<c:
             k=F(t,a,c); A,B=p(t).astype('f4'),q(t).astype('f4'); z=ease((t-a)/(c-a))
@@ -184,8 +213,7 @@ def frame(f):
     if 17.25<=t<20.0: a=F(t,17.3,17.7); d=80*(1-ease((t-17.3)/.5)); b=tx(glass(b,(70,1130+60,1010,1436+60),a,d),'card2',a,d+60)
     b=np.array(b,'f4')
     for i,s in enumerate(SUB):
-        if i==20: continue      # the headline already says these words
-        if s['a']-.02<=t<s['b']: b=tx(b,f'sub{i:02d}',min(F(t,s['a']-.02,s['a']+.07),1-F(t,s['b']-.09,s['b']-.02)),50 if i in(9,10) else (20 if i in(17,18) else 0))
+        if s['a']-.02<=t<s['b']: b=tx(b,f'sub{i:02d}',min(F(t,s['a']-.02,s['a']+.07),1-F(t,s['b']-.09,s['b']-.02)),50 if i in(9,10) else 0)
     return b
 if __name__=='__main__':
     if sys.argv[1]=='still':
