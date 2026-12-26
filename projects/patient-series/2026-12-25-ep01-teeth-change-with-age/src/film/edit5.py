@@ -161,7 +161,7 @@ MI=[np.asarray(Image.open(f).convert('RGB'),'f4')/255 for f in('mirror_y.png','m
 def mir(t,w):
     z=1.02+.0085*(t-39.2); a=MI[0]*(1-w)+MI[1]*w if 0<w<1 else MI[int(w>=1)]; return aff(a,z,520,760,0,0,1152/1080)
 def s06(t):
-    if t<42.15 or t>=43.75: b=mir(t,F(t,39.9,41.8))
+    if t<42.32 or t>=43.58: b=mir(t,F(t,39.9,41.8))
     else: b=None
     k=F(t,41.95,42.3)*(1-F(t,43.6,44.0))
     if k>0:
@@ -184,7 +184,8 @@ def frame(f):
     if 17.25<=t<20.0: a=F(t,17.3,17.7); d=80*(1-ease((t-17.3)/.5)); b=tx(glass(b,(70,1130+60,1010,1436+60),a,d),'card2',a,d+60)
     b=np.array(b,'f4')
     for i,s in enumerate(SUB):
-        if s['a']-.02<=t<s['b']: b=tx(b,f'sub{i:02d}',min(F(t,s['a']-.02,s['a']+.07),1-F(t,s['b']-.09,s['b']-.02)),50 if 17<t<20.2 else (20 if 29.9<t<35 else 0))
+        if i==20: continue      # the headline already says these words
+        if s['a']-.02<=t<s['b']: b=tx(b,f'sub{i:02d}',min(F(t,s['a']-.02,s['a']+.07),1-F(t,s['b']-.09,s['b']-.02)),50 if i in(9,10) else (20 if i in(17,18) else 0))
     return b
 if __name__=='__main__':
     if sys.argv[1]=='still':
