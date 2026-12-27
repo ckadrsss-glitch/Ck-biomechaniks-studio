@@ -1,6 +1,6 @@
 # CK GNATHOLOGY LAB · EP01 — TMJ ANATOMY & BIOMECHANICS
 
-9:16, 1080×1920, 30 fps, 88 с, английский текст, без озвучки. Статус: анатомия и биомеханика утверждены владельцем 2026-12-27; финал — `outputs/gnath01/EP01_FINAL.mp4` (вне git).
+9:16, 1080×1920, 30 fps, 88 с, английский текст на экране; две версии: без звука и с русской озвучкой (Prince Nuri). Статус: анатомия и биомеханика утверждены владельцем 2026-12-27; финал — `outputs/gnath01/EP01_FINAL.mp4` и `EP01_FINAL_RU.mp4` (вне git).
 
 ## Сборка (из корня студии; результаты — `outputs/gnath01/`, вне git)
 ```bash
@@ -13,6 +13,8 @@
 .venv-blender/bin/python $P/tools/check_blend.py
 .venv-blender/bin/python $P/tools/render_stills.py section out.png 100 128
 node $P/tools/render.cjs film outputs/gnath01/f_draft 0.5 4   # кадры черновика; test — тест открывания; масштаб 1 — финал
+.venv-ck/bin/python $P/tools/voice_mix.py                  # озвучка + тихий фон, −15 LUFS
+bash $P/tools/encode_ru.sh                                 # EP01_FINAL_RU.mp4
 ```
 `$P` — эта папка. `build_soft.py` и `build_assets.py` запускать заново после любого изменения геометрии.
 
