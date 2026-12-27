@@ -85,7 +85,7 @@ def lerp(a, b, k):
 
 # ---- timeline -------------------------------------------------------------------------------------------------
 T = dict(close0=.25, close1=1.45, bend0=2.05, bend1=4.85, spring=5.3, openA0=5.35, openA1=5.85, outA0=5.75,
-         outA1=7.0, restA0=6.5, restA1=9.4, cam0=5.9, cam1=9.1, slide0=6.2, slide1=8.35, openB0=8.4, openB1=8.8,
+         outA1=7.0, restA0=6.15, restA1=7.9, cam0=5.9, cam1=9.1, slide0=6.2, slide1=8.35, openB0=8.4, openB1=8.8,
          outB0=8.72, outB1=9.9)
 BENCH = np.array([48.0, 0, 0])         # the 7 is bent beside the row, then placed into it by plier B
 
@@ -152,7 +152,9 @@ def plier_A(t):
     phi_p = PHI_GRIP + math.radians(8.0) * c0 + math.radians(9.0) * c1 * (1 - .55 * r)
     base[2, 3] -= 48.0 * ease((t - T['outA0']) / (T['outA1'] - T['outA0']))
     if r > 0:
-        base = m4(slerp(base[:3, :3], REST_A[:3, :3], r), lerp(base[:3, 3], REST_A[:3, 3], r) + [0, -55 * math.sin(math.pi * r) ** 1.5, -30 * math.sin(math.pi * r)])
+        # leaves the frame, turns to its profile below the frame, rises to the resting place
+        off = ease((t - 6.15) / .75) * (1 - ease((t - 7.7) / 1.9))
+        base = m4(slerp(base[:3, :3], REST_A[:3, :3], r), lerp(base[:3, 3], REST_A[:3, 3], r) + np.array([-45, -120, -20]) * off)
     return base @ hinge(-phi_c), base @ hinge(phi_p)
 
 

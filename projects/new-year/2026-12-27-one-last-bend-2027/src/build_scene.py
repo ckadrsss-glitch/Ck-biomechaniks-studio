@@ -134,13 +134,18 @@ area('Top softbox', (10, 105, -20), (0, 0, -10), (90, 26), 520, COOL)
 area('Rim right', (88, 22, -62), (0, 0, -8), (12, 130), 760, ICE)
 area('Rim left', (-84, -14, -58), (0, 0, -8), (10, 130), 560, ICE)
 area('Under strip', (20, -84, 30), (0, 0, -8), (110, 8), 170, ICE)
-area('Front card', (46, 40, 150), (0, 0, 0), (80, 80), 620, COOL)
+area('Front card', (46, 40, 150), (0, 0, 0), (80, 80), 440, COOL)
 area('Front strip', (-30, 10, 130), (0, 0, 0), (16, 120), 420, COOL)
 w = area('Warm accent', (70, -40, 60), (0, 0, 0), (16, 110), 0, WARM); curve(w.data, 'energy', np.array([520 * ease((t - 8.8) / 1.8) for t in ts]))
-r = area('Rest light', (-60, 60, -140), (10, -55, -190), (12, 120), 0, COOL, False); curve(r.data, 'energy', np.array([420 * ease((t - 7.5) / 2) for t in ts]))
-g = area('Glint sweep', (0, 14, 62), (0, 0, 0), (5, 90), 0, col('#fff1da'), False)
-curve(g, 'location', np.array([[(-75 + 150 * min(1, max(0, (t - 10.3) / 1.9))) * S, 14 * S, 62 * S] for t in ts]))
-curve(g.data, 'energy', np.array([620 * math.sin(math.pi * min(1, max(0, (t - 10.3) / 1.9))) ** .7 for t in ts]))
+r = area('Rest light', (-60, 60, -140), (10, -55, -190), (12, 120), 0, COOL, False); curve(r.data, 'energy', np.array([230 * ease((t - 7.5) / 2) for t in ts]))
+# glint: a narrow collimated strip travels over the digits; the general light breathes down while it passes
+GL0, GL1 = 10.2, 12.1
+dip = np.array([1 - .5 * ease((t - 9.6) / .7) * (1 - ease((t - 11.8) / 1.0)) for t in ts])
+for o in list(bpy.data.collections['Light'].objects):
+    if o.type == 'LIGHT' and o.name not in ('Warm accent', 'Rest light'): curve(o.data, 'energy', o.data.energy * dip)
+g = area('Glint sweep', (0, 1, 62), (0, 1, 0), (9, 46), 0, col('#ffdfae'), False); g.data.spread = math.radians(16)
+curve(g, 'location', np.array([[(-34 + 68 * min(1, max(0, (t - GL0) / (GL1 - GL0)))) * S, 1 * S, 62 * S] for t in ts]))
+curve(g.data, 'energy', np.array([float(GL0 < t < GL1) * 260 for t in ts]))
 
 W_ = bpy.data.worlds.new('Black void'); sc.world = W_; W_.use_nodes = True; n = W_.node_tree.nodes; l = W_.node_tree.links; bg = n['Background']
 bg.inputs[0].default_value = (.35, .5, .8, 1); lp = n.new('ShaderNodeLightPath'); mu = n.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = .022
@@ -156,7 +161,7 @@ for i in range(52):
     o = link(bpy.data.objects.new(f'Dust_{i:02d}', me), 'Gold dust')
     z = rnd.choice([rnd.uniform(8, 48), rnd.uniform(-75, -6)]); f = (152 - z) / 152
     x, y = 0, 0
-    while -16.5 < y < 15: x, y = rnd.uniform(-20, 20), rnd.uniform(-38, 32)      # never in front of the digits or the text
+    while -21 < y < 19: x, y = rnd.uniform(-20, 20), rnd.uniform(-38, 32)      # never in front of the digits or the text
     x, y = x * f, y * f; ph = rnd.uniform(0, 6.28); vy = rnd.uniform(.5, 1.3); rad = rnd.uniform(.035, .075); t0 = rnd.uniform(8.8, 10.8)
     curve(o, 'location', np.array([[(x + .8 * math.sin(.5 * t + ph)) * S, (y + vy * (t - 11)) * S, z * S] for t in ts]))
     sc_ = np.array([rad * S * ease((t - t0) / 1.6) * (.8 + .2 * math.sin(2.1 * t + ph)) for t in ts]); curve(o, 'scale', np.column_stack([np.maximum(sc_, 1e-6)] * 3))
@@ -174,8 +179,8 @@ curve(cd, 'dof.aperture_fstop', np.array([lerp(.42, 1.0, ease((t - 5.9) / 3.4)) 
 
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 1080, 1920; r.film_transparent = False
 r.use_motion_blur = True; r.motion_blur_shutter = .4; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'; r.image_settings.compression = 30
-c = sc.cycles; c.device = 'CPU'; c.samples = 64; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.adaptive_threshold = .02
-c.max_bounces = 6; c.glossy_bounces = 5; c.diffuse_bounces = 1; c.transmission_bounces = 0; c.caustics_reflective = False; c.sample_clamp_indirect = 6; c.blur_glossy = .5
+c = sc.cycles; c.device = 'CPU'; c.samples = 40; c.adaptive_min_samples = 12; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.adaptive_threshold = .03
+c.max_bounces = 3; c.glossy_bounces = 3; c.diffuse_bounces = 1; c.transmission_bounces = 0; c.caustics_reflective = False; c.sample_clamp_indirect = 6; c.blur_glossy = .5
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .3
 for nm, t in (('OPEN', 0), ('CONTACT', 1.6), ('BEND', 3.4), ('OVERBEND', 4.9), ('RELEASE', 5.8), ('REVEAL', 7.6), ('FINAL', 11.5)): sc.timeline_markers.new(nm, frame=int(t * FPS))
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / 'CK_NEW_YEAR_2027.blend'), compress=True); print('saved')
