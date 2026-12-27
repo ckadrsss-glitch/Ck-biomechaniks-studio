@@ -3,10 +3,10 @@ import math
 import numpy as np
 from params import *
 
-TREE_Y0, TREE_H, TREE_R0, TREE_R1, TURNS = 10.6, 16.0, 7.0, .55, 7.0
+TREE_Y0, TREE_H, TREE_R0, TREE_R1, TURNS = 10.6, 15.2, 7.0, .95, 6.6
 TILT = math.radians(13)                 # towards the camera, so that the turns read as ellipses
 PIVOT = np.array([0, TREE_Y0, 0.0])
-STAR_C = np.array([0, TREE_Y0 + TREE_H + 3.1, 0]); STAR_R = 2.0
+STAR_C = np.array([0, TREE_Y0 + TREE_H + 3.9, 0]); STAR_R = 2.0
 
 
 def tilt(p):
@@ -22,10 +22,11 @@ def helix(k):
 
 def tree():
     """One continuous wire: conical spiral, then a smooth lead into the vertical tip under the star."""
-    p = helix(np.linspace(0, 1, 1500)); e = p[-1]; d = (p[-1] - p[-2]); d /= np.linalg.norm(d)
-    tip = np.array([0, TREE_Y0 + TREE_H + 1.45, 0]); b = tip - [0, .9, 0]; t = np.linspace(0, 1, 60)[1:, None]
-    c = (1 - t) ** 3 * e + 3 * (1 - t) ** 2 * t * (e + d * .5) + 3 * (1 - t) * t ** 2 * b + t ** 3 * tip
-    return tilt(np.vstack([p, c]))
+    p = helix(np.linspace(0, 1, 1500)); u = np.linspace(0, 1, 160)[1:]; a0 = 2 * np.pi * TURNS + .4
+    a = a0 + 2 * np.pi * .8 * (u - u ** 3 / 3) * 1.0; r = TREE_R1 * (1 - np.array([ease(x) for x in u])); y1 = TREE_Y0 + TREE_H
+    # last coil closes on the axis and rises into the vertical tip
+    y = y1 + 1.15 * u + 1.10 * u ** 2.2
+    return tilt(np.vstack([p, np.column_stack([r * np.cos(a), y, r * np.sin(a)])]))
 
 
 def star():

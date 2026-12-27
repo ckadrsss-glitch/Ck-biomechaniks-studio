@@ -139,6 +139,9 @@ _A0 = np.array([[0, 0, -1.0], [0, 1, 0], [1, 0, 0]])            # columns: t->Z,
 REST_A = m4(np.column_stack([[-.956, .292, 0], [.292, .956, 0], [0, 0, -1]]), [-14.0, -58.5, -190.0])
 
 
+REST_A[:3, :3] = REST_A[:3, :3] @ rot('x', math.radians(-13))     # three-quarter view: the flat joint faces do not mirror the light
+
+
 def plier_A(t):
     """World matrices (cone jaw, pyramid jaw). The gripping pose is solved, not posed by hand."""
     # cone jaw frame: gripped wire centre p, axis tilt ALPHA -> rotate about X so that the axis is parallel to Z

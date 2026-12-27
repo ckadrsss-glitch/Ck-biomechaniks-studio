@@ -121,6 +121,18 @@ rig = link(bpy.data.objects.new('LightRig', None), 'Light'); curve(rig, 'locatio
 
 def area(name, pos, tgt, size, power, c, parent=True):
     L = bpy.data.lights.new(name, 'AREA'); L.shape = 'RECTANGLE'; L.size, L.size_y = size[0] * S, size[1] * S; L.energy = power; L.color = c[:3]
+    # softbox with a bright core and soft edges: metal shows gradients instead of flat white planes
+    L.use_nodes = True; n = L.node_tree.nodes; l = L.node_tree.links; e = n['Emission']; ge = n.new('ShaderNodeNewGeometry'); sp = n.new('ShaderNodeSeparateXYZ'); l.new(ge.outputs['Parametric'], sp.inputs[0])
+    def mt(op, a, b):
+        q = n.new('ShaderNodeMath'); q.operation = op
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): q.inputs[i].default_value = v
+            else: l.new(v, q.inputs[i])
+        return q.outputs[0]
+    f = None
+    for ax in ('X', 'Y'):
+        c1 = mt('MULTIPLY', mt('MULTIPLY', sp.outputs[ax], mt('SUBTRACT', 1.0, sp.outputs[ax])), 4.0); f = c1 if f is None else mt('MULTIPLY', f, c1)
+    l.new(mt('ADD', mt('MULTIPLY', mt('POWER', f, 1.3), 2.3), .02), e.inputs['Strength'])
     o = link(bpy.data.objects.new(name, L), 'Light'); o.location = np.array(pos, float) * S; o.visible_camera = False
     from mathutils import Vector
     o.rotation_euler = (Vector(tgt) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler()
@@ -137,7 +149,7 @@ area('Under strip', (20, -84, 30), (0, 0, -8), (110, 8), 170, ICE)
 area('Front card', (46, 40, 150), (0, 0, 0), (80, 80), 440, COOL)
 area('Front strip', (-30, 10, 130), (0, 0, 0), (16, 120), 420, COOL)
 w = area('Warm accent', (70, -40, 60), (0, 0, 0), (16, 110), 0, WARM); curve(w.data, 'energy', np.array([520 * ease((t - 8.8) / 1.8) for t in ts]))
-r = area('Rest light', (-60, 60, -140), (10, -55, -190), (12, 120), 0, COOL, False); curve(r.data, 'energy', np.array([230 * ease((t - 7.5) / 2) for t in ts]))
+r = area('Rest light', (-60, 60, -140), (10, -55, -190), (12, 120), 0, COOL, False); curve(r.data, 'energy', np.array([520 * ease((t - 7.5) / 2) for t in ts]))
 # glint: a narrow collimated strip travels over the digits; the general light breathes down while it passes
 GL0, GL1 = 10.2, 12.1
 dip = np.array([1 - .5 * ease((t - 9.6) / .7) * (1 - ease((t - 11.8) / 1.0)) for t in ts])
@@ -159,7 +171,7 @@ M_STAR = steel('Gold wire star', (.95, .62, .24, 1), .16, False)
 bs = M_STAR.node_tree.nodes['Principled BSDF']; bs.inputs['Emission Color'].default_value = col('#ffb347')
 STAR_T = 11.25
 curve(M_STAR.node_tree, 'nodes["Principled BSDF"].inputs["Emission Strength"].default_value', np.array([1.5 * ease((t - STAR_T) / .5) - .7 * ease((t - STAR_T - .5) / 1.2) for t in ts]))
-M_SNOW = emit('Snow crystal', col('#dbe8ff'), .8); M_BOKEH = [emit(f'Garland bokeh {i}', col(c), e) for i, (c, e) in enumerate((('#ffc078', 3.4), ('#ffb868', 2.0), ('#ffd9a8', 1.3)))]; MG = emit('Gold dust', col('#ffb04a'), 14.0)
+M_SNOW = emit('Snow crystal', col('#e6efff'), 1.5); M_BOKEH = [emit(f'Garland bokeh {i}', col(c), e) for i, (c, e) in enumerate((('#ffd6a0', 6.5), ('#ffcf94', 4.2), ('#ffe2bd', 2.6)))]; MG = emit('Gold dust', col('#ffb04a'), 14.0)
 
 
 def mesh_obj(name, V, F, mat, c='New Year', smooth=True):
@@ -217,7 +229,7 @@ for i in range(58):         # out-of-focus garland far behind: warm discs in the
         z = rnd.uniform(-330, -250); f = (152 - z) / 152; x = y = 0          # frame coordinates: keep the digits, text and tree clean
         while -18.5 < y < 9.5 or (y >= 9.5 and abs(x) < 10): x, y = rnd.uniform(-21, 21), rnd.uniform(-33, 38)
         p = [x * f, 2.6 + (y - 2.6) * f, z]
-    o.location = np.array(p) * S; o.scale = [rnd.uniform(.7, 1.3) * S] * 3; ghost(o)
+    o.location = np.array(p) * S; o.scale = [rnd.uniform(.7, 1.3) * (1 if i < 30 else .8) * S] * 3; ghost(o)
 
 DM = ball('dust', 12); DM.materials.append(MG)
 for i in range(22):
@@ -228,18 +240,18 @@ for i in range(22):
 
 # ---- camera ---------------------------------------------------------------------------------------------------
 cd = bpy.data.cameras.new('Camera'); co = link(bpy.data.objects.new('Camera', cd), 'Camera'); sc.camera = co
-cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = SENSOR_W; cd.lens = LENS; cd.clip_start = .05; cd.clip_end = 500; cd.dof.use_dof = True; cd.dof.aperture_blades = 9
+cd.sensor_fit = 'HORIZONTAL'; cd.sensor_width = SENSOR_W; cd.lens = LENS; cd.clip_start = .05; cd.clip_end = 500; cd.dof.use_dof = True; cd.dof.aperture_blades = 0
 Ms, fd = [], []
 for t in ts:
     p, a, f = camera(t); z = (p - a) / np.linalg.norm(p - a); x = np.cross([0, 1, 0], z); x /= np.linalg.norm(x); y = np.cross(z, x)
     Ms.append(m4(np.column_stack([x, y, z]), p)); fd.append(float((p - f) @ z) * S)
 bake(co, Ms); curve(cd, 'dof.focus_distance', fd)
-curve(cd, 'dof.aperture_fstop', np.array([lerp(.42, 1.0, ease((t - 5.9) / 3.4)) for t in ts]))
+curve(cd, 'dof.aperture_fstop', np.array([lerp(.42, 1.7, ease((t - 5.9) / 3.4)) for t in ts]))
 
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x, r.resolution_y = 1080, 1920; r.film_transparent = False
 r.use_motion_blur = True; r.motion_blur_shutter = .4; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '8'; r.image_settings.compression = 30
-c = sc.cycles; c.device = 'CPU'; c.samples = 40; c.adaptive_min_samples = 12; c.denoising_prefilter = 'FAST'; c.denoising_quality = 'BALANCED'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.adaptive_threshold = .03
-c.max_bounces = 3; c.glossy_bounces = 3; c.diffuse_bounces = 1; c.transmission_bounces = 0; c.caustics_reflective = False; c.sample_clamp_indirect = 6; c.blur_glossy = .5
-sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .3
+c = sc.cycles; c.device = 'CPU'; c.samples = 60; c.adaptive_min_samples = 20; c.denoising_prefilter = 'ACCURATE'; c.denoising_quality = 'HIGH'; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.adaptive_threshold = .015
+c.max_bounces = 4; c.glossy_bounces = 4; c.diffuse_bounces = 1; c.transmission_bounces = 0; c.caustics_reflective = False; c.sample_clamp_indirect = 6; c.blur_glossy = .5
+sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .15
 for nm, t in (('OPEN', 0), ('CONTACT', 1.6), ('BEND', 3.4), ('OVERBEND', 4.9), ('RELEASE', 5.8), ('REVEAL', 7.6), ('FINAL', 11.5)): sc.timeline_markers.new(nm, frame=int(t * FPS))
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / 'CK_NEW_YEAR_2027.blend'), compress=True); print('saved')

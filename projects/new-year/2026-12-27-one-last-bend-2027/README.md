@@ -27,6 +27,6 @@ P=projects/new-year/2026-12-27-one-last-bend-2027; O=outputs/new-year-2027
 .venv-ck/bin/python $P/src/check_geometry.py 1      # контакт / пересечения по каждому кадру
 .venv-blender/bin/python $P/src/build_scene.py      # .blend
 node $P/src/overlay.cjs $O/text                     # типографика
-.venv-blender/bin/python $P/src/render.py $O/final 100 40 0-419
+.venv-blender/bin/python $P/src/render.py $O/final 100 60 0-419
 bash $P/src/encode.sh $O/final $O/text $P/CK_NEW_YEAR_2027_FINAL.mp4
 ```

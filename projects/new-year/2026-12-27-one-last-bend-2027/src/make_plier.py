@@ -24,20 +24,22 @@ def cone(t, u, v):
 
 
 def pyramid(t, u, v):
-    k = (TIP_T - t) / BEAK_L; hv = .36 + 1.45 * k; hu = .74 + 2.75 * k
+    k = (TIP_T - t) / BEAK_L; q = np.clip(13 - t, 0, 9) ** 2      # one continuous forged taper: tip -> joint
+    hv = .36 + 1.45 * k + .0125 * q; hu = .74 + 2.75 * k + .004 * q
     a = np.arctan(1.45 / BEAK_L); b = np.arctan(2.75 / BEAK_L)
     e = .25
     d = smax((abs(v) - hv) * np.cos(a), (u - hu) * np.cos(b), e * 1.6)
-    d = smax(d, -u, e); return smax(smax(d, t - TIP_T, e * 1.5), 6.5 - t, .3)
+    d = smax(d, abs(v) - JOINT_HALF_V, .5); d = smax(d, -u, e); return smax(smax(d, t - TIP_T, e * 1.5), 1.2 - t, .3)
 
 
 def root(t, u, v):
     """Forged transition beak -> joint, on the side u < 0."""
-    k = sstep((t - 3.2) / 9.0); lo = 5.0 - 2.1 * k; hv = JOINT_HALF_V - 1.75 * k
+    rc = CONE_TIP_R + (TIP_T - t) / BEAK_L * (CONE_BASE_R - CONE_TIP_R); q = np.clip(13 - t, 0, 9) ** 2
+    lo = np.maximum(2 * rc - .25, .8); hv = np.clip(rc - .2 + .0145 * q, .4, JOINT_HALF_V)
     c = -lo / 2
     qx, qy = abs(u - c) - (lo / 2 - .9), abs(v) - (hv - .9)
     d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - .9
-    return smax(smax(d, t - 12.0, 2.4), 1.0 - t, .3)
+    return smax(d + .05 * np.clip(t - 7, 0, 99) ** 1.5, 1.0 - t, .3)     # fades smoothly into the cone
 
 
 HT = np.array([2, -4, -9, -16, -26, -40, -55, -70, -84, -96.])
@@ -61,7 +63,7 @@ def half(t, u, v, kind):
     s = 1 if kind == 'cone' else -1            # cone jaw: beak at u<0, handle at u>0
     rho = np.hypot(t, u); G = .07
     beak = cone(t, u, v) if kind == 'cone' else pyramid(t, u, v)
-    d = smin(beak, root(t, s * u, v), 1.5)
+    d = smin(beak, root(t, s * u, v), 1.2) if kind == 'cone' else beak
     d = np.maximum(d, np.where(t > 3, s * u + np.where(t > 11.5, 0, .03 * sstep((11.5 - t) / 1.0)), -9))   # never crosses the bite plane
     h = smax(handle(t, s * u, v), -(s * u) + .12, .25)
     disc = smax(rho - JOINT_R, abs(v) - JOINT_HALF_V, .7)
@@ -106,8 +108,8 @@ def build(kind):
     N = grad(P, .012); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
     tm = trimesh.Trimesh(P, f, process=False)
     if tm.volume < 0: f = f[:, ::-1]; tm = trimesh.Trimesh(P, f, process=False)
-    comp = tm.split(only_watertight=False)
-    print(kind, len(P), 'verts', len(f), 'faces', 'watertight', tm.is_watertight, 'parts', [round(c.volume, 2) for c in comp],
+    assert tm.is_watertight, 'open mesh: solid leaves the grid'
+    print(kind, len(P), 'verts', len(f), 'faces', 'watertight', tm.is_watertight, 'parts', tm.body_count, 'volume', round(tm.volume, 1),
           'bounds', tm.bounds.round(2).tolist())
     np.savez_compressed(OUT / f'plier139_{kind}.npz', v=P.astype(np.float32), f=f.astype(np.int32), n=N.astype(np.float32))
     return tm

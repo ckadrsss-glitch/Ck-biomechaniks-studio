@@ -4,63 +4,63 @@
   "frame": 102
  },
  "A_cone_tree": {
-  "min_mm": 46.0648,
-  "frame": 191
+  "min_mm": 49.8835,
+  "frame": 192
  },
  "A_cone_digits": {
-  "min_mm": 43.786,
-  "frame": 191
+  "min_mm": 47.9969,
+  "frame": 192
  },
  "A_pyramid_7": {
   "min_mm": 0.0,
-  "frame": 44
+  "frame": 45
  },
  "A_pyramid_tree": {
-  "min_mm": 44.3038,
-  "frame": 193
+  "min_mm": 48.4267,
+  "frame": 192
  },
  "A_pyramid_digits": {
-  "min_mm": 42.3098,
-  "frame": 193
+  "min_mm": 46.3886,
+  "frame": 192
  },
  "B_cone_7": {
   "min_mm": 0.0,
-  "frame": 110
+  "frame": 105
  },
  "B_cone_tree": {
-  "min_mm": 11.7997,
-  "frame": 238
+  "min_mm": 11.924,
+  "frame": 240
  },
  "B_cone_digits": {
   "min_mm": 3.4584,
-  "frame": 251
+  "frame": 252
  },
  "B_pyramid_7": {
   "min_mm": -0.0,
-  "frame": 143
+  "frame": 105
  },
  "B_pyramid_tree": {
-  "min_mm": 11.2061,
-  "frame": 251
+  "min_mm": 11.1853,
+  "frame": 252
  },
  "B_pyramid_digits": {
-  "min_mm": 3.4088,
-  "frame": 262
+  "min_mm": 3.4098,
+  "frame": 261
  },
  "7_digits": {
   "min_mm": 3.0403,
-  "frame": 251
+  "frame": 252
  },
  "A_self": {
   "min_mm": 0.05,
-  "frame": 210
+  "frame": 198
  },
  "B_self": {
   "min_mm": 0.05,
-  "frame": 287
+  "frame": 297
  },
  "A_B": {
-  "min_mm": 8.7061,
+  "min_mm": 8.7446,
   "frame": 0
  },
  "wire7_length_mm": [
@@ -80,13 +80,13 @@
  "tree_static_mm": {
   "bead_wire": 0.006,
   "lamp_wire": 0.006,
-  "bead_bead": 1.1256,
-  "bead_lamp": 0.5276,
-  "turn_turn": 1.2824,
+  "bead_bead": 1.5587,
+  "bead_lamp": 0.5268,
+  "turn_turn": 1.2041,
   "star_tree": 0.163,
-  "digits_tree": 1.9222
+  "digits_tree": 1.9244
  },
  "PASS": true,
- "frames": 420,
+ "frames": 140,
  "tolerance_mm": 0.01
 }
