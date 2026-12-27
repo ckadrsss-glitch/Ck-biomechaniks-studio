@@ -1,28 +1,40 @@
-# Текст поста EP01 (RU)
+# Текст поста EP01 (RU + EN, один пост)
 
 ВНЧС — это не дверная петля.
+🇬🇧 English below
 
-Нас часто учили так: сначала головка нижней челюсти вращается, потом скользит. Удобно запомнить, но измерения показывают другое: ротация и трансляция идут вместе с самого начала открывания.
+Нас часто учили так: сначала головка нижней челюсти вращается, потом скользит. Но измерения показывают другое: ротация и трансляция идут вместе с самого начала открывания.
 
-Главное из ролика:
+🔹 Два сустава, одна челюсть: правый и левый всегда работают вместе.
+🔹 Двояковогнутый диск делит сустав на две полости, распределяет нагрузку и облегчает скольжение.
+🔹 Нижняя полость — вращение головки под диском. Верхняя — скольжение вместе с диском вперёд и вниз.
+🔹 Жевательная, височная и медиальная крыловидная поднимают челюсть. Латеральная крыловидная участвует в открывании и выдвижении, надподъязычные помогают опустить челюсть.
 
-🔹 Два сустава, одна челюсть. Правый и левый всегда работают вместе.
+В следующем выпуске — внутренние нарушения ВНЧС.
 
-🔹 Диск двояковогнутый: передняя и задняя зоны толще, промежуточная тонкая. Он делит сустав на две полости, распределяет нагрузку и облегчает скольжение.
-
-🔹 Нижняя полость — вращение головки под диском. Верхняя — скольжение головки вместе с диском вперёд и вниз.
-
-🔹 Жевательная, височная и медиальная крыловидная мышцы поднимают челюсть. Латеральная крыловидная участвует в открывании и выдвижении. Надподъязычные помогают опустить челюсть.
-
-Сначала норма, потом патология. В следующем выпуске — внутренние нарушения ВНЧС.
-
-💾 Сохраните, чтобы повторить перед приёмом.
 💬 А вас как учили: сначала ротация, потом трансляция — или сразу вместе?
 
-Анимация учебная: путь и объём движения показаны схематично.
+—
 
-Источники: Jász et al., BDJ Open 2024 · de Oliveira et al., Radiol Bras 2023 · Gharavi et al., Diagnostics 2022 · Nickel et al., J Dent Res 2018 · Rusu et al., Medicina 2024 · Sasa et al., Front Physiol 2022
+🇬🇧 The TMJ is more than a hinge.
 
-3D-анатомия: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, с изменениями
+Many of us were taught that the condyle rotates first and translates later. Motion measurements show otherwise: rotation and translation occur together from the very start of opening.
 
-#внчс #гнатология #ортодонтия #стоматология #tmj
+🔹 Two joints, one mandible: right and left always work together.
+🔹 The biconcave disc divides the joint into two compartments, distributes load and facilitates gliding.
+🔹 Inferior compartment: the condyle rotates under the disc. Superior: condyle and disc translate forward and downward.
+🔹 Masseter, temporalis and medial pterygoid elevate the mandible. The lateral pterygoid contributes to opening and protrusion; the suprahyoids assist opening.
+
+Next episode: internal derangements.
+
+💬 How were you taught: rotation first, or both together?
+
+—
+
+Анимация схематична / Schematic educational animation
+
+Sources: Jász 2024 (BDJ Open) · de Oliveira 2023 (Radiol Bras) · Gharavi 2022 (Diagnostics) · Nickel 2018 (J Dent Res) · Rusu 2024 (Medicina) · Sasa 2022 (Front Physiol)
+
+3D: Z-Anatomy / BodyParts3D, CC BY-SA 4.0, modified
+
+#внчс #гнатология #ортодонтия #tmj #orthodontics
