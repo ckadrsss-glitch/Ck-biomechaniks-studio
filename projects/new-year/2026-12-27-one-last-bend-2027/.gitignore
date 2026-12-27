@@ -1,0 +1,5 @@
+# large generated files: rebuilt by src/*.py, delivered to the owner as files (repository rule: no large binaries in git)
+*.blend
+*.blend1
+model/*.npz
+model/*.glb

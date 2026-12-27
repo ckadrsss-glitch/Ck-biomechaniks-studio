@@ -1,0 +1,67 @@
+{
+ "A_cone_7": {
+  "min_mm": -0.0,
+  "frame": 102
+ },
+ "A_cone_digits": {
+  "min_mm": 52.6442,
+  "frame": 192
+ },
+ "A_pyramid_7": {
+  "min_mm": 0.0,
+  "frame": 48
+ },
+ "A_pyramid_digits": {
+  "min_mm": 52.6473,
+  "frame": 48
+ },
+ "B_cone_7": {
+  "min_mm": 0.0,
+  "frame": 90
+ },
+ "B_cone_digits": {
+  "min_mm": 3.4584,
+  "frame": 252
+ },
+ "B_pyramid_7": {
+  "min_mm": -0.0,
+  "frame": 114
+ },
+ "B_pyramid_digits": {
+  "min_mm": 3.4157,
+  "frame": 258
+ },
+ "7_digits": {
+  "min_mm": 3.0403,
+  "frame": 252
+ },
+ "A_self": {
+  "min_mm": 0.05,
+  "frame": 246
+ },
+ "B_self": {
+  "min_mm": 0.05,
+  "frame": 288
+ },
+ "A_B": {
+  "min_mm": 8.7061,
+  "frame": 0
+ },
+ "wire7_length_mm": [
+  20.9997,
+  21.0
+ ],
+ "grip_A_clearance_mm": {
+  "A_cone_7": [
+   -0.0,
+   0.0
+  ],
+  "A_pyramid_7": [
+   0.0,
+   0.0
+  ]
+ },
+ "PASS": true,
+ "frames": 70,
+ "tolerance_mm": 0.01
+}

@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:M;src:url(FONT);font-weight:100 900}
+body{margin:0;background:transparent}canvas{display:block}</style><canvas id=c width=1080 height=1920></canvas><script>
+const x=c.getContext('2d'),E=v=>{v=Math.min(1,Math.max(0,v));return v*v*v*(v*(6*v-15)+10)};
+// text, baseline y, px, weight, final tracking, fill stops, in0, in1, out0, out1
+const L=[['ONE LAST BEND',1420,66,300,17,['#ffffff','#cfd8e4'],.15,.95,1.95,2.5],
+['HAPPY NEW YEAR',588,66,300,15,['#f7e3b4','#d9a95a'],9.2,10.4,99,99],
+['CK BIOMECHANICS STUDIO',1206,31,500,9.5,['#eef2f7','#c9d2de'],9.9,11.0,99,99]];
+window.draw=t=>{x.clearRect(0,0,1080,1920);for(const [s,y,px,w,tr,g,a,b,o0,o1] of L){const k=E((t-a)/(b-a)),o=E((t-o0)/(o1-o0));if(k<=0||o>=1)continue;
+ x.font=`${w} ${px}px M`;x.textAlign='center';let T=tr*(1.45-.45*k)+o*4;x.letterSpacing=T+'px';const m=x.measureText(s).width;
+ const f=x.createLinearGradient(0,y-px*.75,0,y);f.addColorStop(0,g[0]);f.addColorStop(1,g[1]);x.fillStyle=f;x.globalAlpha=k*(1-o);x.fillText(s,540+T/2,y);window.W=m;}};
+window.ready=Promise.all([document.fonts.load('300 66px M'),document.fonts.load('500 31px M')]);</script>
