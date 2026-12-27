@@ -136,7 +136,7 @@ def slerp(A, B, k):
 # Plier A: cone below the wire (inside of the bend), cone axis exactly parallel to Z (normal to the bend plane),
 # tips towards the camera.  Tool frame -> world: t -> +Z, u -> +Y, v -> -X... built so that the cone axis is Z.
 _A0 = np.array([[0, 0, -1.0], [0, 1, 0], [1, 0, 0]])            # columns: t->Z, u->Y, v->-X
-REST_A = m4(np.column_stack([[-.956, .292, 0], [.292, .956, 0], [0, 0, -1]]), [-14.0, -58.0, -190.0])
+REST_A = m4(np.column_stack([[-.956, .292, 0], [.292, .956, 0], [0, 0, -1]]), [-14.0, -58.5, -190.0])
 
 
 def plier_A(t):
@@ -182,7 +182,7 @@ def camera(t):
     az = math.radians(-58 + 24 * k0); el = math.radians(15 - 3 * k0); d = 50 + 16 * k0
     aim = lerp(bp + [-.6, -.4, -3.2], bp + [0.3, -3.6, 0], k0)
     az = az * (1 - k); el = el * (1 - k); d = d * (152 / 66) ** k if k0 > .999 else d + (152 - d) * k
-    aim = lerp(aim, [0, -3.0, 0], k)
+    aim = lerp(aim, [0, 2.6, 0], k)
     d -= 4.0 * ease((t - 9.1) / 4.9 * .5 + .0) * 1.0          # last slow push-in
     pos = aim + d * np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)])
     focus = lerp(bp, [0, 0, 0], k)

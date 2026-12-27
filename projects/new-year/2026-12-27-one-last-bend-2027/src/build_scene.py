@@ -151,21 +151,80 @@ W_ = bpy.data.worlds.new('Black void'); sc.world = W_; W_.use_nodes = True; n = 
 bg.inputs[0].default_value = (.35, .5, .8, 1); lp = n.new('ShaderNodeLightPath'); mu = n.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = .022
 l.new(lp.outputs['Is Glossy Ray'], mu.inputs[0]); l.new(mu.outputs[0], bg.inputs[1])       # camera rays: pure black
 
-# ---- gold dust ------------------------------------------------------------------------------------------------
-rnd = random.Random(2027); me = None
-MG = emit('Gold dust', col('#ffb04a'), 14.0)
-for i in range(52):
-    if me is None:
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=12, ring_count=8, radius=1); b = bpy.context.object; me = b.data; me.name = 'dust'; bpy.data.objects.remove(b)
-        me.materials.append(MG); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
-    o = link(bpy.data.objects.new(f'Dust_{i:02d}', me), 'Gold dust')
-    z = rnd.choice([rnd.uniform(8, 48), rnd.uniform(-75, -6)]); f = (152 - z) / 152
-    x, y = 0, 0
-    while -21 < y < 19: x, y = rnd.uniform(-20, 20), rnd.uniform(-38, 32)      # never in front of the digits or the text
-    x, y = x * f, y * f; ph = rnd.uniform(0, 6.28); vy = rnd.uniform(.5, 1.3); rad = rnd.uniform(.035, .075); t0 = rnd.uniform(8.8, 10.8)
+# ---- New Year layer -------------------------------------------------------------------------------------------
+import festive as X
+rnd = random.Random(2027)
+M_GOLD = steel('Satin gold', (1.0, .66, .26, 1), .33, False)
+M_STAR = steel('Gold wire star', (.95, .62, .24, 1), .16, False)
+bs = M_STAR.node_tree.nodes['Principled BSDF']; bs.inputs['Emission Color'].default_value = col('#ffb347')
+STAR_T = 11.25
+curve(M_STAR.node_tree, 'nodes["Principled BSDF"].inputs["Emission Strength"].default_value', np.array([1.5 * ease((t - STAR_T) / .5) - .7 * ease((t - STAR_T - .5) / 1.2) for t in ts]))
+M_SNOW = emit('Snow crystal', col('#dbe8ff'), .8); M_BOKEH = [emit(f'Garland bokeh {i}', col(c), e) for i, (c, e) in enumerate((('#ffc078', 3.4), ('#ffb868', 2.0), ('#ffd9a8', 1.3)))]; MG = emit('Gold dust', col('#ffb04a'), 14.0)
+
+
+def mesh_obj(name, V, F, mat, c='New Year', smooth=True):
+    me = bpy.data.meshes.new(name); me.from_pydata((np.asarray(V) * S).tolist(), [], [list(f) for f in F]); me.materials.append(mat)
+    me.polygons.foreach_set('use_smooth', np.full(len(me.polygons), smooth)); return link(bpy.data.objects.new(name, me), c)
+
+
+def ball(name, seg):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=seg, ring_count=seg // 2, radius=1); b = bpy.context.object; me = b.data; me.name = name
+    bpy.data.objects.remove(b); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return me
+
+
+mesh_obj('Tree_wire', *X.sweep(X.tree()), M_WIRE); mesh_obj('Star_wire', *X.sweep(X.star(), r=.2), M_STAR)
+B1 = ball('bead', 40); B1.materials.append(M_GOLD)
+for i, p in enumerate(X.hung(X.BEADS, X.BEAD_R, -1)):
+    o = link(bpy.data.objects.new(f'Bead_{i:02d}', B1), 'New Year'); o.location = p * S; o.scale = [X.BEAD_R * S] * 3
+for i, (k, p) in enumerate(zip(X.LAMPS, X.hung(X.LAMPS, X.LAMP_R, 1))):      # fairy lights: switched on from the bottom to the star
+    B2 = ball(f'lamp{i:02d}', 12); m = emit(f'Lamp {i:02d}', col('#ffc26b'), 0); B2.materials.append(m); t0 = 9.35 + 1.75 * k; ph = rnd.uniform(0, 6.28)
+    curve(m.node_tree, 'nodes["Emission"].inputs[1].default_value', np.array([.06 + 13 * ease((t - t0) / .35) * (.82 + .18 * math.sin(2.4 * t + ph)) for t in ts]))
+    o = link(bpy.data.objects.new(f'Lamp_{i:02d}', B2), 'New Year'); o.location = p * S; o.scale = [X.LAMP_R * S] * 3
+
+
+def ghost(o): o.visible_glossy = False; o.visible_diffuse = False; o.visible_shadow = False
+
+
+cv, cf = X.crystal(); CM = None
+
+
+def flake(i, p0, v, rad):
+    global CM
+    if CM is None: o = mesh_obj('Snow_000', cv / S, cf, M_SNOW, 'Snow', False); CM = o.data
+    else: o = link(bpy.data.objects.new(f'Snow_{i:03d}', CM), 'Snow')
+    o.scale = [rad * S] * 3; ph = rnd.uniform(0, 6.28); w = [rnd.uniform(-.9, .9) for _ in range(3)]; e0 = [rnd.uniform(-.8, .8), rnd.uniform(-.8, .8), rnd.uniform(0, 6)]
+    curve(o, 'location', np.array([[(p0[0] + .5 * math.sin(.8 * t + ph)) * S, (p0[1] - v * t) * S, p0[2] * S] for t in ts]))
+    curve(o, 'rotation_euler', np.array([[e0[0] + .5 * math.sin(w[0] * t + ph), e0[1] + .5 * math.sin(w[1] * t), e0[2] + w[2] * t] for t in ts])); ghost(o)
+
+
+n = 0
+bp = BEND_POINT + BENCH
+for i in range(46):         # around the macro shot, never in the plane of the wire or inside the tools
+    side = 1 if i % 4 == 0 else -1
+    z = rnd.uniform(4, 15) if side > 0 else rnd.uniform(-48, -9); x = rnd.uniform(-16, 4) if side > 0 else rnd.uniform(9, 46)
+    flake(n, bp + [x, rnd.uniform(-12, 26), z], rnd.uniform(1.6, 2.8), rnd.uniform(.16, .34)); n += 1
+for i in range(96):         # the whole row
+    z = rnd.uniform(16, 50) if i % 5 == 0 else rnd.uniform(-95, -12); f = (152 - z) / 152
+    flake(n, [rnd.uniform(-23, 23) * f, (rnd.uniform(-36, 42) + 2.2 * 11) * f, z], rnd.uniform(1.7, 2.7) * f, rnd.uniform(.22, .46)); n += 1
+
+BKS = []
+for m in M_BOKEH: BKS.append(ball('bokeh', 16)); BKS[-1].materials.append(m)
+for i in range(58):         # out-of-focus garland far behind: warm discs in the macro shot, small glow points in the finale
+    o = link(bpy.data.objects.new(f'Bokeh_{i:02d}', BKS[i % 3]), 'Garland')
+    if i < 30:
+        a = math.radians(rnd.uniform(-66, -22)); d = rnd.uniform(170, 260); p = bp - d * np.array([math.sin(a), 0, math.cos(a)]) + [0, rnd.uniform(-1, .42) * d * .27 - d * .23, 0]
+    else:
+        z = rnd.uniform(-330, -250); f = (152 - z) / 152; x = y = 0          # frame coordinates: keep the digits, text and tree clean
+        while -18.5 < y < 9.5 or (y >= 9.5 and abs(x) < 10): x, y = rnd.uniform(-21, 21), rnd.uniform(-33, 38)
+        p = [x * f, 2.6 + (y - 2.6) * f, z]
+    o.location = np.array(p) * S; o.scale = [rnd.uniform(.7, 1.3) * S] * 3; ghost(o)
+
+DM = ball('dust', 12); DM.materials.append(MG)
+for i in range(22):
+    o = link(bpy.data.objects.new(f'Dust_{i:02d}', DM), 'Gold dust'); z = rnd.uniform(-40, -10); f = (152 - z) / 152; a = rnd.uniform(0, 6.28); q = rnd.uniform(9, 17)
+    x, y = q * math.cos(a) * f, (20 + .75 * q * math.sin(a)) * f; ph = rnd.uniform(0, 6.28); vy = rnd.uniform(.4, 1.0); rad = rnd.uniform(.04, .08); t0 = rnd.uniform(9.4, 11.4)
     curve(o, 'location', np.array([[(x + .8 * math.sin(.5 * t + ph)) * S, (y + vy * (t - 11)) * S, z * S] for t in ts]))
-    sc_ = np.array([rad * S * ease((t - t0) / 1.6) * (.8 + .2 * math.sin(2.1 * t + ph)) for t in ts]); curve(o, 'scale', np.column_stack([np.maximum(sc_, 1e-6)] * 3))
-    o.hide_render = False; curve(o, 'hide_render', np.array([float(t < t0) for t in ts])); o.visible_glossy = False; o.visible_diffuse = False
+    curve(o, 'scale', np.column_stack([np.maximum([rad * S * ease((t - t0) / 1.2) for t in ts], 1e-6)] * 3)); ghost(o)
 
 # ---- camera ---------------------------------------------------------------------------------------------------
 cd = bpy.data.cameras.new('Camera'); co = link(bpy.data.objects.new('Camera', cd), 'Camera'); sc.camera = co
