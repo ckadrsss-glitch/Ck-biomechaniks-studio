@@ -8,7 +8,7 @@
 
 | № | Публикация | Что прочитано |
 | --- | --- | --- |
-| 1 | Wilkie G, Al-Ani Z. Temporomandibular joint anatomy, function and clinical relevance. Br Dent J 2022;233(7):539–546. doi 10.1038/s41415-022-5082-0. PMID 36241801 | <!--W1-->резюме (сайт издателя закрыт сетевой политикой среды) |
+| 1 | Wilkie G, Al-Ani Z. Temporomandibular joint anatomy, function and clinical relevance. Br Dent J 2022;233(7):539–546. doi 10.1038/s41415-022-5082-0. PMID 36241801 | резюме (2026-12-27 страница издателя отвечала 503; перечитать до финала) |
 | 2 | de Oliveira LRLB, Alves IDS, Vieira APF, Passos UL, Leite CDC, Gebrim ES. Temporomandibular joint: from anatomy to internal derangement. Radiol Bras 2023;56(2):102–109. doi 10.1590/0100-3984.2022.0072-en. PMID 37168044, PMC10165975 | полный текст |
 | 3 | Gharavi SM, Qiao Y, Faghihimehr A, Vossen J. Imaging of the Temporomandibular Joint. Diagnostics 2022;12(4):1006. doi 10.3390/diagnostics12041006. PMID 35454054, PMC9031630 | полный текст |
 | 4 | Jász B, Balogh T, Ambrus S, Schmidt P, Bányai GL, Körmendi S, Jász M. Pure rotation in the temporomandibular joint during jaw opening? A digital motion analysis. BDJ Open 2024;10:32. doi 10.1038/s41405-024-00213-8. PMID 38637510, PMC11026373 | полный текст |
