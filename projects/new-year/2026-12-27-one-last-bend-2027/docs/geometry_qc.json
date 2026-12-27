@@ -4,52 +4,52 @@
   "frame": 102
  },
  "A_cone_tree": {
-  "min_mm": 49.8835,
-  "frame": 192
+  "min_mm": 46.0893,
+  "frame": 191
  },
  "A_cone_digits": {
-  "min_mm": 47.9969,
-  "frame": 192
+  "min_mm": 43.7879,
+  "frame": 191
  },
  "A_pyramid_7": {
   "min_mm": 0.0,
-  "frame": 45
+  "frame": 44
  },
  "A_pyramid_tree": {
-  "min_mm": 48.4267,
-  "frame": 192
+  "min_mm": 44.4836,
+  "frame": 193
  },
  "A_pyramid_digits": {
-  "min_mm": 46.3886,
-  "frame": 192
+  "min_mm": 42.4004,
+  "frame": 193
  },
  "B_cone_7": {
   "min_mm": 0.0,
-  "frame": 105
+  "frame": 110
  },
  "B_cone_tree": {
-  "min_mm": 11.924,
-  "frame": 240
+  "min_mm": 11.7997,
+  "frame": 238
  },
  "B_cone_digits": {
   "min_mm": 3.4584,
-  "frame": 252
+  "frame": 251
  },
  "B_pyramid_7": {
   "min_mm": -0.0,
-  "frame": 105
+  "frame": 143
  },
  "B_pyramid_tree": {
   "min_mm": 11.1853,
-  "frame": 252
+  "frame": 251
  },
  "B_pyramid_digits": {
-  "min_mm": 3.4098,
-  "frame": 261
+  "min_mm": 3.4088,
+  "frame": 262
  },
  "7_digits": {
   "min_mm": 3.0403,
-  "frame": 252
+  "frame": 251
  },
  "A_self": {
   "min_mm": 0.05,
@@ -57,7 +57,7 @@
  },
  "B_self": {
   "min_mm": 0.05,
-  "frame": 297
+  "frame": 289
  },
  "A_B": {
   "min_mm": 8.7446,
@@ -87,6 +87,6 @@
   "digits_tree": 1.9244
  },
  "PASS": true,
- "frames": 140,
+ "frames": 420,
  "tolerance_mm": 0.01
 }
