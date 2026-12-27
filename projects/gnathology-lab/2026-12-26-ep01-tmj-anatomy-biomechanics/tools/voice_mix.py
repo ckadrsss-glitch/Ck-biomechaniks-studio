@@ -1,6 +1,6 @@
 """EP01 Russian narration (Prince Nuri): place the approved lines on the picture, add a quiet procedural ambience, mix to -15 LUFS.
 
-    .venv-ck/bin/python tools/voice_mix.py     # outputs/gnath01/voice/v01..v13.mp3 -> outputs/gnath01/audio/{voice,bed,mix}.wav
+    .venv-ck/bin/python tools/voice_mix.py     # outputs/gnath01/voice2/{full,disc,muscles}.mp3 -> outputs/gnath01/audio/{voice,bed,mix}.wav
 
 No tempo change. Long lines are cut only at pauses, so that each term is heard while its structure is labelled.
 """
@@ -11,15 +11,16 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 O = Path(__file__).resolve().parents[4] / "outputs/gnath01"; A = O / "audio"; A.mkdir(exist_ok=True)
 SR, DUR = 48000, 88.0; N = int(SR * DUR); rng = np.random.default_rng(7)
-# (line, cut from, cut to (None = end), film time at which the cut starts)
-CLIPS = [(1, 0, None, .5), (2, 0, 1.70, 6.7), (2, 1.70, None, 8.6), (3, 0, 3.36, 15.2), (3, 3.36, 5.50, 18.75), (3, 5.50, 7.50, 20.95), (3, 7.50, None, 23.05),
-         (4, 0, None, 28.6), (5, 0, None, 35.8), (6, 0, None, 41.8), (7, 0, None, 46.3), (8, 0, None, 51.8), (9, 0, 1.15, 60.3), (9, 1.15, None, 62.5), (10, 0, None, 65.95), (11, 0, None, 69.1), (12, 0, None, 73.0), (13, 0, None, 82.5)]
-def load(i): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(O / f"voice/v{i:02d}.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "f4").astype(float)
+# (take, cut from, cut to, film time at which the cut starts); full = the whole script in one take, disc / muscles = re-read blocks
+CLIPS = [("full", 0, 3.6, .5), ("full", 3.80, 6.28, 6.2), ("full", 6.28, 10.2, 8.75), ("full", 10.26, 14.4, 14.7), ("full", 14.70, 17.36, 18.65), ("full", 17.38, 19.60, 21.35), ("full", 19.70, 23.95, 23.65),
+         ("disc", 0, 5.3, 28.5), ("disc", 5.42, None, 35.7), ("full", 35.62, 39.40, 41.65), ("full", 39.46, 43.75, 45.8), ("full", 43.85, 49.0, 51.4), ("full", 49.30, 50.63, 60.2), ("full", 50.63, 53.7, 62.3),
+         ("muscles", 5.45, 8.6, 65.9), ("muscles", 9.05, None, 68.95), ("full", 60.42, 66.0, 72.9), ("full", 66.03, None, 82.5)]
+def load(i): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(O / f"voice2/{i}.mp3"), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "f4").astype(float)
 voice = np.zeros(N); end = 0; F = int(.008 * SR); w = np.linspace(0, 1, F)
 for i, a, b, t0 in CLIPS:
     x = load(i); x = x[int(a * SR):None if b is None else int(b * SR)].copy(); on = np.flatnonzero(np.abs(x) > .02); x[:F] *= w; x[-F:] *= w[::-1]
     s0, s1 = t0 + on[0] / SR, t0 + on[-1] / SR; assert s0 > end + .05, (i, a, s0, end); assert s1 < DUR; end = s1
-    k = int(t0 * SR); voice[k:k + len(x)] += x; print(f"v{i:02d} {a:5.2f}  speech {s0:6.2f}-{s1:6.2f}")
+    k = int(t0 * SR); voice[k:k + len(x)] += x; print(f"{i:8s}{a:6.2f}  speech {s0:6.2f}-{s1:6.2f}")
 t = np.arange(N) / SR; sos = lambda f, k: butter(2, f, k, fs=SR, output="sos")
 bed = np.zeros(N); L = 8.0; CH = [(98., 146.83, 220., 293.66), (87.31, 130.81, 220., 261.63), (110., 164.81, 220., 246.94), (82.41, 123.47, 196., 246.94)]
 for k in range(int(DUR / L) + 1):
