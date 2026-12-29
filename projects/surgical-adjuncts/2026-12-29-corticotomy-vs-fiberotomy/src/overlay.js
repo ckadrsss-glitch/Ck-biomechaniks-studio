@@ -30,7 +30,7 @@ function lead(p, X, Y, s, col, a, al = 'left') {
 async function draw(F) {
   const t = F / FPS; let i = SC.findIndex(s => t < s[2] + s[3] - 1e-6); if (i < 0) i = SC.length - 1; x.fillStyle = '#23272c'; x.fillRect(0, 0, 1080, 1920);
   const k = i ? ss(t, SC[i][2], SC[i][2] + XF[i]) : 1; if (k < 1) await plate(i - 1, t, 1); await plate(i, t, k);
-  scrim(0, 520, .5 + .32 * win(t, 40.5, 47.9), true); drawTopCaption(x, .9 * ss(t, 0, .2));
+  scrim(0, 520 + 130 * win(t, 13.7, 15.9), .5 + .32 * win(t, 40.5, 47.9) + .45 * win(t, 13.7, 15.9), true); drawTopCaption(x, .9 * ss(t, 0, .2));
   // 01 hook
   T_(t, 'TWO PROCEDURES.', 540, 318, 72, -.4, 3.95, { w: 800 }); T_(t, 'TWO DIFFERENT GOALS.', 540, 402, 72, .75, 3.95, { w: 800 });
   for (const [X, A, B, C, d] of [[270, 'CORTICOTOMY', 'Movement', COL.blue, .2], [810, 'FIBEROTOMY', 'Stability', COL.gold, .35]]) { T_(t, A, X, 1400, 44, d, 3.95, { w: 700, max: 470 }); T_(t, B, X, 1456, 40, d + .1, 3.95, { w: 600, col: C }); }
