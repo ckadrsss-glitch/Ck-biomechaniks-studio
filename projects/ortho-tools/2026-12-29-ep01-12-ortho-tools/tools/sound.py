@@ -34,4 +34,4 @@ for i, L in enumerate(C):
         elif k == 'stretch': put(t, bend(e[2], 2.)*.6, .3)
 for i in range(12): put(F(780, i*.8+5), click(.75+.045*i), .42, np.sin(i*np.pi/6)*.6)
 put(F(780, 14), impact(), .8); put(F(780, 98), np.concatenate([whoosh()]), .25)
-y = np.tanh(mix*2.4); y *= .84/np.abs(y).max(); w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y*32767).astype('<i2').tobytes()); w.close(); print('sound', round(20*np.log10(np.sqrt((y**2).mean())), 1), 'dBFS rms')
+y = np.tanh(mix*2.4); y *= .70/np.abs(y).max(); w = wave.open(sys.argv[1], 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y*32767).astype('<i2').tobytes()); w.close(); print('sound', round(20*np.log10(np.sqrt((y**2).mean())), 1), 'dBFS rms')

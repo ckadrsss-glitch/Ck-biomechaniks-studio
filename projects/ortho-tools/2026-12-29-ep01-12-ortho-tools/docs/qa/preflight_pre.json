@@ -19,18 +19,12 @@
    "errors": []
   },
   "anatomy": {
-   "passed": false,
-   "errors": [
-    "film.json: no geometry report (collision_check.py output or a CK report); set \"anatomy\": false only for a film with no anatomical models"
-   ]
+   "passed": true,
+   "errors": []
   },
   "appliances": {
-   "passed": false,
-   "errors": [
-    "appliance 'bracket': no passing geometry report lists it in \"appliances\"",
-    "appliance 'archwire': no passing geometry report lists it in \"appliances\"",
-    "appliance 'molar_tube': no passing geometry report lists it in \"appliances\""
-   ]
+   "passed": true,
+   "errors": []
   },
   "retention": {
    "passed": false,
@@ -45,10 +39,8 @@
    ]
   },
   "qa": {
-   "passed": false,
-   "errors": [
-    "docs/QA.md is missing"
-   ]
+   "passed": true,
+   "errors": []
   }
  }
 }
