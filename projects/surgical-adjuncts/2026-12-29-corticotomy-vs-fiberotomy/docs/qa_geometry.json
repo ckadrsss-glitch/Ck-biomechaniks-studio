@@ -1,0 +1,101 @@
+{
+ "scalpel_min_clearance_to_teeth_mm": {
+  "44": [
+   1.81,
+   4.1,
+   "blade",
+   [
+    -2.5,
+    6.9,
+    -3.3
+   ]
+  ],
+  "43": [
+   0.01,
+   4.4,
+   "blade",
+   [
+    -2.1,
+    -0.0,
+    -3.3
+   ]
+  ],
+  "42": [
+   0.47,
+   6.1,
+   "blade",
+   [
+    2.6,
+    1.9,
+    -3.9
+   ]
+  ],
+  "41": [
+   4.22,
+   6.1,
+   "blade",
+   [
+    3.0,
+    3.0,
+    -4.1
+   ]
+  ],
+  "45": [
+   6.76,
+   4.1,
+   "hb.001",
+   [
+    -3.8,
+    11.6,
+    -4.0
+   ]
+  ]
+ },
+ "scalpel_min_clearance_to_bone_mm": 0.22,
+ "S4_moved_canine_to_groove_floor_mm": 3.61,
+ "S4_moved_canine_to_45_mm": 4.04,
+ "S4_moved_canine_apex_shift_mm": 0.11,
+ "S2_groove_floor_to_root_mm": [
+  1.17,
+  1.06
+ ],
+ "fibres_vs_bone_min_mm": -0.03,
+ "fibres_inside_bone_share": 0.0,
+ "fibres_inside_root_share_excl_anchor": 0.0,
+ "S5_wire_to_crown_min_mm": {
+  "45": 1.12,
+  "44": 0.58,
+  "43": 0.98,
+  "42": 1.12,
+  "41": 1.13
+ },
+ "S5_wire_axis_to_slot_centre_max_mm": {
+  "45": 0,
+  "44": 0,
+  "43": 0.0,
+  "42": 0,
+  "41": 0
+ },
+ "bracket_vertex_distance_to_crown_min_max_mm": {
+  "45": [
+   -0.17,
+   2.18
+  ],
+  "44": [
+   -0.13,
+   2.0
+  ],
+  "43": [
+   -0.25,
+   1.97
+  ],
+  "42": [
+   -0.3,
+   1.93
+  ],
+  "41": [
+   -0.19,
+   1.92
+  ]
+ }
+}

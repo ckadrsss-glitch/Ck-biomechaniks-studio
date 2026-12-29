@@ -5,3 +5,4 @@
 | Ролик | Тема | Папка | Статус | Формула хука |
 | --- | --- | --- | --- | --- |
 | Как элайнеры на самом деле двигают зубы | Как элайнер на самом деле двигает зуб: несоответствие каппы, деформация, сила | projects/aligner-science/2026-12-04-ep01-how-aligners-move-teeth | в работе (без рендера) | — |
+| CORTICOTOMY vs FIBEROTOMY | Corticotomy vs fiberotomy: movement vs stability | projects/surgical-adjuncts/2026-12-29-corticotomy-vs-fiberotomy | в работе (без рендера) | — |

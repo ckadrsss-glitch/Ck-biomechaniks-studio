@@ -1,0 +1,63 @@
+{
+ "scene": "corticotomy-vs-fiberotomy",
+ "objects": [
+  {
+   "id": "teeth",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "bone-gingiva-pdl",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "supracrestal-fibres",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "rap-micro-block",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "brackets-wire-retainer",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "surgical-instruments",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "force-and-relapse-arrows",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "id": "brand",
+   "level": "ILLUSTRATIVE"
+  }
+ ],
+ "labels": [
+  {
+   "text": "Controlled cortical bone injury",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "REGIONAL ACCELERATORY PHENOMENON",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "Temporary acceleration of tooth movement",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "Residual fiber tension",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "CIRCUMFERENTIAL SUPRACRESTAL FIBEROTOMY",
+   "level": "ILLUSTRATIVE"
+  },
+  {
+   "text": "Reduced rotational relapse risk",
+   "level": "ILLUSTRATIVE"
+  }
+ ]
+}

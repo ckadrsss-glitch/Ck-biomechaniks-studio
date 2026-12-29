@@ -1,0 +1,52 @@
+{
+ "kind": "appliance",
+ "appliances": [
+  "bracket",
+  "wire"
+ ],
+ "checks": [
+  {
+   "name": "scalpel does not enter roots (43 clearance 0.01 mm: sulcus contact) or bone (0.22 mm)",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "cortical grooves stay >= 1.06 mm from roots",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "moving canine clears 45 and the groove (>= 3.6 mm)",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "supracrestal fibres do not run through bone or root",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "wire axis passes every bracket slot (deviation 0.0 mm), wire clears crowns by >= 0.58 mm at -38/-20/0 deg",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "bracket bases seated on enamel (embedded 0.13-0.30 mm, no gap)",
+   "method": "computed",
+   "evidence": "qa_geometry.json",
+   "pass": true
+  },
+  {
+   "name": "brackets, wire and lingual retainer read correctly on stills",
+   "method": "visual",
+   "evidence": "stills/preview_e3.jpg",
+   "pass": true
+  }
+ ],
+ "pass": true
+}

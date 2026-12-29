@@ -1,0 +1,35 @@
+{
+ "title": "CORTICOTOMY vs FIBEROTOMY",
+ "topics": [
+  "tooth-movement"
+ ],
+ "appliances": [
+  "bracket",
+  "wire"
+ ],
+ "anatomy": true,
+ "scene_manifests": [
+  "scene.manifest.json"
+ ],
+ "geometry_reports": [
+  "docs/geometry_report.json"
+ ],
+ "topic": "Corticotomy vs fiberotomy: movement vs stability",
+ "teeth": [
+  43,
+  42,
+  41,
+  44,
+  45,
+  46,
+  31,
+  32,
+  33
+ ],
+ "studio": {
+  "series": "surgical-adjuncts",
+  "core": "legacy/ck-biomechanics-3d",
+  "adapter": "scripts/ck_project.py",
+  "render": "tools/render_plates.sh + tools/compose.cjs"
+ }
+}
