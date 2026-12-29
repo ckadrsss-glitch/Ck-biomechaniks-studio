@@ -227,20 +227,24 @@ class S2(Plate):
     T = CUT_T
     def setup(s, sc):
         s.S = Seg(); s.S.o['bone'].hide_render = True; s.G = Cut(s.S.mb); s.pz = piezo(mat('ck_steel'), mat('ck_steel_sat')); light(sc, (-6, 14, 150), (-3, -5, 0))
-    def tool(s, t):
-        k = 0 if t < 4.45 else 1; a, b = s.T[k]; pr = cl((t - a) / (b - a)); P = s.G.path[k]; j = pr * (len(P) - 1)
+    def at(s, k, t):
+        """tip position and bone normal over groove k; lifted before and after the cut"""
+        a, b = s.T[k]; pr = cl((t - a) / (b - a)); P = s.G.path[k]; j = pr * (len(P) - 1)
         p = np.array([np.interp(j, range(len(P)), P[:, i]) for i in range(6)]); n = p[3:] * [1, 0, 1]; n /= np.linalg.norm(n)
         lift = 1 - ss(t, a - .28, a) + ss(t, b, b + .25); work = t > a and t < b
-        far = 26 * (1 - sm(t, 1.0, 1.75)) + 30 * sm(t, 7.4, 8.2)
-        pos = p[:3] - n * (1.25 if work or lift < 1 else 0) * (1 - min(lift, 1)) + n * 3.2 * lift + np.array([.5, -.5, .75]) * far
-        return pos + np.array([0, .16 * math.sin(t * 40), 0]) * work, n
+        return p[:3] - n * 1.25 * (1 - min(lift, 1)) + n * 3.2 * lift + np.array([0, .16 * math.sin(t * 40), 0]) * work, n
+    def tool(s, t):
+        """one continuous path: in from outside the frame, groove 1, over the bone to groove 2, out of the frame"""
+        k = sm(t, 4.12, 4.78); (p0, n0), (p1, n1) = s.at(0, t), s.at(1, t); n = mixv(n0, n1, k); n /= np.linalg.norm(n)
+        far = 95 * (1 - sm(t, .45, 1.8)) + 110 * sm(t, 7.1, 8.4)
+        return mixv(p0, p1, k) + n * 5 * math.sin(math.pi * k) + np.array([.5, -.5, .75]) * far, n
     def upd(s, sc, t):
         s.G.show(t)
         fr = 11 * ss(t, 8.0, 11.3); s.G.remodel(fr, ss(t, 7.9, 8.7) * .95)
         s.S.alpha(s.S.mg, 1 - .87 * sm(t, .5, 1.6) - .07 * sm(t, 7.6, 8.6), 'ging'); s.S.o['ging'].visible_shadow = t < .6
         set_alpha(s.S.mb, 1 - .45 * sm(t, 7.4, 8.4))
         p, n = s.tool(t); s.pz.hide_render = False; z = n * .80 + np.array([.42, -.42, 0]); z /= np.linalg.norm(z); y = np.array([0, 1., 0]) - z * z[1]; y /= np.linalg.norm(y); x = np.cross(y, z); place(s.pz, x, y, z, p)
-        for c in s.pz.children: c.hide_render = t > 8.25 or t < 1.0
+        for c in s.pz.children: c.hide_render = t > 8.4 or t < .45
         k = sm(t, 0, 2.2); L = mixv((-14, 26, 215), (-6, 8, 176), k); T_ = mixv((-4.2, -5.5, 0), (-3.9, -5.6, 0), k)
         k = sm(t, 7.3, 9.6); L = mixv(L, (-14, 10, 165), k); k = sm(t, 9.9, 11.5); L = mixv(L, (-7, 2, 104), k); T_ = mixv(T_, (-3.4, -3.6, 0), k)
         camera(sc, L, T_, lens=85)
