@@ -1,5 +1,5 @@
 """Soundtrack: Russian voice lines + movement sounds, synchronised with src/film.py. python sound.py <clipsDir> <silent.mp4> <out.mp4>
-Clips: narration.mp3 (Prince Nuri, one read) and the sound effects, all ElevenLabs. The picture is copied, not re-encoded."""
+Clips: w1..w9 (Prince Nuri) and the sound effects, all ElevenLabs. The picture is copied, not re-encoded."""
 import json, subprocess, sys
 from pathlib import Path
 import numpy as np
@@ -54,11 +54,10 @@ for t, p in ((48.5, -.3), (49.2, .3), (49.9, 0)): pops(t, -32, 1.2, p)
 wh(50.75); put('click', pitch(S['click'], .9), 51.75, -23)
 # 8 comparison
 wh(53.75); pops(54.7, -31, .8, -.6); pops(54.95, -31, .8, .6); wh(57.7, -28, 0, .7)
-# one continuous read (narration.mp3) cut at the pauses: (from, to, start in the film)
-V = [(0, 3.32, .35), (3.32, 8.25, 4.45), (8.25, 13.57, 12.25), (13.57, 17.0, 23.3), (17.0, 21.64, 32.25), (21.64, 23.98, 37.15), (23.98, 27.08, 39.7), (27.08, 29.47, 48.05), (29.47, 31.72, 51.3), (31.72, 35.29, 55.85)]; ends = []
-nar = load('narration'); lv = 10 ** (-19 / 20) / rms(nar[np.abs(nar) > .02])
-for n, (a, b, t) in enumerate(V, 1):
-    x = fade(trim(nar[int(a * SR):int(b * SR)], -40) * lv, .008, .04); x = np.tanh(x); i = int(t * SR); vo[i:i + len(x)] += x; ends.append((n, t, round(t + len(x) / SR, 2)))
+# V3: the original phrases and delivery (w1..w9), one clip per phrase at the same level: (clip, start in the film)
+V = [(1, .35), (2, 4.5), (3, 12.2), (4, 23.4), (5, 34.0), (6, 39.5), (7, 48.1), (8, 51.3), (9, 56.2)]; ends = []
+for n, t in V:
+    x = trim(load(f'w{n}'), -38); x = fade(x / rms(x) * 10 ** (-19 / 20), .005, .03); i = int(t * SR); vo[i:i + len(x)] += x; ends.append((f'w{n}', t, round(t + len(x) / SR, 2)))
 assert all(ends[i][2] < ends[i + 1][1] for i in range(len(ends) - 1)), ends
 e = np.convolve(np.abs(vo), np.ones(4800) / 4800, 'same'); duck = 1 - .55 * np.clip(e / .03, 0, 1); w = np.hanning(7200); duck = np.convolve(np.pad(duck, 3600, 'edge'), w / w.sum(), 'valid')[:N]     # voice first: effects -7 dB under speech
 f = np.fft.rfftfreq(N, 1 / SR); r = np.random.default_rng(1); room = np.stack([np.fft.irfft(np.fft.rfft(r.normal(size=N)) * (f > 40) / np.maximum(f, 40) * np.exp(-f / 900), N) for _ in range(2)], 1)
