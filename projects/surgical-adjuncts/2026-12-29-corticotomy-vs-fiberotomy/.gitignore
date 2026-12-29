@@ -27,4 +27,5 @@
 !tools/render_plates.sh
 !tools/compose.cjs
 !tools/encode.sh
+!tools/sound.py
 !README.md
