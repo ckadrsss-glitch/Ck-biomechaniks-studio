@@ -1,0 +1,15 @@
+{
+ "shot": "S12_bracket_remover",
+ "unit": "mm",
+ "step": 3,
+ "reported_above": 0.02,
+ "pairs": {
+  "debond | Angulated wedge jaw × tooth_11": {
+   "max_mm": 0.022,
+   "frame": 24,
+   "frames": [
+    24
+   ]
+  }
+ }
+}

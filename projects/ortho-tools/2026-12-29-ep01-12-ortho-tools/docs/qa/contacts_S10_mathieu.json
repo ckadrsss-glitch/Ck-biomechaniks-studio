@@ -1,0 +1,23 @@
+{
+ "shot": "S10_mathieu",
+ "unit": "mm",
+ "step": 3,
+ "reported_above": 0.02,
+ "pairs": {
+  "Elastomeric module 11 × mathieu | Fine serrations.001": {
+   "max_mm": 0.022,
+   "frame": 0,
+   "frames": [
+    0,
+    3
+   ]
+  },
+  "Bracket 11 × Elastomeric module 11": {
+   "max_mm": 0.029,
+   "frame": 36,
+   "frames": [
+    36
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "shot": "S02_distal_end_cutter",
+ "unit": "mm",
+ "step": 3,
+ "reported_above": 0.02,
+ "pairs": {
+  "Archwire (stays) × distal | Carbide flush blade": {
+   "max_mm": 0.041,
+   "frame": 18,
+   "frames": [
+    18
+   ]
+  },
+  "Archwire (stays) × distal | Carbide flush blade.001": {
+   "max_mm": 0.041,
+   "frame": 18,
+   "frames": [
+    18
+   ]
+  }
+ }
+}

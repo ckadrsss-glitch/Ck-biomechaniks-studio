@@ -1,0 +1,22 @@
+{
+ "shot": "S00A_hook_distal",
+ "unit": "mm",
+ "step": 3,
+ "reported_above": 0.02,
+ "pairs": {
+  "Archwire (stays) × distal | Carbide flush blade": {
+   "max_mm": 0.114,
+   "frame": 9,
+   "frames": [
+    9
+   ]
+  },
+  "Archwire (stays) × distal | Carbide flush blade.001": {
+   "max_mm": 0.114,
+   "frame": 9,
+   "frames": [
+    9
+   ]
+  }
+ }
+}

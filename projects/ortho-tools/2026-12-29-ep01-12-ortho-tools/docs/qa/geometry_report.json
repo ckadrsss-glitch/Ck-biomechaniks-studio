@@ -1,0 +1,160 @@
+{
+ "appliances": [
+  "bracket",
+  "archwire",
+  "molar_tube"
+ ],
+ "tolerance_mm": 0.15,
+ "not_checked": [
+  "bracket x tooth, gingiva x tooth, ligature x ligature and other pairs of the static display models",
+  "frames between the sampled ones",
+  "agreement of the jaws with a specific manufacturer model"
+ ],
+ "checks": [
+  {
+   "name": "S00A_hook_distal: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S00A_hook_distal.json",
+   "max_mm": 0.114,
+   "pair": "Archwire (stays) × distal | Carbide flush blade",
+   "frame": 9,
+   "pass": true
+  },
+  {
+   "name": "S00B_hook_tweed: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S00B_hook_tweed.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S00C_hook_nance: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S00C_hook_nance.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S01_weingart: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S01_weingart.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S02_distal_end_cutter: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S02_distal_end_cutter.json",
+   "max_mm": 0.041,
+   "pair": "Archwire (stays) × distal | Carbide flush blade",
+   "frame": 18,
+   "pass": true
+  },
+  {
+   "name": "S03_ligature_cutter: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S03_ligature_cutter.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S04_bird_beak_139: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S04_bird_beak_139.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S05_tweed_torque: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S05_tweed_torque.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S06_nance_loop: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S06_nance_loop.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S07_three_prong: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S07_three_prong.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S08_omega_loop: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S08_omega_loop.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S09_bracket_holder: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S09_bracket_holder.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S10_mathieu: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S10_mathieu.json",
+   "max_mm": 0.029,
+   "pair": "Bracket 11 × Elastomeric module 11",
+   "frame": 36,
+   "pass": true
+  },
+  {
+   "name": "S11_crimping: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S11_crimping.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  },
+  {
+   "name": "S12_bracket_remover: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S12_bracket_remover.json",
+   "max_mm": 0.022,
+   "pair": "debond | Angulated wedge jaw × tooth_11",
+   "frame": 24,
+   "pass": true
+  },
+  {
+   "name": "S13_final: deepest overlap <= 0.15 mm (every 3rd frame)",
+   "method": "computed",
+   "evidence": "contacts_S13_final.json",
+   "max_mm": 0,
+   "pair": null,
+   "frame": null,
+   "pass": true
+  }
+ ],
+ "pass": true
+}

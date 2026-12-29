@@ -1,0 +1,4 @@
+# сетки зубов взяты из приватного ядра: пересобираются tools/export_anatomy.py и tools/scenes.py
+assets/*.npz
+build/
+export/

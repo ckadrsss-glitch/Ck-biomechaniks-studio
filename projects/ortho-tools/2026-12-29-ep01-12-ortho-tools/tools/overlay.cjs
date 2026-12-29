@@ -1,0 +1,6 @@
+// overlay.cjs <outdir> : 900 transparent PNGs 1080x1920 (identical frames are written once, see map.json)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');const root=path.resolve(__dirname,'../../../..'),out=process.argv[2];fs.mkdirSync(out,{recursive:true});
+const srv=http.createServer((q,r)=>{const p=path.join(root,decodeURIComponent(q.url.split('?')[0]));if(!p.startsWith(root)||!fs.existsSync(p)){r.writeHead(404);return r.end()}r.writeHead(200,{'Content-Type':{'.js':'text/javascript','.html':'text/html','.woff2':'font/woff2'}[path.extname(p)]||'application/octet-stream'});fs.createReadStream(p).pipe(r)}).listen(0,async()=>{
+const b=await chromium.launch(),pg=await b.newPage();pg.on('pageerror',e=>console.log('ERR',e.message));await pg.goto(`http://localhost:${srv.address().port}/${path.relative(root,__dirname)}/overlay.html`);await pg.waitForFunction('window.ready',null,{timeout:15000});
+const map=[],seen={};for(let f=0;f<900;f++){const d=await pg.evaluate(f=>{draw(f);return document.getElementById('c').toDataURL('image/png')},f);if(seen[d]===undefined){seen[d]=f;fs.writeFileSync(`${out}/${String(f).padStart(4,'0')}.png`,Buffer.from(d.split(',')[1],'base64'))}map.push(seen[d])}
+fs.writeFileSync(out+'/map.json',JSON.stringify(map));await b.close();srv.close();console.log('overlay',new Set(map).size)});

@@ -1,0 +1,54 @@
+{
+ "film": "../../projects/ortho-tools/2026-12-29-ep01-12-ortho-tools",
+ "stage": "pre",
+ "date": "2026-12-29",
+ "passed": false,
+ "tags": [
+  "archwire",
+  "bracket",
+  "molar_tube"
+ ],
+ "rules_checked": [],
+ "gates": {
+  "science": {
+   "passed": true,
+   "errors": []
+  },
+  "biomechanics": {
+   "passed": true,
+   "errors": []
+  },
+  "anatomy": {
+   "passed": false,
+   "errors": [
+    "film.json: no geometry report (collision_check.py output or a CK report); set \"anatomy\": false only for a film with no anatomical models"
+   ]
+  },
+  "appliances": {
+   "passed": false,
+   "errors": [
+    "appliance 'bracket': no passing geometry report lists it in \"appliances\"",
+    "appliance 'archwire': no passing geometry report lists it in \"appliances\"",
+    "appliance 'molar_tube': no passing geometry report lists it in \"appliances\""
+   ]
+  },
+  "retention": {
+   "passed": false,
+   "errors": [
+    "SCRIPT.md: no lines in \"Реплики\"",
+    "STORYBOARD.md: no scene has the \"хук\" beat in its function",
+    "STORYBOARD.md: no scene has the \"проблема\" beat in its function",
+    "STORYBOARD.md: no scene has the \"механизм\" beat in its function",
+    "STORYBOARD.md: no scene has the \"повторный хук\" beat in its function",
+    "STORYBOARD.md: no scene has the \"решение\" beat in its function",
+    "STORYBOARD.md: no scene has the \"правило\" beat in its function"
+   ]
+  },
+  "qa": {
+   "passed": false,
+   "errors": [
+    "docs/QA.md is missing"
+   ]
+  }
+ }
+}
