@@ -62,7 +62,7 @@ e = np.convolve(np.abs(vo), np.ones(4800) / 4800, 'same'); duck = 1 - .55 * np.c
 f = np.fft.rfftfreq(N, 1 / SR); r = np.random.default_rng(1); room = np.stack([np.fft.irfft(np.fft.rfft(r.normal(size=N)) * (f > 40) / np.maximum(f, 40) * np.exp(-f / 900), N) for _ in range(2)], 1)
 fx = fx * duck[:, None] + room / rms(room) * 10 ** (-48 / 20); mix = fx + vo[:, None];      # quiet room tone: no digital silence between sounds mix[-int(.4 * SR):] *= np.linspace(1, 0, int(.4 * SR))[:, None]
 raw = C / 'mix.f32'; mix.astype(np.float32).tofile(raw); I = ['-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', str(raw)]
-r = subprocess.run(['ffmpeg', '-hide_banner', *I, '-af', 'alimiter=limit=.5:level=0,loudnorm=I=-15:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = json.loads(r[r.rindex('{'):])
-af = f"alimiter=limit=.5:level=0,loudnorm=I=-15:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']},aresample={SR}"
+r = subprocess.run(['ffmpeg', '-hide_banner', *I, '-af', 'alimiter=limit=.4:level=0,loudnorm=I=-15:TP=-2.8:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr; m = json.loads(r[r.rindex('{'):])
+af = f"alimiter=limit=.4:level=0,loudnorm=I=-15:TP=-2.8:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']},aresample={SR}"
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', SRC, *I, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', af, '-c:a', 'aac', '-b:a', '160k', '-t', str(D), '-movflags', '+faststart', OUT], check=True); raw.unlink()
 print(ends); print('voice rms/sfx rms under voice', round(20 * np.log10(rms(vo[vo != 0]) / rms(fx[vo != 0])), 1), 'dB')
