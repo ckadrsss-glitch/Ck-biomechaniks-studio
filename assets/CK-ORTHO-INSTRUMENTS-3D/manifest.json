@@ -1,0 +1,168 @@
+{
+  "title": "CK ORTHO INSTRUMENTS 3D",
+  "version": "0.1",
+  "status": "ILLUSTRATIVE / REVIEW",
+  "generator": "Blender 4.3.2",
+  "files": [
+    {
+      "path": "CK_Ortho_Instrument_Library.blend",
+      "bytes": 225265,
+      "sha256": "38ead8dec30609bc1239102f033512115220fa05228f7771676c9d2148610420"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6736,
+      "sha256": "dde3069402618b5d9a8969a3f815ee0d265a351d0406a04e368dd2cd88709813"
+    },
+    {
+      "path": "glb/01_weingart.glb",
+      "bytes": 100960,
+      "sha256": "0a9a5ad9f7d7231d78e1cd0315da3820f1a4d1b906c839a43f6ba390439df870"
+    },
+    {
+      "path": "glb/02_distal_end_cutter.glb",
+      "bytes": 83336,
+      "sha256": "e506950cb006a450de6c751ef487b92004140a203cf4939bfd13c068bb5a3566"
+    },
+    {
+      "path": "glb/03_ligature_cutter.glb",
+      "bytes": 78500,
+      "sha256": "0553d84a10305c0014148b5a756213aab270766fa885b8b3965b425e93f99925"
+    },
+    {
+      "path": "glb/04_bird_beak_139.glb",
+      "bytes": 75320,
+      "sha256": "b0604a64dfbd5e1311c73c30a52836005611fb1bff9499f557a1a3cad3bffbd8"
+    },
+    {
+      "path": "glb/05_tweed_torque.glb",
+      "bytes": 78604,
+      "sha256": "ac401985bf2b7ba224d1a39fdcd6fde6e55765834651907b357213e5b5ec6745"
+    },
+    {
+      "path": "glb/06_nance_loop.glb",
+      "bytes": 86668,
+      "sha256": "7bc82b95f1e696475b5bc4511f0a8f3a3a112870a8128395219beb5f9346ff17"
+    },
+    {
+      "path": "glb/07_three_prong.glb",
+      "bytes": 71240,
+      "sha256": "f38728a8d11cd14a361c601f1a7688eb83ce57fe7cc4975b8b3b312aabc360b5"
+    },
+    {
+      "path": "glb/08_omega_loop.glb",
+      "bytes": 77464,
+      "sha256": "bb70c34ec8ad7442b55538b46a09b276edcf6b4d1d28f14fcb8648372b17c762"
+    },
+    {
+      "path": "glb/09_bracket_holder.glb",
+      "bytes": 55788,
+      "sha256": "0ae369afb52fb6d786fae871dcf6fd3598a90d38fb90bf29bc57aaf3dc8c640d"
+    },
+    {
+      "path": "glb/10_mathieu.glb",
+      "bytes": 123132,
+      "sha256": "635474b4b1fdbe073e8c47e10a9b45c014a6fef3f275ad8133cb9f65d9783ca4"
+    },
+    {
+      "path": "glb/11_crimping_pliers.glb",
+      "bytes": 82840,
+      "sha256": "eca6a1fbda63b4c406da01d7567514a5fdbfc5b33fdf870caba41016168838a1"
+    },
+    {
+      "path": "glb/12_bracket_remover.glb",
+      "bytes": 66572,
+      "sha256": "3af55632fc07dd07ddfa0331a0abea07f0215c122bfc5e8551a1cc6069558b2a"
+    },
+    {
+      "path": "previews/01_full_collection.jpg",
+      "bytes": 119127,
+      "sha256": "c2659772d356a7b5d4254621827c24cac27ecf8e466207a7488368fb66f86ae2"
+    },
+    {
+      "path": "previews/02_working_ends.jpg",
+      "bytes": 99631,
+      "sha256": "a7c246361bc0f05671e7af2e638f257b250f970ac259bfe244981865516aa8bf"
+    },
+    {
+      "path": "qa.json",
+      "bytes": 3688,
+      "sha256": "cf4e5e8f38849068c62a7d18f617738a64619ef793e9dde174f4319f99c3bdbb"
+    },
+    {
+      "path": "scripts/build_library.py",
+      "bytes": 21130,
+      "sha256": "0f5517eece5fc01086498294c64b6a5a63b4f1b4b886876f2483d9337200eab4"
+    },
+    {
+      "path": "scripts/validate_exports.py",
+      "bytes": 2448,
+      "sha256": "e3d1007dfe42b480736c3ef7bba4679805dc1391a236e3fdac29a83d83b3c33d"
+    },
+    {
+      "path": "stl/01_weingart.stl",
+      "bytes": 225884,
+      "sha256": "03171adb7e47febb6bb9623ff0393f0071dceb18c8c878741748109c1197362f"
+    },
+    {
+      "path": "stl/02_distal_end_cutter.stl",
+      "bytes": 185484,
+      "sha256": "b62034e934422444b6574285b69d036b8897857cda6e168f459e098fa3fa6ddc"
+    },
+    {
+      "path": "stl/03_ligature_cutter.stl",
+      "bytes": 176284,
+      "sha256": "3d5e97bd8e9f1c4f30da777b1d49bb67f8724a88425aad1baab679dbb13d0776"
+    },
+    {
+      "path": "stl/04_bird_beak_139.stl",
+      "bytes": 156284,
+      "sha256": "d9ff95b849ced4f67afcbe5ed1aec4f259691507d1ac62fbe6b9eec01400272e"
+    },
+    {
+      "path": "stl/05_tweed_torque.stl",
+      "bytes": 151484,
+      "sha256": "26f1ba5537b4e677ca2f41ba5651466d3db702ac150a8491973f75063df220d9"
+    },
+    {
+      "path": "stl/06_nance_loop.stl",
+      "bytes": 162484,
+      "sha256": "fea9f7d9f82f301542d9f9bd653e3fd7cd9f665a8bba6659a5ee01773c837c18"
+    },
+    {
+      "path": "stl/07_three_prong.stl",
+      "bytes": 157484,
+      "sha256": "598da32a9b300dfa5681996416509ba86c92f28aafffedb9af8f12299d87cffa"
+    },
+    {
+      "path": "stl/08_omega_loop.stl",
+      "bytes": 171484,
+      "sha256": "00669aeb36de341bdae52c6fbdd349a7f887ef7084cdf8639825f1f8ffa95115"
+    },
+    {
+      "path": "stl/09_bracket_holder.stl",
+      "bytes": 115484,
+      "sha256": "40cd188ba1844b80207583a93408196f396bdfdcacc5a3c0a8b21530aeae988e"
+    },
+    {
+      "path": "stl/10_mathieu.stl",
+      "bytes": 269084,
+      "sha256": "9d72897f792278e3481e5ae3059c67b9ab871c740c2f3206bbdb80c2d266a5f1"
+    },
+    {
+      "path": "stl/11_crimping_pliers.stl",
+      "bytes": 185484,
+      "sha256": "48de1e12440b4711a679ca11f51c78a3c4a51524bfc182bc7d4097cb64285df3"
+    },
+    {
+      "path": "stl/12_bracket_remover.stl",
+      "bytes": 151484,
+      "sha256": "a03fbc8451ad6649e35e24b8c499695daf401c4ea3e0ddab120ef53a6cd587c3"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2595,
+      "sha256": "4a4f04a494720c7f952913865be709225d785a6de30d2877bd8f214bb9a00f90"
+    }
+  ]
+}
