@@ -1,0 +1,12 @@
+{
+ "title": "WIRE LAB EP08 — СКОЛЬКО ТОРКА ВЫ ДОБАВИЛИ? | ОДНИ ЩИПЦЫ ТВИДА · ПЛЮС И МИНУС",
+ "topics": ["wire", "archwire", "third-order", "torque", "pliers", "brackets"],
+ "appliances": ["wire", "bracket"],
+ "anatomy": true,
+ "scene_manifests": [],
+ "geometry_reports": ["docs/qa/qa_geometry.json"],
+ "teeth": [44],
+ "duration_s": 54.0,
+ "evidence_level": "ILLUSTRATIVE",
+ "voice": "Prince Nuri (ElevenLabs gJEfHTTiifXEDmO687lC, eleven_multilingual_v2), RU"
+}
