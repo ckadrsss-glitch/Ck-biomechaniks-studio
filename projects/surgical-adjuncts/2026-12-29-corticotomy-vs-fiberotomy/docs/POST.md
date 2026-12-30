@@ -32,3 +32,40 @@ Sources:
 5. Zhou H et al. Head Face Med. 2024. doi:10.1186/s13005-024-00409-1
 
 Tooth models: Z-Anatomy (CC BY-SA 4.0), derived from BodyParts3D © DBCLS (CC BY-SA 2.1 JP).
+
+## Опубликованная подпись (Instagram, пробный Reels, 2026-12-30, версия RU_SOUND_V4, обложка 2,5 с)
+
+```text
+Кортикотомия или фибротомия: в чём разница? 🦷
+
+Две процедуры, две разные цели.
+
+🟠 Кортикотомия: контролируемая травма кортикальной кости. Она запускает региональный ускоряющий феномен, и зуб временно движется быстрее. Сокращение общего срока лечения это не гарантирует.
+
+🟡 Фибротомия: рассечение супракрестальных волокон десны. Их остаточное натяжение — один из факторов ротационного рецидива. Риск снижается, но ретейнер она не заменяет.
+
+Кортикотомия — для движения. Фибротомия — для стабильности.
+
+Коллеги, используете ли вы их в своей практике?
+
+➖➖➖
+
+Corticotomy or fiberotomy: what is the difference? 🦷
+
+Two procedures, two different goals.
+
+🟠 Corticotomy: a controlled injury of the cortical bone. It triggers the regional acceleratory phenomenon, and the tooth temporarily moves faster. It does not guarantee a shorter total treatment.
+
+🟡 Fiberotomy: a cut through the supracrestal gingival fibers. Their residual tension is one of the factors in rotational relapse. The risk goes down, but it does not replace a retainer.
+
+Corticotomy is for movement. Fiberotomy is for stability.
+
+Colleagues, do you use them in your practice?
+
+ℹ️ Схематичная 3D-иллюстрация. Показания индивидуальны, доказательства ограничены. / Schematic 3D illustration. Case-specific indications, limited evidence.
+
+📚 doi: 10.1016/0889-5406(88)90096-0 · 10.1159/000353098 · 10.1016/j.ajodo.2022.08.022 · 10.1177/0300060519856456 · 10.1186/s13005-024-00409-1
+🦴 3D teeth: Z-Anatomy / BodyParts3D © DBCLS, CC BY-SA 4.0 (modified)
+
+#ортодонтия #кортикотомия #фибротомия #ретейнер #orthodontics #corticotomy #fiberotomy #biomechanics
+```
