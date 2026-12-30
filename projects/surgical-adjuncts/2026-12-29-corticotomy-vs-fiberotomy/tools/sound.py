@@ -54,8 +54,8 @@ for t, p in ((48.5, -.3), (49.2, .3), (49.9, 0)): pops(t, -32, 1.2, p)
 wh(50.75); put('click', pitch(S['click'], .9), 51.75, -23)
 # 8 comparison
 wh(53.75); pops(54.7, -31, .8, -.6); pops(54.95, -31, .8, .6); wh(57.7, -28, 0, .7)
-# V3: the original phrases and delivery (w1..w9), one clip per phrase at the same level: (clip, start in the film)
-V = [(1, .35), (2, 4.5), (3, 12.2), (4, 23.4), (5, 34.0), (6, 39.5), (7, 48.1), (8, 51.3), (9, 56.2)]; ends = []
+# V4: the original phrases and delivery (w1..w9), one clip per phrase at the same level: (clip, start in the film)
+V = [(1, .35), (2, 4.5), (3, 12.2), (4, 23.4), (5, 34.0), (6, 39.5), (7, 48.1), (8, 51.3), (9, 53.95)]; ends = []
 for n, t in V:
     x = trim(load(f'w{n}'), -38); x = fade(x / rms(x) * 10 ** (-19 / 20), .005, .03); i = int(t * SR); vo[i:i + len(x)] += x; ends.append((f'w{n}', t, round(t + len(x) / SR, 2)))
 assert all(ends[i][2] < ends[i + 1][1] for i in range(len(ends) - 1)), ends

@@ -12,4 +12,4 @@
 
 Текст и тайминг — `src/overlay.js`; сцены, камера, движение — `src/film.py`; материалы и свет — `src/stage.py`.
 
-6. Озвученная версия: `.venv-ck/bin/python P/tools/sound.py outputs/csf/audio P/export/CK_CORTICOTOMY_VS_FIBEROTOMY_FINAL.mp4 P/export/CK_CORTICOTOMY_VS_FIBEROTOMY_FINAL_RU_SOUND_V3.mp4`. Исходные клипы не в git, они лежат в ElevenLabs (flow «Corticotomy vs Fiberotomy - RU voice and SFX»).
+6. Озвученная версия: `.venv-ck/bin/python P/tools/sound.py outputs/csf/audio P/export/CK_CORTICOTOMY_VS_FIBEROTOMY_FINAL.mp4 P/export/CK_CORTICOTOMY_VS_FIBEROTOMY_FINAL_RU_SOUND_V4.mp4`. Исходные клипы не в git, они лежат в ElevenLabs (flow «Corticotomy vs Fiberotomy - RU voice and SFX»).
