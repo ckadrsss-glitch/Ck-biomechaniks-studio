@@ -22,10 +22,13 @@ import { Film as Film7, TEETH_SIGMA } from '/projects/wire-lab/2026-12-24-ep07-m
 import { WIRE, SLOT } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/arch7.js';
 import { frameAtS, measuredTorque } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/wire7.js';
 import { BLOCK as B7 } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/timeline.js';
+import * as TL from './timeline.js';
 import { LANG, FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, OVER, CK8, EX, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const CY = '#3FD8F2', INK = { blue: '#4AA3FF', amber: '#FF9A3C', red: '#E56B52', sub: 'rgba(235,242,255,0.82)' };
+// ALT (V7 RU re-edit): teaser cold open, forming seen from the other side and closer, read views closer, narrower headlines
+const ALT = !!TL.ALT, TEASE = ALT ? TL.TEASE : 0;
 const TX = (LANG === 'ru' ? {"released": "ОТПУЩЕНЫ", "holding": "ДЕРЖАТ НА МЕСТЕ", "axis": "ОСЬ ЩИПЦОВ", "wire": "ДУГА", "inner": "КАСАЕТСЯ ВНУТРЕННЕГО КОНТУРА", "outer": "ЗА НАРУЖНЫМ КОНТУРОМ", "line7": "НА ЛИНИИ 7°", "s1": "ДУГА В ПАЗУ", "s2": "ЗАЗОР В ПАЗУ", "s3": "КОНТАКТ СО СТЕНКАМИ ПАЗА", "s4": "ПАРА СИЛ → МОМЕНТ ТОРКА", "s5": "НАКЛОН ЗУБА · ИЛЛЮСТРАЦИЯ", "dims": "ПАЗ 0,022″ · ДУГА 0,019 × 0,025″", "ghost": "- - СКРУЧЕННАЯ ДУГА ВНЕ ПАЗА", "schem": "СХЕМА · ПЕРЕМЕЩЕНИЕ НЕ В МАСШТАБЕ", "ling": "← ЯЗЫК", "lab": "ГУБА →", "t1": "ВЫ ДОБАВИЛИ ТОРК.", "t2": "НО СКОЛЬКО ГРАДУСОВ?", "c1": "СТАЛЬ 0,019 × 0,025″ · ИЗГИБ ТРЕТЬЕГО ПОРЯДКА", "t3": "ПРОСТОЙ СПОСОБ ПРОВЕРИТЬ", "t4": "ОТПУСТИТЕ ОДНИ ЩИПЦЫ", "t5": "ДРУГИЕ ОСТАВЬТЕ НА МЕСТЕ", "c2": "СВОБОДНЫЙ УЧАСТОК РАЗГРУЖАЕТСЯ", "t6": "РУЧКА ЩИПЦОВ", "t7": "ВАШ ОРИЕНТИР", "c3": "ВИД ВДОЛЬ ДУГИ · БЕЗ ПЕРСПЕКТИВЫ", "t8": "СРАВНИТЕ ДУГУ", "t9": "С ОПОРНЫМИ УГЛАМИ", "c4": "12° — МЕЖДУ ЛИНИЯМИ 10° И 15°", "c5": "ПРИМЕРНЫЙ ИЗГИБ · НЕ РЕКОМЕНДАЦИЯ", "t10": "СКРУЧИВАНИЕ ДУГИ", "t11": "≠ ПЕРЕМЕЩЕНИЕ ЗУБА", "c6": "ЭКСПРЕССИЯ ТОРКА = ДУГА + ПАЗ БРЕКЕТА", "t12": "НЕ УГАДЫВАЙТЕ ТОРК.", "t13": "ПРОВЕРЯЙТЕ.", "ex": "ПРИМЕР", "abc": "АБВ"} : {"released": "RELEASED", "holding": "HOLDING · STAYS IN POSITION", "axis": "PLIER AXIS", "wire": "ARCHWIRE", "inner": "MEETS THE INNER CONTOUR", "outer": "JUST OUTSIDE THE OUTER CONTOUR", "line7": "ON THE 7° LINE", "s1": "WIRE IN THE SLOT", "s2": "PLAY IN THE SLOT", "s3": "CONTACT WITH THE SLOT WALLS", "s4": "COUPLE → TORQUE MOMENT", "s5": "TOOTH INCLINATION · ILLUSTRATIVE", "dims": "SLOT 0.022″ · WIRE 0.019 × 0.025″", "ghost": "- - TWISTED WIRE, FREE SHAPE", "schem": "SCHEMATIC · MOVEMENT NOT TO SCALE", "ling": "← LINGUAL", "lab": "LABIAL →", "t1": "YOU ADDED TORQUE.", "t2": "BUT HOW MANY DEGREES?", "c1": "0.019 × 0.025″ STAINLESS STEEL · THIRD-ORDER TWIST", "t3": "A SIMPLE WAY TO CHECK", "t4": "RELEASE ONE PLIER", "t5": "KEEP THE OTHER IN POSITION", "c2": "THE FREE WIRE SETTLES AFTER RELEASE", "t6": "THE HANDLE", "t7": "IS YOUR REFERENCE", "c3": "VIEW ALONG THE WIRE · NO PERSPECTIVE", "t8": "COMPARE THE WIRE", "t9": "WITH THE REFERENCE ANGLES", "c4": "12° LIES BETWEEN THE 10° AND 15° LINES", "c5": "APPROXIMATE BEND · NOT A PRESCRIPTION", "t10": "WIRE TWIST", "t11": "≠ TOOTH MOVEMENT", "c6": "TORQUE EXPRESSION = WIRE–SLOT INTERACTION", "t12": "DON'T GUESS YOUR TORQUE.", "t13": "CHECK IT.", "ex": "EXAMPLE", "abc": "ABC"});   // on-screen text by language
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sm = (x) => smooth(clamp01(x));
@@ -55,7 +58,8 @@ export class Film extends Film7 {
     this.tur.visible = false; this.card.visible = false; this.dent.visible = false; this.ghost.mesh.visible = false; this.wire.mesh.visible = true;
     this.M.wire.clippingPlanes = []; this._jawQA = null; this._read = null; this.exposure = 1.0; this.split = null;
     let cam;
-    if (t < SC.check[1]) cam = this.renderForm(t);
+    if (t < TEASE) cam = this.readView(t, HOOK_DEG, { mode: 'tease' });
+    else if (t < SC.check[1]) cam = this.renderForm(t);
     else if (t < SC.turn[1]) cam = this.renderTurn(t);
     else if (t < SC.scale[1]) cam = this.readView(t, HOOK_DEG, { mode: 'scale' });
     else if (t < SC.ex[1]) { const e = EX.find((q) => t < q[1]) || EX[EX.length - 1]; cam = this.readView(t, e[2], { mode: 'ex', ex: e }); }
@@ -64,7 +68,7 @@ export class Film extends Film7 {
     if (!this.split) { this.renderer.toneMappingExposure = this.exposure; this.renderer.render(this.scene, cam); this.renderer.toneMappingExposure = 1.0; }
     this.camUsed = cam; x.drawImage(this.renderer.domElement, 0, 0, W, H);
     for (const f of this.post) f(x);
-    const cuts = [SC.scale[0], EX[0][0], EX[1][0], EX[2][0], SC.slot[0], SC.fin[0]];
+    const cuts = [...(ALT ? [TEASE] : []), SC.scale[0], EX[0][0], EX[1][0], EX[2][0], SC.slot[0], SC.fin[0]];
     const dip = Math.max(0, ...cuts.map((c) => win(t, c - 0.16, c + 0.16, 0.16, 0.16))); if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.fillStyle = '#02060d'; x.fillRect(0, 0, W, H); x.restore(); }
     for (const f of this.ov) f(x, cam);
     this.typo(t);
@@ -111,10 +115,10 @@ export class Film extends Film7 {
     // camera: from occlusal (top-down), labial up on screen: the two plier bodies point in opposite directions
     const mR = frameAtS(S, -(ZA + ZB) / 2).p, mL = frameAtS(S, (ZA + ZB) / 2).p, k = sm((t - HK.ops[0][1] + 0.3) / 0.7), gH = frameAtS(S, ZA).p;
     const zoom = sm(ph(t, [SC.check[0], WT.keep])), mid = mR.clone().lerp(mL, k).lerp(gH, 0.6 * zoom);
-    const tg = mid.clone().addScaledVector(lab, -6 - 8 * zoom), up = lab.clone().add(v3(0, 0.0, 0)).normalize();
-    const pos = tg.clone().addScaledVector(v3(0, 1, 0), 175 - 45 * zoom).addScaledVector(lab, -18);
-    this._formCam = { pos, tg, up, fov: 30 };
-    return this.look(pos, tg, up, 30);
+    const tg = mid.clone().addScaledVector(lab, -6 - 8 * zoom), up = (ALT ? lab.clone().negate() : lab.clone()).normalize();
+    const pos = tg.clone().addScaledVector(v3(0, 1, 0), (ALT ? 150 : 175) - 45 * zoom).addScaledVector(lab, ALT ? 18 : -18), fov = ALT ? 28 : 30;
+    this._formCam = { pos, tg, up, fov };
+    return this.look(pos, tg, up, fov);
   }
   /** turn the plier with the wire into the measuring view: the camera swings to the wire axis at the grip and flattens (no perspective) */
   renderTurn(t) {
@@ -124,7 +128,7 @@ export class Film extends Film7 {
     const d1 = R.f0.t.clone(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1), qi = new THREE.Quaternion().slerp(q, u), dir = d0.clone().applyQuaternion(qi);
     const D = Math.exp(lerp(Math.log(D0), Math.log(1600), u)), tg = c0.tg.clone().lerp(ctr, u);
     const half0 = D0 * Math.tan((c0.fov / 2) * D2R), hh = Math.exp(lerp(Math.log(half0), Math.log(half), u)), fov = 2 * Math.atan(hh / D) / D2R;
-    const up = c0.up.clone().lerp(R.Zp, u).normalize();
+    const up = ALT ? c0.up.clone().normalize().applyQuaternion(new THREE.Quaternion().slerp(new THREE.Quaternion().setFromUnitVectors(c0.up.clone().normalize(), R.Zp.clone().normalize()), u)) : c0.up.clone().lerp(R.Zp, u).normalize();
     this._jawQA = { mode: 'turn', jaw: +this.readAxis(R.f0).toFixed(3), wire: +R.m.deg.toFixed(3) };
     const aC = sm(ph(t, [Math.max(WT.handle, lerp(SC.turn[0], SC.turn[1], 0.55)), SC.turn[1]]));
     if (aC > 0.01) this.ov.push((x, c) => { const dirOf = (d2) => v3().addScaledVector(R.f0.n0, Math.cos(d2 * D2R)).addScaledVector(R.f0.b0, Math.sin(d2 * D2R));
@@ -176,11 +180,13 @@ export class Film extends Film7 {
   clipNear(R, side) { const dir = R.f0.t.clone().multiplyScalar(side); this.M.wire.clippingPlanes = [new THREE.Plane(dir.clone().negate(), dir.dot(R.c3) + 0.4)]; }
   readView(t, deg, { mode, ex = null }) {
     const R = this.readRig(deg); this._jawQA = { mode: `read${deg}`, jaw: +this.readAxis(R.f0).toFixed(3), wire: +R.m.deg.toFixed(3) };
-    let half = 85; if (mode === 'scale') half = lerp(88, 85, sm(ph(t, [SC.scale[0], WT.estimate]))); if (mode === 'fin') half = lerp(85, 90, sm(ph(t, SC.fin)));
+    let half = ALT ? 80 : 85; if (mode === 'scale') half = ALT ? lerp(83, 80, sm(ph(t, [SC.scale[0], WT.estimate]))) : lerp(88, 85, sm(ph(t, [SC.scale[0], WT.estimate]))); if (mode === 'fin') half = ALT ? lerp(80, 86, sm(ph(t, SC.fin))) : lerp(85, 90, sm(ph(t, SC.fin)));
+    if (mode === 'tease') half = lerp(77, 80, sm(t / TEASE));
     const cam = this.readCam(R, 1, half); this.exposure = 0.85;
     const dirOf = (deg2) => v3().addScaledVector(R.f0.n0, Math.cos(deg2 * D2R)).addScaledVector(R.f0.b0, Math.sin(deg2 * D2R));
     let o = { aScale: 1, aLeg: 1, aArc: 1, aCont: 1, label: `≈ ${Math.round(Math.abs(R.read))}°`, aLab: 1, focus: null };
     if (mode === 'scale') { o.aLeg = sm(ph(t, [WT.archwire - 0.1, WT.archwire + 0.4])); o.aScale = sm(ph(t, [WT.angles - 0.1, WT.angles + 0.6])); o.aArc = o.aLab = sm(ph(t, [WT.estimate - 0.1, WT.estimate + 0.5])); }
+    if (mode === 'tease') o.label = '?°';
     if (mode === 'ex') { o.aArc = o.aLab = sm(ph(t, [ex[3] - 0.15, ex[3] + 0.35])); o.focus = ex[2] === 12 ? 'inner' : ex[2] === 20 ? 'outer' : 'line'; o.aFocus = sm(ph(t, [ex[3] + 0.2, ex[3] + 0.8])); }
     if (mode !== 'slot') this.ov.push((x, c) => {
       const P = (d2, r) => project(c, R.c3.clone().addScaledVector(dirOf(d2), r), W, H), O = project(c, R.c3, W, H);
@@ -300,7 +306,7 @@ export class Film extends Film7 {
   //  typography (Russian, on the spoken words)
   // =================================================================================================================
   typo(t) {
-    const T = (s, px, y, o = {}) => this.text(s, px, y, o);
+    const T = (s, px, y, o = {}) => this.text(s, px, y, ALT ? { max: 880, ...o } : o);
     if (t >= OUTRO_T0) return;
     if (t < SC.hook[1]) { T(TX.t1, 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T(TX.t2, 58, 420, { a: win(t, WT.but, SC.hook[1], 0.25, 0.25), sp: 3, color: CY });
       this.chipAt(t, 0.6, SC.hook[1], TX.c1, 1640); return; }

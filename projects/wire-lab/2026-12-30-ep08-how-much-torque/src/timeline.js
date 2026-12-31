@@ -5,6 +5,7 @@
 // EN V4 timing: versions/timeline_v4_en.js
 import { clamp01, smooth, easeInOut, easeOut, lerp } from '../../../../legacy/ck-biomechanics-3d/ck-core/web/ease.js';
 export { clamp01, smooth, easeInOut, easeOut, lerp };
+export const ALT = true, TEASE = 0.95;   // V7: teaser cold open 0–0.95 s (see film.js ALT)
 export const LANG = 'ru', VOICE_DIR = 'voice_ru_nikolay';
 export const FPS = 30, DURATION = 53.4, OUTRO_T0 = 51.2;
 export const VO = [
