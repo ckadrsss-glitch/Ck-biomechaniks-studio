@@ -22,14 +22,15 @@ import { Film as Film7, TEETH_SIGMA } from '/projects/wire-lab/2026-12-24-ep07-m
 import { WIRE, SLOT } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/arch7.js';
 import { frameAtS, measuredTorque } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/wire7.js';
 import { BLOCK as B7 } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/timeline.js';
-import { FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, GR, RD, EX, RH, SG, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, OVER, CK8, EX, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const CY = '#3FD8F2', INK = { blue: '#4AA3FF', amber: '#FF9A3C', red: '#E56B52', sub: 'rgba(235,242,255,0.82)' };
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sm = (x) => smooth(clamp01(x));
-const ZA = 13.15, ZB = 14.65, KG = 41, SGRIP = 0;   // incisor torque; grip at the midline
+const ZA = 13.15, ZB = 14.65, KG = 41, SGRIP = ZA;   // incisor torque; the holding plier of op 2 (incisor side of the left transition) reads it
 const SPLAY = 15 * D2R, PLAY = playAngle(WIRE.w, WIRE.d, SLOT.h);
+const wrap90 = (a) => { a = ((a % 180) + 180) % 180; return a > 90 ? a - 180 : a; };   // plier faces: angle mod 180
 const SGN = (deg) => `${deg > 0 ? '−' : deg < 0 ? '+' : ''}${Math.abs(Math.round(deg))}°`;   // internal + = lingual crown = MINUS
 
 export class Film extends Film7 {
@@ -53,20 +54,16 @@ export class Film extends Film7 {
     this.tur.visible = false; this.card.visible = false; this.dent.visible = false; this.ghost.mesh.visible = false; this.wire.mesh.visible = true;
     this.M.wire.clippingPlanes = []; this._jawQA = null; this._read = null; this.exposure = 1.0; this.split = null;
     let cam;
-    if (t < SC.hook[1]) cam = this.renderHook(t);
-    else if (t < SC.problem[1]) cam = this.renderProblem(t);
-    else if (t < SC.grip[1]) cam = this.renderGrip(t);
-    else if (t < SC.read[1]) cam = this.readView(t, HOOK_DEG, { mode: 'read' });
+    if (t < SC.check[1]) cam = this.renderForm(t);
+    else if (t < SC.turn[1]) cam = this.renderTurn(t);
+    else if (t < SC.scale[1]) cam = this.readView(t, HOOK_DEG, { mode: 'scale' });
     else if (t < SC.ex[1]) { const e = EX.find((q) => t < q[1]) || EX[EX.length - 1]; cam = this.readView(t, e[2], { mode: 'ex', ex: e }); }
-    else if (t < SC.rehook[1]) cam = this.readView(t, HOOK_DEG, { mode: 'rehook' });
-    else if (t < SC.sign[1]) cam = this.readView(t, HOOK_DEG, { mode: 'sign' });
-    else if (t < SC.side[1]) cam = this.renderSides(t);
     else if (t < SC.slot[1]) cam = this.readView(t, HOOK_DEG, { mode: 'slot' });
     else cam = this.readView(t, HOOK_DEG, { mode: 'fin' });
     if (!this.split) { this.renderer.toneMappingExposure = this.exposure; this.renderer.render(this.scene, cam); this.renderer.toneMappingExposure = 1.0; }
     this.camUsed = cam; x.drawImage(this.renderer.domElement, 0, 0, W, H);
     for (const f of this.post) f(x);
-    const cuts = [SC.problem[0], SC.grip[0], SC.read[0], EX[1][0], EX[2][0], SC.sign[0], SC.side[0], SC.slot[0], SC.fin[0]];
+    const cuts = [SC.scale[0], EX[0][0], EX[1][0], EX[2][0], SC.slot[0], SC.fin[0]];
     const dip = Math.max(0, ...cuts.map((c) => win(t, c - 0.16, c + 0.16, 0.16, 0.16))); if (dip > 0.01) { x.save(); x.globalAlpha = dip; x.fillStyle = '#02060d'; x.fillRect(0, 0, W, H); x.restore(); }
     for (const f of this.ov) f(x, cam);
     this.typo(t);
@@ -78,57 +75,65 @@ export class Film extends Film7 {
     return this.out;
   }
 
-  // ---------------- HOOK: two Tweed pliers add torque, macro of the twisted wire ----------------
-  renderHook(t) {
-    const P_ = HK.ph, op = HK.ops.find((o) => t < o[1]) || HK.ops[1], [t0, t1, h] = op, u = (t - t0) / (t1 - t0);
-    const uo = (o) => (t - o[0]) / (o[1] - o[0]), tw1 = HOOK_DEG * sm(ph(uo(HK.ops[0]), P_.twist)), tw2 = HOOK_DEG * sm(ph(uo(HK.ops[1]), P_.twist));
-    const S = this.setState(tw1, tw2), f00 = frameAtS(S, 0), lab = f00.n0.clone().setY(0).normalize();
-    if (t < HK.macro[0]) {
-      // op 1 (right, h = -1): HOLD the leg (distal), TWIST the incisor segment (mesial); op 2 (left): HOLD incisors, TWIST the leg
-      const sH = h < 0 ? -ZB : ZA, sT = h < 0 ? -ZA : ZB, fh = frameAtS(S, sH), ft = frameAtS(S, sT);
-      const back = 14 * (1 - sm(ph(u, P_.approach))) + 16 * sm(ph(u, P_.retreat)), open = 2 * this.pH.alpha * clamp01(1 - sm(ph(u, P_.close)) + sm(ph(u, P_.open)));
-      // Y sign: the two bodies splay away from each other (EP07 placeTQ convention: mesial plier Y = -h*eb, distal Y = +h*eb)
-      const yM = -h, yD = h;
-      this.rig(this.pH, fh.p, fh.eb.clone().multiplyScalar(h < 0 ? yD : yM), fh.en.clone().negate(), { splay: SPLAY, back, open });
-      this.rig(this.pT, ft.p, ft.eb.clone().multiplyScalar(h < 0 ? yM : yD), ft.en.clone().negate(), { splay: SPLAY, back, open });
-      if (u > P_.close[1] && u < P_.open[0]) this._jawQA = { mode: `hookTwist${h}`, jaw: +this.jawAngle(this.pT, ft).toFixed(3), wire: +measuredTorque(this.wire, sT).deg.toFixed(3), jawH: +this.jawAngle(this.pH, fh).toFixed(3), wireH: +measuredTorque(this.wire, sH).deg.toFixed(3) };
-      const twA = win(u, P_.twist[0] - 0.05, P_.open[1], 0.08, 0.1); if (twA > 0.01) this.ov.push((x, c) => this.twistArrow(x, c, ft, -h, twA, sm(ph(u, P_.twist))));
-      const mid = fh.p.clone().lerp(ft.p, 0.5), q = t / HK.macro[0], tg = mid.clone().addScaledVector(lab, 4.0).lerp(f00.p.clone().addScaledVector(lab, 4), 0.35);
-      const pos = tg.clone().addScaledVector(v3(0, 1, 0), 120 - 10 * q).addScaledVector(lab, -46);
-      return this.look(pos, tg, lab.clone().negate(), 30);
-    }
-    // macro: the left transition, low and close, the flat faces visibly turn
-    const v = ph(t, HK.macro), c = frameAtS(S, ZA - 3).p, along = frameAtS(S, ZA).t;
-    const pos = c.clone().addScaledVector(lab, 9 - 2 * v).addScaledVector(v3(0, 1, 0), 3.2 + 0.6 * v).addScaledVector(along, 14 - 5 * v);
-    return this.look(pos, c.clone().addScaledVector(along, 3), v3(0, 1, 0), 34);
+  // ---------------- FORMING (two pliers) and CHECK (release one, keep the other) ----------------
+  /** wire state at time t of the forming/check shot: incisors vs right leg (a), left transition (b, left leg = a - b) */
+  formState(t) {
+    const [o1, o2] = HK.ops, u1 = (t - o1[0]) / (o1[1] - o1[0]), u2 = (t - o2[0]) / (o2[1] - o2[0]);
+    const a = HOOK_DEG * sm(ph(u1, HK.ph.twist)), over = HOOK_DEG * OVER * (1 - sm(ph(t, CK8.settle)));
+    const b = (HOOK_DEG + over) * sm(ph(u2, HK.ph2.twist));
+    return { a, b };
+  }
+  renderForm(t) {
+    const { a, b } = this.formState(t), S = this.setState(a, b), f00 = frameAtS(S, 0), lab = f00.n0.clone().setY(0).normalize();
+    const op = t < HK.ops[0][1] + 0.05 ? HK.ops[0] : HK.ops[1], [t0, t1, h] = op, u = (t - t0) / (t1 - t0), P1 = HK.ph, P2 = HK.ph2;
+    // op 1 (right): HOLD the leg (pH, body labial), TWIST the incisor segment (pT, body lingual)
+    // op 2 (left):  HOLD the incisor segment (pH, body lingual = the reading plier), TWIST the leg (pT, body labial)
+    const sH = h < 0 ? -ZB : ZA, sT = h < 0 ? -ZA : ZB, fh = frameAtS(S, sH), ft = frameAtS(S, sT);
+    const lingual = (f) => [f.eb.clone(), f.en.clone()], labial = (f) => [f.eb.clone().negate(), f.en.clone().negate()];
+    let backH, backT, openH, openT, closed;
+    if (h < 0) { const ap = 14 * (1 - sm(ph(u, P1.approach))) + 18 * sm(ph(u, P1.retreat)), op_ = 2 * this.pH.alpha * clamp01(1 - sm(ph(u, P1.close)) + sm(ph(u, P1.open)));
+      backH = backT = ap; openH = openT = op_; closed = u > P1.close[1] && u < P1.open[0]; }
+    else { const ap = 14 * (1 - sm(ph(u, P2.approach))), cl = 2 * this.pH.alpha * (1 - sm(ph(u, P2.close)));
+      backH = ap; openH = cl; backT = ap + 22 * sm(ph(t, CK8.retreat)); openT = Math.max(cl, 2 * this.pH.alpha * sm(ph(t, CK8.open))); closed = u > P2.close[1] && t < CK8.open[0]; }
+    const [YH, ZH] = h < 0 ? labial(fh) : lingual(fh), [YT, ZT] = h < 0 ? lingual(ft) : labial(ft);
+    this.rig(this.pH, fh.p, YH, ZH, { back: backH, open: openH });
+    const gone = h > 0 && t > CK8.retreat[1]; if (!gone) this.rig(this.pT, ft.p, YT, ZT, { back: backT, open: openT });
+    if (closed) this._jawQA = { mode: `form${h}`, jaw: +wrap90(this.jawAngle(this.pT, ft)).toFixed(3), wire: +measuredTorque(this.wire, sT).deg.toFixed(3), jawH: +wrap90(this.jawAngle(this.pH, fh)).toFixed(3), wireH: +measuredTorque(this.wire, sH).deg.toFixed(3) };
+    else if (h > 0 && t >= CK8.open[1]) this._jawQA = { mode: 'check', jaw: +wrap90(this.jawAngle(this.pH, fh)).toFixed(3), wire: +measuredTorque(this.wire, sH).deg.toFixed(3) };
+    const twP = h < 0 ? P1 : P2, twA = win(u, twP.twist[0] - 0.05, twP.twist[1] + 0.12, 0.08, 0.1);
+    if (twA > 0.01 && t < SC.hook[1]) this.ov.push((x, c) => this.twistArrow(x, c, ft, -h, twA, sm(ph(u, twP.twist))));
+    // tags in the check: which plier is released, which one stays
+    const aRel = win(t, WT.release, CK8.retreat[1] + 0.3, 0.2, 0.3), aKeep = win(t, WT.keep - 0.1, SC.check[1] + 0.2, 0.3, 0.2);
+    if (aRel > 0.01) this.ov.push((x, c) => this.tag(x, c, ft.p.clone().addScaledVector(ft.en, 12), 'RELEASED', INK.amber, aRel));
+    if (aKeep > 0.01) this.ov.push((x, c) => this.tag(x, c, fh.p.clone().addScaledVector(fh.en, -16), 'HOLDING · STAYS IN POSITION', CY, aKeep));
+    // camera: above the arch, from lingual; pans from the right transition to the left one, then moves in on the check
+    // camera: from occlusal (top-down), labial up on screen: the two plier bodies point in opposite directions
+    const mR = frameAtS(S, -(ZA + ZB) / 2).p, mL = frameAtS(S, (ZA + ZB) / 2).p, k = sm((t - 1.95) / 0.7), gH = frameAtS(S, ZA).p;
+    const zoom = sm(ph(t, [SC.check[0], WT.keep])), mid = mR.clone().lerp(mL, k).lerp(gH, 0.6 * zoom);
+    const tg = mid.clone().addScaledVector(lab, -6 - 8 * zoom), up = lab.clone().add(v3(0, 0.0, 0)).normalize();
+    const pos = tg.clone().addScaledVector(v3(0, 1, 0), 175 - 45 * zoom).addScaledVector(lab, -18);
+    this._formCam = { pos, tg, up, fov: 30 };
+    return this.look(pos, tg, up, 30);
+  }
+  /** turn the plier with the wire into the measuring view: the camera swings to the wire axis at the grip and flattens (no perspective) */
+  renderTurn(t) {
+    const R = this.readRig(HOOK_DEG), u = sm(ph(t, [SC.turn[0], SC.turn[1] - 0.15]));
+    const c0 = this._formCamEnd || (() => { this.renderForm(SC.check[1] - 1e-3); const c = this._formCam; this._formCamEnd = c; this.readRig(HOOK_DEG); return c; })();
+    const half = 85, ctr = R.c3.clone().addScaledVector(R.Zp, half * 0.69), d0 = c0.pos.clone().sub(c0.tg), D0 = d0.length(); d0.normalize();
+    const d1 = R.f0.t.clone(), q = new THREE.Quaternion().setFromUnitVectors(d0, d1), qi = new THREE.Quaternion().slerp(q, u), dir = d0.clone().applyQuaternion(qi);
+    const D = Math.exp(lerp(Math.log(D0), Math.log(1600), u)), tg = c0.tg.clone().lerp(ctr, u);
+    const half0 = D0 * Math.tan((c0.fov / 2) * D2R), hh = Math.exp(lerp(Math.log(half0), Math.log(half), u)), fov = 2 * Math.atan(hh / D) / D2R;
+    const up = c0.up.clone().lerp(R.Zp, u).normalize();
+    this._jawQA = { mode: 'turn', jaw: +this.readAxis(R.f0).toFixed(3), wire: +R.m.deg.toFixed(3) };
+    const aC = sm(ph(t, [Math.max(WT.handle, lerp(SC.turn[0], SC.turn[1], 0.55)), SC.turn[1]]));
+    if (aC > 0.01) this.ov.push((x, c) => { const dirOf = (d2) => v3().addScaledVector(R.f0.n0, Math.cos(d2 * D2R)).addScaledVector(R.f0.b0, Math.sin(d2 * D2R));
+      const P = (d2, r) => project(c, R.c3.clone().addScaledVector(dirOf(d2), r), W, H), O = project(c, R.c3, W, H);
+      this.readOverlay(x, P, O, R, { aScale: 0, aLeg: 0, aArc: 0, aCont: aC, names: false }); });
+    this.post.push((x) => { const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(2,6,13,0.78)'); g.addColorStop(1, 'rgba(2,6,13,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 560); });
+    return this.look(tg.clone().addScaledVector(dir, D), tg, up, fov);
   }
   jawAngle(P, f) { P.updateMatrixWorld(true); const Zp = v3().setFromMatrixColumn(P.matrix, 2).normalize().negate(); return Math.atan2(Zp.dot(f.b0), Zp.dot(f.n0)) / D2R; }
 
-  // ---------------- PROBLEM: the twisted wire from several angles ----------------
-  renderProblem(t) {
-    const S = this.setState(HOOK_DEG), u = ph(t, SC.problem), c = frameAtS(S, -9).p, f = frameAtS(S, -9), lab = f.n0.clone().setY(0).normalize();
-    const phi = lerp(-0.9, 0.7, sm(u)), along = f.t.clone().multiplyScalar(-1), dir = lab.clone().multiplyScalar(Math.cos(phi)).addScaledVector(along, Math.sin(phi));
-    const pos = c.clone().addScaledVector(dir, 58).addScaledVector(v3(0, 1, 0), 26 - 12 * u);
-    return this.look(pos, c, v3(0, 1, 0), 30);
-  }
-
-  // ---------------- GRIP: one Tweed plier closes flat on the twisted segment (no twist) ----------------
-  renderGrip(t) {
-    const S = this.setState(HOOK_DEG), f0 = frameAtS(S, SGRIP), lab = f0.n0.clone().setY(0).normalize();
-    const back = lerp(130, 30, sm(ph(t, GR.show))) * (1 - sm(ph(t, GR.approach))), open = 2 * this.pH.alpha * (1 - sm(ph(t, GR.close)));
-    if (t >= GR.show[0]) this.rigRead(f0, { back, open });
-    if (t >= GR.close[1]) this._jawQA = { mode: 'grip', jaw: +this.readAxis(f0).toFixed(3), wire: +measuredTorque(this.wire, SGRIP).deg.toFixed(3) };
-    const aM = win(t, GR.show[0] + 0.6, SC.grip[1], 0.4, 0.3);
-    this.ov.push((x, cam) => {
-      if (aM <= 0.01) return; x.save(); x.globalAlpha = aM; x.strokeStyle = CY; x.lineWidth = 5; x.lineCap = 'round'; x.setLineDash([2, 12]); x.beginPath();
-      let first = true; for (let s = -ZA; s <= ZA; s += 0.5) { const q = frameAtS(S, s), p = project(cam, q.p.clone().addScaledVector(q.n0, 3.0), W, H); first ? x.moveTo(p.x, p.y) : x.lineTo(p.x, p.y); first = false; } x.stroke(); x.setLineDash([]);
-      x.strokeStyle = INK.amber; x.lineWidth = 3; for (const sg of [-1, 1]) { const pt = project(cam, frameAtS(S, sg * (ZA + ZB) / 2).p, W, H); x.beginPath(); x.arc(pt.x, pt.y, 14, 0, 7); x.stroke(); }
-      x.restore(); const fm = frameAtS(S, 0); this.tag(x, cam, fm.p.clone().addScaledVector(fm.n0, 9), 'УЧАСТОК С ТОРКОМ', CY, aM);
-    });
-    const tg = f0.p.clone().addScaledVector(lab, -18), u = ph(t, SC.grip);
-    const pos = tg.clone().addScaledVector(v3(0, 1, 0), 120 - 12 * u).addScaledVector(lab, 70).addScaledVector(f0.t, 40 - 8 * u);
-    return this.look(pos, tg, v3(0, 1, 0), 34);
-  }
   /** reading grip: jaws flat on the section, handles toward the legs (lingual): Y = +eb, Z = +en (body along -en) */
   rigRead(f0, { back = 0, open = 0 } = {}) { this.rig(this.pH, f0.p, f0.eb.clone(), f0.en.clone(), { splay: 0, back, open }); this.pH.updateMatrixWorld(true); }
   /** angle of the plier body direction (grip -> handles) in the section frame, minus 180 (= torque) */
@@ -149,7 +154,7 @@ export class Film extends Film7 {
     // 3D clearance: wire centreline outside the jaws (|sigma| > 3 mm) vs every vertex of both levers (minus half the wire diagonal)
     if (!this._clr) this._clr = {};
     if (this._clr[deg] === undefined) { const P2 = []; for (const L of [this.pH.upper, this.pH.lower]) L.traverse((o) => { if (!o.isMesh) return; const pa = o.geometry.attributes.position; for (let j = 0; j < pa.count; j += 2) P2.push(v3().fromBufferAttribute(pa, j).applyMatrix4(o.matrixWorld)); });
-      let mn = 1e9; for (const q of S) { if (Math.abs(q.s) < 3) continue; for (const v of P2) { const d = v.distanceToSquared(q.p); if (d < mn) mn = d; } } this._clr[deg] = Math.sqrt(mn) - 0.5 * Math.hypot(0.019, 0.025) * 25.4; }
+      let mn = 1e9; for (const q of S) { if (Math.abs(q.s - SGRIP) < 3) continue; for (const v of P2) { const d = v.distanceToSquared(q.p); if (d < mn) mn = d; } } this._clr[deg] = Math.sqrt(mn) - 0.5 * Math.hypot(0.019, 0.025) * 25.4; }
     const r = { deg, axis: +axis.toFixed(3), legs: +legs.toFixed(3), read: +read.toFixed(3), wire: +m.deg.toFixed(3), legsSpread: +sp.toFixed(3), legLen: +Lmax.toFixed(1), wireToPlierMin_mm: +this._clr[deg].toFixed(2), handle: this.edgeHit ? this.edgeHit(Math.abs(read)) : null };
     this.readQA[deg] = r; this._read = r;
     return { S, f0, c3, Zp: Bd, axis, legs, read, m, Lleg: Lmax };
@@ -170,55 +175,51 @@ export class Film extends Film7 {
   clipNear(R, side) { const dir = R.f0.t.clone().multiplyScalar(side); this.M.wire.clippingPlanes = [new THREE.Plane(dir.clone().negate(), dir.dot(R.c3) + 0.4)]; }
   readView(t, deg, { mode, ex = null }) {
     const R = this.readRig(deg); this._jawQA = { mode: `read${deg}`, jaw: +this.readAxis(R.f0).toFixed(3), wire: +R.m.deg.toFixed(3) };
-    let half = 85; if (mode === 'read') half = lerp(92, 85, sm(ph(t, [SC.read[0], RD.angle]))); if (mode === 'fin') half = lerp(85, 90, sm(ph(t, SC.fin)));
+    let half = 85; if (mode === 'scale') half = lerp(88, 85, sm(ph(t, [SC.scale[0], WT.estimate]))); if (mode === 'fin') half = lerp(85, 90, sm(ph(t, SC.fin)));
     const cam = this.readCam(R, 1, half); this.exposure = 0.85;
     const dirOf = (deg2) => v3().addScaledVector(R.f0.n0, Math.cos(deg2 * D2R)).addScaledVector(R.f0.b0, Math.sin(deg2 * D2R));
-    let aAx = 1, aLeg = 1, aArc = 1, label = null, aLab = 1;
-    if (mode === 'read') { aAx = sm(ph(t, [RD.axis, RD.axis + 0.5])); aLeg = sm(ph(t, [RD.legs, RD.legs + 0.5])); aArc = sm(ph(t, [RD.angle, RD.angle + 0.6])); label = `≈ ${Math.round(Math.abs(R.read))}°`; aLab = aArc; }
-    if (mode === 'ex') { aArc = sm(ph(t, [ex[3] - 0.15, ex[3] + 0.35])); label = `≈ ${Math.round(Math.abs(R.read))}°`; aLab = aArc; }
-    if (mode === 'rehook' || mode === 'sign' || mode === 'slot') label = `${Math.round(Math.abs(R.read))}°`;
-    if (mode === 'fin') label = SGN(R.read);
-    const dim = 1;
-    if (mode !== 'sign' && mode !== 'slot') this.ov.push((x, c) => {
+    let o = { aScale: 1, aLeg: 1, aArc: 1, aCont: 1, label: `≈ ${Math.round(Math.abs(R.read))}°`, aLab: 1, focus: null };
+    if (mode === 'scale') { o.aLeg = sm(ph(t, [WT.archwire - 0.1, WT.archwire + 0.4])); o.aScale = sm(ph(t, [WT.angles - 0.1, WT.angles + 0.6])); o.aArc = o.aLab = sm(ph(t, [WT.estimate - 0.1, WT.estimate + 0.5])); }
+    if (mode === 'ex') { o.aArc = o.aLab = sm(ph(t, [ex[3] - 0.15, ex[3] + 0.35])); o.focus = ex[2] === 12 ? 'inner' : ex[2] === 20 ? 'outer' : 'line'; o.aFocus = sm(ph(t, [ex[3] + 0.2, ex[3] + 0.8])); }
+    if (mode !== 'slot') this.ov.push((x, c) => {
       const P = (d2, r) => project(c, R.c3.clone().addScaledVector(dirOf(d2), r), W, H), O = project(c, R.c3, W, H);
-      x.save(); x.globalAlpha = dim;
-      this.readOverlay(x, P, O, R, { aAx, aLeg, aArc, label, aLab, aHit: aArc });
-      if (mode === 'rehook') { const ap = sm(ph(t, [RH.plus - 0.1, RH.plus + 0.3])), am = sm(ph(t, [RH.minus - 0.1, RH.minus + 0.3]));
-        const bis = R.axis, A1 = P(bis + 24, 44), B1 = P(bis - 24, 44);
-        x.font = `900 92px ${F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 18;
-        x.globalAlpha = dim * ap; x.fillStyle = '#ffffff'; x.fillText('+ ?', A1.x, A1.y); x.globalAlpha = dim * am; x.fillStyle = INK.blue; x.fillText('− ?', B1.x, B1.y); }
-      x.restore();
+      this.readOverlay(x, P, O, R, o);
     });
     this.post.push((x) => { const g = x.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(2,6,13,0.78)'); g.addColorStop(1, 'rgba(2,6,13,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 560); });
-    if (mode === 'sign') this.post.push((x) => this.signPanel8(x, t));
     if (mode === 'slot') this.post.push((x) => this.slotPanel(x, t));
     return cam;
   }
-  /** cyan reference geometry: plier axis (0) up and its extension down, legs of the arch, arc between them, value */
-  readOverlay(x, P, O, R, { aAx = 1, aLeg = 1, aArc = 1, label = null, aLab = 1, Ra = 22, px = 64, names = true, guides = true, aHit = 1 }) {
-    const line = (d2, r0, r1, col, lw, dash = [], a = 1) => { if (a <= 0.01) return; const A1 = P(d2, r0), B1 = P(d2, r1); x.save(); x.globalAlpha *= a; x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash); x.lineCap = 'round'; x.beginPath(); x.moveTo(A1.x, A1.y); x.lineTo(B1.x, B1.y); x.stroke(); x.restore(); };
-    const txt = (s, p, col, size, a = 1, dx = 0, dy = 0) => { if (a <= 0.01) return; x.save(); x.globalAlpha *= a; x.font = `800 ${size}px ${F}`; x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 14; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s, p.x + dx, p.y + dy); x.restore(); };
-    const G = this.edges(), sx = Math.sign(P(R.legs, 30).x - P(R.axis, 30).x) || 1, sgL = -Math.sign(R.read) || 1, REACH = 82;
-    // 0 = midway between the handles (plier axis), dashed
-    line(R.axis, 4, 96, CY, 3, [12, 10], aAx); if (names) txt('0° · ПОСЕРЕДИНЕ', P(R.axis, 64), CY, 24, aAx);
-    // measured handle edges (STL, seen along the wire): inner and outer contour of both levers
-    if (guides && G) for (const sg of [-1, 1]) for (const key of ['inner', 'outer']) { x.save(); x.globalAlpha *= aAx * (sg === sgL ? 1 : 0.45); x.strokeStyle = INK.amber; x.lineWidth = key === 'inner' ? 4 : 2.5; x.beginPath();
+  /** measuring overlay, attached to the plier and the wire: angular scale 0/5/7/10/15/20/25 deg from the grip (0 = plier
+   *  axis, rays toward the side of the wire), the wire direction (cyan), the measured angle, and the STL handle contours */
+  readOverlay(x, P, O, R, { aScale = 1, aLeg = 1, aArc = 1, aCont = 1, label = null, aLab = 1, focus = null, aFocus = 1, names = true, px = 66 }) {
+    const line = (d2, r0, r1, col, lw, dash = [], a = 1, glow = 0) => { if (a <= 0.01) return; const A1 = P(d2, r0), B1 = P(d2, r1); x.save(); x.globalAlpha *= a; x.strokeStyle = col; x.lineWidth = lw; x.setLineDash(dash); x.lineCap = 'round'; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.beginPath(); x.moveTo(A1.x, A1.y); x.lineTo(B1.x, B1.y); x.stroke(); x.restore(); };
+    const txt = (s, p, col, size, a = 1, dx = 0, dy = 0, al = 'center') => { if (a <= 0.01) return; x.save(); x.globalAlpha *= a; x.font = `800 ${size}px ${F}`; x.fillStyle = col; x.textAlign = al; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,0.95)'; x.shadowBlur = 14; if ('letterSpacing' in x) x.letterSpacing = '1px'; x.fillText(s, p.x + dx, p.y + dy); x.restore(); };
+    const G = this.edges(), sgL = -Math.sign(R.read) || 1, RS = 80, val = Math.abs(R.read), sx = Math.sign(P(R.axis + sgL * 10, 40).x - P(R.axis, 40).x) || 1;
+    // handle contours of the STL (inner thick, outer thin), the side of the wire bright
+    if (G && aCont > 0.01) for (const sg of [-1, 1]) for (const key of ['inner', 'outer']) {
+      const hi = focus === key && sg === sgL, a = aCont * (sg === sgL ? 0.9 : 0.35) * (focus && focus !== 'line' && !hi ? 0.6 : 1);
+      x.save(); x.globalAlpha *= a; x.strokeStyle = INK.amber; x.lineWidth = hi ? 3 + 4 * aFocus : key === 'inner' ? 3 : 2; if (hi) { x.shadowColor = INK.amber; x.shadowBlur = 16 * aFocus; } x.beginPath();
       G.r.forEach((r, i) => { const q = P(R.axis + sg * G[key][i], r); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); }); x.stroke(); x.restore(); }
-    // legs of the arch (both legs project onto one line) + their straight extension toward the handles
-    const FR = this.refLevel(), RL = FR ? FR.r : REACH;
-    line(R.legs, 0, RL, CY, 5, [], aLeg * 0.9);
-    if (guides && FR && aAx > 0.01) { x.save(); x.globalAlpha *= aAx * 0.55; x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.setLineDash([3, 7]); x.beginPath(); for (let i = 0; i <= 40; i++) { const q = P(R.axis - 26 + 52 * i / 40, RL); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore();
-      for (const dv of [0, 7, 12, 20]) for (const sg of dv ? [-1, 1] : [1]) { const A1 = P(R.axis + sg * dv, RL - 4), B1 = P(R.axis + sg * dv, RL + 4), on = Math.abs(Math.abs(R.read) - dv) < 0.5 && sg === sgL; x.save(); x.globalAlpha *= aAx * (on ? 1 : 0.6); x.strokeStyle = on ? CY : '#ffffff'; x.lineWidth = on ? 4 : 2.5; x.beginPath(); x.moveTo(A1.x, A1.y); x.lineTo(B1.x, B1.y); x.stroke(); x.restore();
-        if (sg === sgL || !dv) txt(String(dv), P(R.axis + sg * dv, RL + 8), on ? CY : 'rgba(255,255,255,0.8)', 28, aAx); } }
-    if (names) txt('НОЖКИ ДУГИ', P(R.legs, R.Lleg * 0.8), '#ffffff', 24, aLeg, sx * 120, 0);
-    if (aArc > 0.01) { const n = 32; x.save(); x.globalAlpha *= aArc; x.strokeStyle = CY; x.lineWidth = 5; x.beginPath(); for (let i = 0; i <= n; i++) { const q = P(R.axis - R.read * i / n, Ra); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }
-    if (label) txt(label, P(R.legs, Ra * 0.75), CY, px, aLab, sx * px * 1.9, 0);
-    // where the extension meets the handle (calibrated on the STL contour)
-    const hit = G ? this.edgeHit(Math.abs(R.read)) : null;
-    if (guides && hit && aHit > 0.01) { const q = P(R.legs, RL); x.save(); x.globalAlpha *= aHit; x.fillStyle = '#ffffff'; x.strokeStyle = INK.amber; x.lineWidth = 4; x.beginPath(); x.arc(q.x, q.y, 11, 0, 7); x.fill(); x.stroke(); x.restore();
-      const tx = Math.min(W - 240, Math.max(240, q.x + sx * 175)); txt(hit.txt, { x: tx, y: q.y + 46 }, '#ffffff', 22, aHit); }
-    x.save(); x.fillStyle = CY; x.globalAlpha *= Math.max(aAx, aLeg); x.beginPath(); x.arc(O.x, O.y, 6, 0, 7); x.fill(); x.restore();
+    // angular scale (thin white), common origin at the grip
+    if (aScale > 0.01) for (const k of [0, 5, 7, 10, 15, 20, 25]) {
+      const on = Math.abs(val - k) < 0.5 && aArc > 0.01, d2 = R.axis + sgL * k;
+      line(d2, 5, RS, on ? CY : k ? 'rgba(255,255,255,0.75)' : '#ffffff', on ? 3.5 : k ? 1.6 : 2.6, k ? [] : [10, 7], aScale * (on ? Math.max(0.6, aArc) : 1), on ? 14 : 0);
+      txt(`${k}°`, P(d2, RS + (k === 5 || k === 10 ? 13 : 5)), on ? CY : 'rgba(255,255,255,0.9)', k ? 24 : 26, aScale, 0, 0); }
+    if (names && aScale > 0.01) txt('PLIER AXIS', P(R.axis, RS - 4), '#ffffff', 22, aScale, sx * 22, 0, sx > 0 ? 'left' : 'right');
+    // the wire: its free part, seen along the wire, and its direction continued to the scale
+    line(R.legs, 0, R.Lleg, CY, 6, [], aLeg * 0.95); line(R.legs, R.Lleg, RS, CY, 3.5, [], aLeg * 0.95);
+    if (names) txt('ARCHWIRE', P(R.legs, 44), CY, 26, aLeg, sx * -95, 0);
+    // measured angle: arc from 0 to the wire, value
+    if (aArc > 0.01) { const n = 32, Ra = 26; x.save(); x.globalAlpha *= aArc; x.strokeStyle = CY; x.lineWidth = 6; x.shadowColor = CY; x.shadowBlur = 18; x.beginPath(); for (let i = 0; i <= n; i++) { const q = P(R.axis - R.read * i / n, Ra); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }
+    if (label) txt(label, P(R.legs, 26), CY, px, aLab, sx * -px * 2.3, 0);
+    // calibration on the STL contour
+    if (focus === 'inner' && G) { const r = this.innerAt(val); if (r) { const q = P(R.legs, r); x.save(); x.globalAlpha *= aFocus; x.fillStyle = '#ffffff'; x.strokeStyle = INK.amber; x.lineWidth = 4; x.beginPath(); x.arc(q.x, q.y, 11, 0, 7); x.fill(); x.stroke(); x.restore(); txt('MEETS THE INNER CONTOUR', q, '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left'); } }
+    if (focus === 'outer' && G) { const k = G.outer.indexOf(Math.max(...G.outer)), q = P(R.axis + sgL * G.outer[k], G.r[k]); txt('JUST OUTSIDE THE OUTER CONTOUR', q, '#ffffff', 24, aFocus, sx * -60, 40, sx > 0 ? 'right' : 'left'); }
+    if (focus === 'line') txt('ON THE 7° LINE', P(R.legs, RS - 6), '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left');
+    x.save(); x.fillStyle = CY; x.globalAlpha *= Math.max(aScale, aLeg, aCont); x.beginPath(); x.arc(O.x, O.y, 7, 0, 7); x.fill(); x.restore();
   }
+  /** distance from the grip where the inner contour of the handle reaches `a` deg (rising part), or null */
+  innerAt(a) { const G = this.edges(); if (!G) return null; for (let i = 1; i < G.r.length; i++) if (G.inner[i - 1] < a && G.inner[i] >= a) return lerp(G.r[i - 1], G.r[i], (a - G.inner[i - 1]) / (G.inner[i] - G.inner[i - 1])); return null; }
   /** STL lever contour seen along the wire from the grip (mean of both levers, symmetric): inner / outer angle per 5 mm */
   edges() {
     if (this._edges) return this._edges; const B = this._hdl; if (!B) return null; const r = [], inner = [], outer = [];
@@ -238,75 +239,14 @@ export class Film extends Film7 {
   }
   edgeHit(a) {
     const F = this.refLevel(); if (!F) return null; const base = { r: F.r, inner: F.inner, outer: F.outer };
-    if (a < 1) return { ...base, kind: 'centre', txt: 'ПО ЦЕНТРУ' };
-    if (a < F.inner - 2.5) return { ...base, kind: 'between', txt: 'МЕЖДУ ЦЕНТРОМ И РУЧКОЙ' };
-    if (a <= F.inner + 0.5) return { ...base, kind: 'inner', txt: 'КАСАЕТСЯ ВНУТРЕННЕГО КРАЯ' };
-    if (a <= F.outer) return { ...base, kind: 'on', txt: 'НА РУЧКЕ' };
-    return { ...base, kind: 'outside', txt: 'ЗА НАРУЖНЫМ КРАЕМ РУЧКИ' };
+    if (a < 1) return { ...base, kind: 'centre', txt: 'CENTRE' };
+    if (a < F.inner - 2.5) return { ...base, kind: 'between', txt: 'BETWEEN CENTRE AND HANDLE' };
+    if (a <= F.inner + 0.5) return { ...base, kind: 'inner', txt: 'AT THE INNER CONTOUR' };
+    if (a <= F.outer) return { ...base, kind: 'on', txt: 'ON THE HANDLE' };
+    return { ...base, kind: 'outside', txt: 'OUTSIDE THE OUTER CONTOUR' };
   }
 
 
-
-  // ---------------- SIGN: tooth sections, lingual crown = minus, labial crown = plus ----------------
-  signPanel8(x, t) {
-    const a = win(t, SC.sign[0], SC.sign[1] + 0.3, 0.3, 0.2); if (a <= 0.01) return;
-    const C = this.secSlices(String(KG)).C, pts = C.tooth.flat(), y0 = Math.min(...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1])), z0 = Math.min(...pts.map((p) => p[0])), z1 = Math.max(...pts.map((p) => p[0]));
-    const sc = 520 / (y1 - y0), zc = (z0 + z1) / 2, yc = (y0 + y1) / 2;
-    const T2 = (s2, X, Yy, c, px = 20, w = 800) => { x.font = `${w} ${px}px ${F}`; x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s2, X, Yy); };
-    x.save(); x.globalAlpha = a * 0.9; x.fillStyle = '#050b18'; x.fillRect(0, 0, W, H); x.globalAlpha = a;
-    for (const [cx, neg, tk] of [[285, true, SG.minus], [795, false, SG.plus]]) {
-      const on = sm(ph(t, [tk - 0.15, tk + 0.3])), cy = 1010, P = (p) => [cx + (p[0] - zc) * sc, cy - (p[1] - yc) * sc], col = neg ? INK.blue : '#ffffff';
-      x.globalAlpha = a; x.fillStyle = 'rgba(4,10,24,0.92)'; x.strokeStyle = on > 0.5 ? (neg ? 'rgba(74,163,255,0.9)' : 'rgba(255,255,255,0.8)') : 'rgba(120,180,255,0.25)'; x.lineWidth = on > 0.5 ? 4 : 2;
-      x.beginPath(); x.roundRect(cx - 235, 560, 470, 880, 24); x.fill(); x.stroke();
-      x.globalAlpha = a * (0.45 + 0.55 * on); T2(neg ? 'МИНУС (−)' : 'ПЛЮС (+)', cx, 620, col, 44, 900); T2(neg ? 'КОРОНКА К ЯЗЫКУ' : 'КОРОНКА К ГУБЕ', cx, 664, 'rgba(235,242,255,0.85)', 22, 700);
-      const draw = (segs, c, lw) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (const [p, q] of segs) { const A1 = P(p), B1 = P(q); x.moveTo(A1[0], A1[1]); x.lineTo(B1[0], B1[1]); } x.stroke(); };
-      draw(C.tooth, 'rgba(245,238,225,0.9)', 2.5); draw(C.base, 'rgba(180,186,195,0.9)', 2); draw(C.body, 'rgba(225,230,236,0.95)', 2.5);
-      const d = neg ? -1 : 1, yT = y1 - 0.12 * (y1 - y0), yR = y0 + 0.22 * (y1 - y0), mid = (yy) => { const q = pts.filter((p) => Math.abs(p[1] - yy) < 0.5); return q.length ? q.reduce((s2, p) => s2 + p[0], 0) / q.length : zc; };
-      x.globalAlpha = a * on;
-      const arrow = (yy, dd, s2) => { const [X, Yy] = P([mid(yy), yy]); x.strokeStyle = INK.amber; x.lineWidth = 6; x.beginPath(); x.moveTo(X - dd * 34, Yy); x.lineTo(X + dd * 34, Yy); x.stroke(); x.fillStyle = INK.amber; x.beginPath(); x.moveTo(X + dd * 50, Yy); x.lineTo(X + dd * 28, Yy - 12); x.lineTo(X + dd * 28, Yy + 12); x.fill(); T2(s2, X, Yy - 22, INK.amber, 18); };
-      arrow(yT, d, d > 0 ? 'КОРОНКА → ГУБА' : 'КОРОНКА → ЯЗЫК'); arrow(yR, -d, d > 0 ? 'КОРЕНЬ → ЯЗЫК' : 'КОРЕНЬ → ГУБА');
-      x.globalAlpha = a; x.fillStyle = 'rgba(255,255,255,0.65)'; x.font = `700 18px ${F}`; x.textAlign = 'left'; x.fillText('← ЯЗЫК', cx - 220, 1418); x.textAlign = 'right'; x.fillText('ГУБА →', cx + 220, 1418); x.textAlign = 'center'; x.fillText(`ЗУБ ${KG} · СРЕЗ`, cx, 704);
-    }
-    x.restore();
-  }
-
-  // ---------------- OTHER SIDE: the same wire, the same plier, seen from the distal and from the mesial side ----------------
-  renderSides(t) {
-    const R = this.readRig(HOOK_DEG), Rr = this.renderer, Wh = W / 2; this.exposure = 0.85; this._jawQA = { mode: 'sides', jaw: +this.readAxis(R.f0).toFixed(3), wire: +R.m.deg.toFixed(3) };
-    const half = 118, cams = [];
-    Rr.setScissorTest(true); Rr.setClearColor(0x000000, 0);
-    for (const [i, side] of [[0, 1], [1, -1]]) {
-      const c = i ? this.ocam2 : this.ocam, dir = R.f0.t.clone().multiplyScalar(side), ctr = R.c3.clone().addScaledVector(R.Zp, half * 0.42);
-      c.left = -half * Wh / H; c.right = half * Wh / H; c.top = half; c.bottom = -half; c.position.copy(ctr).addScaledVector(dir, 400); c.up.copy(R.Zp); c.lookAt(ctr); c.near = 1; c.far = 1200; c.updateProjectionMatrix(); c.updateMatrixWorld();
-      Rr.setViewport(i * Wh, 0, Wh, H); Rr.setScissor(i * Wh, 0, Wh, H); Rr.clear(); Rr.toneMappingExposure = i ? 0.6 : this.exposure; Rr.render(this.scene, c); cams.push(c);
-    }
-    Rr.setScissorTest(false); Rr.setViewport(0, 0, W, H); Rr.toneMappingExposure = 1.0; this.split = cams;
-    const a = win(t, SC.side[0], SC.side[1] + 0.3, 0.3, 0.2), aOther = sm(ph(t, [SG.other - 0.1, SG.other + 0.4]));
-    this.ov.push((x) => {
-      x.save(); x.globalAlpha = a;
-      for (const [i, c] of cams.entries()) {
-        const proj = (p) => { const q = p.clone().project(c); return { x: i * Wh + (q.x + 1) / 2 * Wh, y: (1 - q.y) / 2 * H }; };
-        const dirOf = (d2) => v3().addScaledVector(R.f0.n0, Math.cos(d2 * D2R)).addScaledVector(R.f0.b0, Math.sin(d2 * D2R));
-        const P = (d2, r) => proj(R.c3.clone().addScaledVector(dirOf(d2), r)), O = proj(R.c3);
-        x.save(); x.beginPath(); x.rect(i * Wh, 0, Wh, H); x.clip(); x.globalAlpha = a * (i ? 0.25 + 0.75 * aOther : 1);
-        this.readOverlay(x, P, O, R, { label: SGN(R.read), px: 52, Ra: 20, names: false, guides: false });
-        // screen sense of the rotation legs -> plier axis (opposite in the two views)
-        const A0 = P(R.legs, 18), A1 = P(R.axis, 18), cross = (A0.x - O.x) * (A1.y - O.y) - (A0.y - O.y) * (A1.x - O.x);
-        x.font = `800 24px ${F}`; x.textAlign = 'center'; x.fillStyle = INK.amber; x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 12;
-        x.fillText(cross > 0 ? '↻ ПО ЧАСОВОЙ' : '↺ ПРОТИВ ЧАСОВОЙ', i * Wh + Wh / 2, 612);
-        // occlusal direction marker (anatomical reference, flips with the side)
-        const Oc = proj(R.c3.clone().addScaledVector(R.f0.b0, 12)); x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.beginPath(); x.moveTo(O.x, O.y); x.lineTo(Oc.x, Oc.y); x.stroke();
-        x.fillStyle = '#ffffff'; x.font = `700 20px ${F}`; x.fillText('ОККЛЮЗИЯ', Math.min(i * Wh + Wh - 75, Math.max(i * Wh + 75, Oc.x)), Oc.y - 18);
-        x.restore();
-        x.fillStyle = 'rgba(4,10,24,0.86)'; x.beginPath(); x.roundRect(i * Wh + 30, 470, Wh - 60, 96, 18); x.fill();
-        x.fillStyle = i ? INK.amber : '#ffffff'; x.font = `800 26px ${F}`; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(i ? 'ДРУГАЯ СТОРОНА' : 'ОДНА СТОРОНА', i * Wh + Wh / 2, 510);
-        x.fillStyle = 'rgba(235,242,255,0.8)'; x.font = `700 19px ${F}`; x.fillText(i ? 'ВИД СПРАВА' : 'ВИД СЛЕВА', i * Wh + Wh / 2, 546);
-      }
-      x.strokeStyle = 'rgba(120,180,255,0.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(Wh, 450); x.lineTo(Wh, 1560); x.stroke();
-      x.restore();
-    });
-    return cams[0];
-  }
 
   // ---------------- SLOT (illustrative): play -> contact -> couple / moment; twist != tooth movement ----------------
   slotPanel(x, t) {
@@ -346,12 +286,12 @@ export class Film extends Film7 {
     if (pMom > 0.01) { x.globalAlpha = a * pMom; const Rm = 120, a0 = -0.4, a1 = a0 - 4.2, mx = cx + 20, my = cy - 40; x.strokeStyle = INK.amber; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(mx, my, Rm, a0, a1, true); x.stroke();
       const ex = mx + Rm * Math.cos(a1), ey = my + Rm * Math.sin(a1), tg = a1 - Math.PI / 2; x.fillStyle = INK.amber; x.beginPath(); x.moveTo(ex + 12 * Math.cos(tg), ey + 12 * Math.sin(tg)); x.lineTo(ex - 26 * Math.cos(tg - 0.5), ey - 26 * Math.sin(tg - 0.5)); x.lineTo(ex - 26 * Math.cos(tg + 0.5), ey - 26 * Math.sin(tg + 0.5)); x.fill(); x.globalAlpha = a; }
     const T2 = (s, X, Yy, col, px = 22, w = 800) => { x.font = `${w} ${px}px ${F}`; x.fillStyle = col; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s, X, Yy); };
-    const step = t < SL.play[0] ? ['ДУГА В ПАЗУ', '#ffffff'] : t < SL.contact[0] ? ['ЗАЗОР', CY] : t < SL.moment[0] ? ['КОНТАКТ СО СТЕНКАМИ ПАЗА', INK.amber] : t < SL.tooth[0] ? ['МОМЕНТ ТОРКА', INK.amber] : ['ПЕРЕМЕЩЕНИЕ ЗУБА — ДРУГАЯ ВЕЛИЧИНА', '#ffffff'];
+    const step = t < SL.play[0] ? ['WIRE IN THE SLOT', '#ffffff'] : t < SL.contact[0] ? ['PLAY IN THE SLOT', CY] : t < SL.moment[0] ? ['CONTACT WITH THE SLOT WALLS', INK.amber] : t < SL.tooth[0] ? ['COUPLE → TORQUE MOMENT', INK.amber] : ['TOOTH INCLINATION · ILLUSTRATIVE', '#ffffff'];
     T2(step[0], W / 2, 640, step[1], 28);
-    T2('ПАЗ 0,022″ · ДУГА 0,019 × 0,025″', dx, dy + dr + 44, 'rgba(235,242,255,0.75)', 19, 700);
-    x.globalAlpha = a * ghostA; T2('- - СКРУЧЕННАЯ ДУГА ВНЕ ПАЗА', dx, dy + dr + 76, CY, 18, 700); x.globalAlpha = a;
-    T2('СХЕМА · НЕ В МАСШТАБЕ ДВИЖЕНИЯ', W / 2, 1430, 'rgba(235,242,255,0.55)', 18, 700);
-    x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = `700 18px ${F}`; x.textAlign = 'left'; x.fillText('← ЯЗЫК', 90, 1395); x.textAlign = 'right'; x.fillText('ГУБА →', W - 90, 1395);
+    T2('SLOT 0.022″ · WIRE 0.019 × 0.025″', dx, dy + dr + 44, 'rgba(235,242,255,0.75)', 19, 700);
+    x.globalAlpha = a * ghostA; T2('- - TWISTED WIRE, FREE SHAPE', dx, dy + dr + 76, CY, 18, 700); x.globalAlpha = a;
+    T2('SCHEMATIC · MOVEMENT NOT TO SCALE', W / 2, 1430, 'rgba(235,242,255,0.55)', 18, 700);
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = `700 18px ${F}`; x.textAlign = 'left'; x.fillText('← LINGUAL', 90, 1395); x.textAlign = 'right'; x.fillText('LABIAL →', W - 90, 1395);
     x.restore();
   }
 
@@ -361,20 +301,22 @@ export class Film extends Film7 {
   typo(t) {
     const T = (s, px, y, o = {}) => this.text(s, px, y, o);
     if (t >= OUTRO_T0) return;
-    if (t < SC.hook[1]) { T('ВЫ ДОБАВИЛИ ТОРК.', 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T('НО СКОЛЬКО ГРАДУСОВ?', 58, 420, { a: win(t, WT.but + 0.1, SC.hook[1], 0.25, 0.25), sp: 3, color: CY }); return; }
-    if (t < SC.problem[1]) { T('НА ГЛАЗ — НЕ ОПРЕДЕЛИТЬ', 50, 340, { a: win(t, WT.r2, SC.problem[1], 0.25, 0.25), sp: 3 });
-      const q = ['7°?', '12°?', '20°?']; q.forEach((s, i) => this.text(s, 86, 1560, { a: win(t, WT.r2 + 0.3 + i * 0.85, WT.r2 + 0.3 + (i + 1) * 0.85 + (i === 2 ? 0.9 : 0), 0.15, 0.15), color: CY, sp: 4 })); return; }
-    if (t < SC.grip[1]) { T('ОДНИ ЩИПЦЫ ТВИДА', 58, 340, { a: win(t, WT.r3, SC.grip[1], 0.3, 0.25), sp: 4 }); T('ТАМ, ГДЕ СДЕЛАН ТОРК', 34, 410, { a: win(t, WT.take, SC.grip[1], 0.3, 0.25), w: 700, sp: 3, color: CY });
-      this.chipAt(t, WT.chip, SC.grip[1], 'БЕЗ СКРУЧИВАНИЯ · ТОЛЬКО ДЕРЖИМ', 1600); return; }
-    if (t < SC.read[1]) { T('ЩИПЦЫ = НАКЛОН УЧАСТКА', 48, 340, { a: win(t, WT.r4, SC.read[1], 0.3, 0.2), sp: 3 }); T('НОЖКИ ДУГИ — ОТСЧЁТ УГЛА', 34, 410, { a: win(t, RD.legs, SC.read[1], 0.3, 0.2), w: 700, sp: 3, color: CY });
-      this.chipAt(t, WT.r4 + 0.1, SC.read[1], 'ВИД ВДОЛЬ ДУГИ', 1700); return; }
-    if (t < SC.ex[1]) { const i = EX.findIndex((q) => t < q[1]), e = EX[i < 0 ? 2 : i]; T(`ПРИМЕР ${(i < 0 ? 2 : i) + 1}`, 40, 340, { a: win(t, e[0] + 0.1, e[1], 0.2, 0.2), sp: 6, color: INK.sub }); return; }
-    if (t < SC.rehook[1]) { T('УГОЛ — ПОЛОВИНА ОТВЕТА', 46, 340, { a: win(t, WT.r6, SC.rehook[1], 0.3, 0.25), sp: 3 }); T('ПЛЮС ИЛИ МИНУС?', 70, 430, { a: win(t, RH.plus, SC.rehook[1], 0.2, 0.25), sp: 4, color: CY }); return; }
-    if (t < SC.sign[1]) { T('ЗНАК — ПО НАКЛОНУ КОРОНКИ', 46, 340, { a: win(t, WT.r7, SC.sign[1], 0.3, 0.2), sp: 3 }); return; }
-    if (t < SC.side[1]) { T('СМОТРИТЕ ВСЕГДА', 56, 300, { a: win(t, SG.one, SC.side[1], 0.3, 0.2), sp: 4 }); T('С ОДНОЙ СТОРОНЫ', 56, 375, { a: win(t, SG.one + 0.4, SC.side[1], 0.3, 0.2), sp: 4, color: CY });
-      this.chipAt(t, SG.other + 0.5, SC.side[1], 'ТОТ ЖЕ ТОРК · ВРАЩЕНИЕ НА ЭКРАНЕ ОБРАТНОЕ', 1600); return; }
-    if (t < SC.slot[1]) { T('СКРУЧИВАНИЕ ДУГИ', 54, 330, { a: win(t, WT.r8 + 0.5, SC.slot[1], 0.3, 0.2), sp: 3 }); T('≠ ПЕРЕМЕЩЕНИЕ ЗУБА', 54, 410, { a: win(t, WT.notYet, SC.slot[1], 0.3, 0.2), sp: 3, color: INK.red }); return; }
-    T('НЕ УГАДЫВАЙТЕ ТОРК.', 62, 340, { a: win(t, FIN.a, OUTRO_T0 + 0.2, 0.25, 0.3), sp: 4 }); T('ПРОВЕРЯЙТЕ.', 80, 440, { a: win(t, FIN.b, OUTRO_T0 + 0.2, 0.2, 0.3), sp: 5, color: CY });
+    if (t < SC.hook[1]) { T('YOU ADDED TORQUE.', 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T('BUT HOW MANY DEGREES?', 58, 420, { a: win(t, WT.but, SC.hook[1], 0.25, 0.25), sp: 3, color: CY });
+      this.chipAt(t, 0.6, SC.hook[1], '0.019 × 0.025″ STAINLESS STEEL · THIRD-ORDER TWIST', 1640); return; }
+    if (t < SC.check[1]) { T('A SIMPLE WAY TO CHECK', 56, 340, { a: win(t, WT.check, WT.release - 0.1, 0.25, 0.25), sp: 3 });
+      T('RELEASE ONE PLIER', 56, 340, { a: win(t, WT.release - 0.05, SC.check[1], 0.25, 0.25), sp: 3 }); T('KEEP THE OTHER IN POSITION', 40, 412, { a: win(t, WT.keep - 0.1, SC.check[1], 0.25, 0.25), sp: 3, color: CY });
+      this.chipAt(t, CK8.settle[0], CK8.settle[1] + 1.4, 'THE FREE WIRE SETTLES AFTER RELEASE', 1640); return; }
+    if (t < SC.turn[1]) { T('THE HANDLE', 60, 340, { a: win(t, WT.handle - 0.1, SC.turn[1], 0.25, 0.2), sp: 4 }); T('IS YOUR REFERENCE', 52, 418, { a: win(t, WT.handle + 0.4, SC.turn[1], 0.25, 0.2), sp: 3, color: CY });
+      this.chipAt(t, SC.turn[1] - 1.6, SC.turn[1], 'VIEW ALONG THE WIRE · NO PERSPECTIVE', 1700); return; }
+    if (t < SC.scale[1]) { T('COMPARE THE WIRE', 54, 340, { a: win(t, WT.archwire - 0.2, SC.scale[1], 0.25, 0.2), sp: 3 }); T('WITH THE REFERENCE ANGLES', 40, 412, { a: win(t, WT.angles, SC.scale[1], 0.25, 0.2), sp: 3, color: CY });
+      this.chipAt(t, SC.scale[0] + 0.2, SC.scale[1], 'VIEW ALONG THE WIRE · NO PERSPECTIVE', 1700); return; }
+    if (t < SC.ex[1]) { const i = Math.max(0, EX.findIndex((q) => t < q[1])), e = EX[i];
+      T(`EXAMPLE ${'ABC'[i]}`, 40, 330, { a: win(t, e[0] + 0.1, e[1], 0.2, 0.2), sp: 6, color: INK.sub }); T(`≈ ${e[2]}°`, 72, 412, { a: win(t, e[3] - 0.05, e[1], 0.2, 0.2), sp: 3, color: CY });
+      if (i === 1) this.chipAt(t, e[3] + 0.4, e[1], '12° LIES BETWEEN THE 10° AND 15° LINES', 1700);
+      this.chipAt(t, e[0] + 0.3, e[1], 'APPROXIMATE BEND · NOT A PRESCRIPTION', i === 1 ? 1760 : 1700); return; }
+    if (t < SC.slot[1]) { T('WIRE TWIST', 60, 330, { a: win(t, WT.twist - 0.1, SC.slot[1], 0.25, 0.2), sp: 4 }); T('≠ TOOTH MOVEMENT', 60, 410, { a: win(t, WT.tooth - 0.1, SC.slot[1], 0.25, 0.2), sp: 4, color: INK.red });
+      this.chipAt(t, WT.inter - 0.1, SC.slot[1], 'TORQUE EXPRESSION = WIRE–SLOT INTERACTION', 1500); return; }
+    T("DON'T GUESS YOUR TORQUE.", 58, 340, { a: win(t, FIN.a, OUTRO_T0 + 0.2, 0.25, 0.3), sp: 3 }); T('CHECK IT.', 86, 440, { a: win(t, FIN.b, OUTRO_T0 + 0.2, 0.2, 0.3), sp: 5, color: CY });
   }
   chipAt(t, a, b, s, y) { const al = win(t, a, b, 0.3, 0.2); if (al > 0.01) this.chip(s, y, al); }
 

@@ -6,7 +6,7 @@
  "scene_manifests": [],
  "geometry_reports": ["docs/qa/qa_geometry.json"],
  "teeth": [44],
- "duration_s": 59.0,
+ "duration_s": 49.6,
  "evidence_level": "ILLUSTRATIVE",
- "voice": "Maximus (ElevenLabs GCJjzoSdli4nhmBTHdxv, eleven_multilingual_v2), RU"
+ "voice": "Maximus (ElevenLabs GCJjzoSdli4nhmBTHdxv, eleven_multilingual_v2), EN (V4; RU V3 kept)"
 }

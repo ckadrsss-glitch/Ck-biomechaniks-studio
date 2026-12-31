@@ -15,12 +15,12 @@ from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[4]
 FILM = Path(__file__).resolve().parents[1]
-V = ROOT / "outputs" / "wire-lab" / "ep08" / "voice_ru_max"   # Maximus (author 2026-12-31); Prince Nuri takes kept in voice_ru/
+V = ROOT / "outputs" / "wire-lab" / "ep08" / "voice_en_max"   # Maximus EN (author brief 2026-12-31); RU takes kept in voice_ru_max/, voice_ru/
 O = ROOT / "outputs" / "wire-lab" / "ep08" / "audio"; O.mkdir(parents=True, exist_ok=True)
 TL = (FILM / "src" / "timeline.js").read_text()
 DUR = float(re.search(r"DURATION = ([\d.]+)", TL).group(1)); OUT = float(re.search(r"OUTRO_T0 = ([\d.]+)", TL).group(1))
 VO = [(m.group(1), float(m.group(2)), [float(v) for v in m.group(3).split(",")] if m.group(3) else None)
-      for m in re.finditer(r"\{ f: '(R\d)', at: ([\d.]+)(?:, cut: \[([\d., ]+)\])? \}", TL)]
+      for m in re.finditer(r"\{ f: '([RE]\d)', at: ([\d.]+)(?:, cut: \[([\d., ]+)\])? \}", TL)]
 SR = 48000; N = int(DUR * SR); rng = np.random.default_rng(8)
 t_ = lambda d: np.arange(int(d * SR)) / SR
 
@@ -58,17 +58,18 @@ sfx = np.zeros(N)
 def put(t, s, g=1.0):
     i = int(t * SR); j = min(N, i + len(s)); sfx[i:j] += g * s[: j - i]
 num = lambda k: [float(v) for v in re.search(k + r": \[([\d., ]+)\]", TL).group(1).split(",")]
-# hook: two ops, each with phases (fractions of the op) from HK.ph
+# forming: op 1 (phases HK.ph, opens and retreats), op 2 (HK.ph2, stays closed until the release in the check)
 OPS = [[float(v) for v in m.split(",")[:2]] for m in re.findall(r"\[([\d.]+, [\d.]+), -?1\]", TL)]
-HKa, HKc, HKt, HKo = num("approach"), num("close"), num("twist"), num("open")
-for o0, o1 in OPS:
-    at = lambda f: o0 + f * (o1 - o0)
-    put(at(HKa[0]), slide(0.5), 0.6); put(at(HKc[1]) - 0.05, grip()); put(at(HKc[1]), grip(), 0.8)
-    put(at(HKt[0]), creak(at(HKt[1]) - at(HKt[0])), 0.8); put(at(HKo[0]), release())
-GRa, GRc = re.search(r"GR = \{ show: \[[\d., ]+\], approach: \[([\d., ]+)\], close: \[([\d., ]+)\]", TL).groups()
-put(float(GRa.split(",")[0]), slide(0.8), 0.6); put(float(GRc.split(",")[1]) - 0.05, grip())
+ph1 = TL.split("ph: {")[1].split("}")[0]; ph2 = TL.split("ph2: {")[1].split("}")[0]
+for (o0, o1), P_ in zip(OPS, [ph1, ph2]):
+    g = lambda k: [float(v) for v in re.search(k + r": \[([\d., ]+)\]", P_).group(1).split(",")]
+    at = lambda f: o0 + f * (o1 - o0); a_, c_, t_w = g("approach"), g("close"), g("twist")
+    put(at(a_[0]), slide(0.5), 0.6); put(at(c_[1]) - 0.05, grip()); put(at(c_[1]), grip(), 0.8)
+    put(at(t_w[0]), creak(at(t_w[1]) - at(t_w[0])), 0.8)
+    if "open" in P_: put(at(g("open")[0]), release())
+WTr = float(re.search(r"release: ([\d.]+)", TL).group(1)); put(WTr, release()); put(WTr + 0.4, slide(0.8), 0.5)
 SCt = {k: float(v) for k, v in re.findall(r"(\w+): \[([\d.]+), [\w.\[\]]+\]", TL.split("export const SC")[1].split("};")[0])}
-for k in ["read", "rehook", "sign", "side", "slot", "fin"]: put(SCt[k] - 0.05, tick(), 0.6)
+for k in ["scale", "slot", "fin"]: put(SCt[k] - 0.05, tick(), 0.6)
 for m in re.finditer(r"\[([\d.]+), [\d.]+, (\d+), ([\d.]+)\]", TL.split("export const EX")[1].split("\n")[0]): put(float(m.group(3)) - 0.05, tick(), 0.9)
 put(OUT, chime(), 0.9)
 

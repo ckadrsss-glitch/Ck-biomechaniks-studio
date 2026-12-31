@@ -28,3 +28,14 @@
 
 V3: голос заменён на Maximus (GCJjzoSdli4nhmBTHdxv); тайминг — `src/timeline.js` (VO, WT), длительность 59,0 с.
 Файлы: `outputs/wire-lab/ep08/voice_ru/` (не в git), тайминги слов — `words.json`.
+
+## V4 — English (author's text, 2026-12-31), Maximus, eleven_multilingual_v2, one take per line (286 credits)
+E1 You added torque to your archwire. But how many degrees did you actually add? · E2 Here's a simple way to check. ·
+E3 After making a third-order bend, release one of the pliers and keep the other in position. · E4 Use the handle of the
+Tweed plier as a visual reference. · E5 By comparing the position of the archwire with the reference angles, you can
+estimate the amount of twist. · E6 Seven... twelve... or twenty degrees. (cut at pauses into three examples) · E7 Remember,
+wire twist is not the same as tooth movement. Torque expression also depends on the interaction between the wire and the
+bracket slot. · E8 Don't guess your torque. Check it.
+On screen: YOU ADDED TORQUE. / BUT HOW MANY DEGREES? · RELEASE ONE PLIER / KEEP THE OTHER IN POSITION · THE HANDLE IS YOUR
+REFERENCE · EXAMPLE A/B/C ≈ 7/12/20° · APPROXIMATE BEND · NOT A PRESCRIPTION · WIRE TWIST ≠ TOOTH MOVEMENT · DON'T GUESS YOUR
+TORQUE. / CHECK IT. Springback after release is schematic (no number).
