@@ -46,3 +46,6 @@ A3 После изгиба третьего порядка отпустите о
 визуальный ориентир. · A5 Сравните положение дуги с опорными углами — и вы оцените величину скручивания. · A6 Семь...
 двенадцать... или двадцать градусов. (cut at pauses) · A7 Помните: скручивание дуги — это не перемещение зуба. Экспрессия
 торка зависит ещё и от взаимодействия дуги с пазом брекета. · A8 Не угадывайте торк. Проверяйте.
+
+## V6 — Russian, same text as V5, Nikolay – Professional (3EuKHIEZbSzrHGNmdYsx), one take per line (252 credits)
+Chosen by the author from 14 one-line samples (outputs/wire-lab/ep08/voice_samples/). A7 placed as two cuts (sentence 1 at 37.6 s, sentence 2 at 42.2 s).
