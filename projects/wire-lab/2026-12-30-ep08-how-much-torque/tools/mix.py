@@ -15,7 +15,7 @@ from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[4]
 FILM = Path(__file__).resolve().parents[1]
-V = ROOT / "outputs" / "wire-lab" / "ep08" / "voice_ru"
+V = ROOT / "outputs" / "wire-lab" / "ep08" / "voice_ru_max"   # Maximus (author 2026-12-31); Prince Nuri takes kept in voice_ru/
 O = ROOT / "outputs" / "wire-lab" / "ep08" / "audio"; O.mkdir(parents=True, exist_ok=True)
 TL = (FILM / "src" / "timeline.js").read_text()
 DUR = float(re.search(r"DURATION = ([\d.]+)", TL).group(1)); OUT = float(re.search(r"OUTRO_T0 = ([\d.]+)", TL).group(1))
@@ -67,7 +67,8 @@ for o0, o1 in OPS:
     put(at(HKt[0]), creak(at(HKt[1]) - at(HKt[0])), 0.8); put(at(HKo[0]), release())
 GRa, GRc = re.search(r"GR = \{ show: \[[\d., ]+\], approach: \[([\d., ]+)\], close: \[([\d., ]+)\]", TL).groups()
 put(float(GRa.split(",")[0]), slide(0.8), 0.6); put(float(GRc.split(",")[1]) - 0.05, grip())
-for c in [14.4, 23.7, 26.1, 33.8, 38.3, 44.0, 48.4]: put(c - 0.05, tick(), 0.6)
+SCt = {k: float(v) for k, v in re.findall(r"(\w+): \[([\d.]+), [\w.\[\]]+\]", TL.split("export const SC")[1].split("};")[0])}
+for k in ["read", "rehook", "sign", "side", "slot", "fin"]: put(SCt[k] - 0.05, tick(), 0.6)
 for m in re.finditer(r"\[([\d.]+), [\d.]+, (\d+), ([\d.]+)\]", TL.split("export const EX")[1].split("\n")[0]): put(float(m.group(3)) - 0.05, tick(), 0.9)
 put(OUT, chime(), 0.9)
 

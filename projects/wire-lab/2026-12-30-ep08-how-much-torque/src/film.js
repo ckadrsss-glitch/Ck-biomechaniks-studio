@@ -22,7 +22,7 @@ import { Film as Film7, TEETH_SIGMA } from '/projects/wire-lab/2026-12-24-ep07-m
 import { WIRE, SLOT } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/arch7.js';
 import { frameAtS, measuredTorque } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/wire7.js';
 import { BLOCK as B7 } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/timeline.js';
-import { FPS, DURATION, OUTRO_T0, SC, HK, HOOK_DEG, GR, RD, EX, RH, SG, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, GR, RD, EX, RH, SG, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const CY = '#3FD8F2', INK = { blue: '#4AA3FF', amber: '#FF9A3C', red: '#E56B52', sub: 'rgba(235,242,255,0.82)' };
@@ -361,19 +361,19 @@ export class Film extends Film7 {
   typo(t) {
     const T = (s, px, y, o = {}) => this.text(s, px, y, o);
     if (t >= OUTRO_T0) return;
-    if (t < SC.hook[1]) { T('ВЫ ДОБАВИЛИ ТОРК.', 66, 340, { a: win(t, 0.84, SC.hook[1], 0.25, 0.25), sp: 4 }); T('НО СКОЛЬКО ГРАДУСОВ?', 58, 420, { a: win(t, 2.27, SC.hook[1], 0.25, 0.25), sp: 3, color: CY }); return; }
-    if (t < SC.problem[1]) { T('НА ГЛАЗ — НЕ ОПРЕДЕЛИТЬ', 50, 340, { a: win(t, 5.3, SC.problem[1], 0.25, 0.25), sp: 3 });
-      const q = ['7°?', '12°?', '20°?']; q.forEach((s, i) => this.text(s, 86, 1560, { a: win(t, 5.6 + i * 0.85, 5.6 + (i + 1) * 0.85 + (i === 2 ? 0.9 : 0), 0.15, 0.15), color: CY, sp: 4 })); return; }
-    if (t < SC.grip[1]) { T('ОДНИ ЩИПЦЫ ТВИДА', 58, 340, { a: win(t, 8.7, SC.grip[1], 0.3, 0.25), sp: 4 }); T('ТАМ, ГДЕ СДЕЛАН ТОРК', 34, 410, { a: win(t, 10.6, SC.grip[1], 0.3, 0.25), w: 700, sp: 3, color: CY });
-      this.chipAt(t, 12.7, SC.grip[1], 'БЕЗ СКРУЧИВАНИЯ · ТОЛЬКО ДЕРЖИМ', 1600); return; }
-    if (t < SC.read[1]) { T('ЩИПЦЫ = НАКЛОН УЧАСТКА', 48, 340, { a: win(t, 14.8, SC.read[1], 0.3, 0.2), sp: 3 }); T('НОЖКИ ДУГИ — ОТСЧЁТ УГЛА', 34, 410, { a: win(t, 16.8, SC.read[1], 0.3, 0.2), w: 700, sp: 3, color: CY });
-      this.chipAt(t, 14.9, SC.read[1], 'ВИД ВДОЛЬ ДУГИ', 1700); return; }
+    if (t < SC.hook[1]) { T('ВЫ ДОБАВИЛИ ТОРК.', 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T('НО СКОЛЬКО ГРАДУСОВ?', 58, 420, { a: win(t, WT.but + 0.1, SC.hook[1], 0.25, 0.25), sp: 3, color: CY }); return; }
+    if (t < SC.problem[1]) { T('НА ГЛАЗ — НЕ ОПРЕДЕЛИТЬ', 50, 340, { a: win(t, WT.r2, SC.problem[1], 0.25, 0.25), sp: 3 });
+      const q = ['7°?', '12°?', '20°?']; q.forEach((s, i) => this.text(s, 86, 1560, { a: win(t, WT.r2 + 0.3 + i * 0.85, WT.r2 + 0.3 + (i + 1) * 0.85 + (i === 2 ? 0.9 : 0), 0.15, 0.15), color: CY, sp: 4 })); return; }
+    if (t < SC.grip[1]) { T('ОДНИ ЩИПЦЫ ТВИДА', 58, 340, { a: win(t, WT.r3, SC.grip[1], 0.3, 0.25), sp: 4 }); T('ТАМ, ГДЕ СДЕЛАН ТОРК', 34, 410, { a: win(t, WT.take, SC.grip[1], 0.3, 0.25), w: 700, sp: 3, color: CY });
+      this.chipAt(t, WT.chip, SC.grip[1], 'БЕЗ СКРУЧИВАНИЯ · ТОЛЬКО ДЕРЖИМ', 1600); return; }
+    if (t < SC.read[1]) { T('ЩИПЦЫ = НАКЛОН УЧАСТКА', 48, 340, { a: win(t, WT.r4, SC.read[1], 0.3, 0.2), sp: 3 }); T('НОЖКИ ДУГИ — ОТСЧЁТ УГЛА', 34, 410, { a: win(t, RD.legs, SC.read[1], 0.3, 0.2), w: 700, sp: 3, color: CY });
+      this.chipAt(t, WT.r4 + 0.1, SC.read[1], 'ВИД ВДОЛЬ ДУГИ', 1700); return; }
     if (t < SC.ex[1]) { const i = EX.findIndex((q) => t < q[1]), e = EX[i < 0 ? 2 : i]; T(`ПРИМЕР ${(i < 0 ? 2 : i) + 1}`, 40, 340, { a: win(t, e[0] + 0.1, e[1], 0.2, 0.2), sp: 6, color: INK.sub }); return; }
-    if (t < SC.rehook[1]) { T('УГОЛ — ПОЛОВИНА ОТВЕТА', 46, 340, { a: win(t, 29.4, SC.rehook[1], 0.3, 0.25), sp: 3 }); T('ПЛЮС ИЛИ МИНУС?', 70, 430, { a: win(t, RH.plus, SC.rehook[1], 0.2, 0.25), sp: 4, color: CY }); return; }
-    if (t < SC.sign[1]) { T('ЗНАК — ПО НАКЛОНУ КОРОНКИ', 46, 340, { a: win(t, 34.1, SC.sign[1], 0.3, 0.2), sp: 3 }); return; }
+    if (t < SC.rehook[1]) { T('УГОЛ — ПОЛОВИНА ОТВЕТА', 46, 340, { a: win(t, WT.r6, SC.rehook[1], 0.3, 0.25), sp: 3 }); T('ПЛЮС ИЛИ МИНУС?', 70, 430, { a: win(t, RH.plus, SC.rehook[1], 0.2, 0.25), sp: 4, color: CY }); return; }
+    if (t < SC.sign[1]) { T('ЗНАК — ПО НАКЛОНУ КОРОНКИ', 46, 340, { a: win(t, WT.r7, SC.sign[1], 0.3, 0.2), sp: 3 }); return; }
     if (t < SC.side[1]) { T('СМОТРИТЕ ВСЕГДА', 56, 300, { a: win(t, SG.one, SC.side[1], 0.3, 0.2), sp: 4 }); T('С ОДНОЙ СТОРОНЫ', 56, 375, { a: win(t, SG.one + 0.4, SC.side[1], 0.3, 0.2), sp: 4, color: CY });
       this.chipAt(t, SG.other + 0.5, SC.side[1], 'ТОТ ЖЕ ТОРК · ВРАЩЕНИЕ НА ЭКРАНЕ ОБРАТНОЕ', 1600); return; }
-    if (t < SC.slot[1]) { T('СКРУЧИВАНИЕ ДУГИ', 54, 330, { a: win(t, 44.8, SC.slot[1], 0.3, 0.2), sp: 3 }); T('≠ ПЕРЕМЕЩЕНИЕ ЗУБА', 54, 410, { a: win(t, 46.0, SC.slot[1], 0.3, 0.2), sp: 3, color: INK.red }); return; }
+    if (t < SC.slot[1]) { T('СКРУЧИВАНИЕ ДУГИ', 54, 330, { a: win(t, WT.r8 + 0.5, SC.slot[1], 0.3, 0.2), sp: 3 }); T('≠ ПЕРЕМЕЩЕНИЕ ЗУБА', 54, 410, { a: win(t, WT.notYet, SC.slot[1], 0.3, 0.2), sp: 3, color: INK.red }); return; }
     T('НЕ УГАДЫВАЙТЕ ТОРК.', 62, 340, { a: win(t, FIN.a, OUTRO_T0 + 0.2, 0.25, 0.3), sp: 4 }); T('ПРОВЕРЯЙТЕ.', 80, 440, { a: win(t, FIN.b, OUTRO_T0 + 0.2, 0.2, 0.3), sp: 5, color: CY });
   }
   chipAt(t, a, b, s, y) { const al = win(t, a, b, 0.3, 0.2); if (al > 0.01) this.chip(s, y, al); }
