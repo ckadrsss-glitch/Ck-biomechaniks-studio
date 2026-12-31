@@ -47,3 +47,10 @@ CK BIOMECHANICS · WIRE LAB EP08
   (libx264 crf 15), 53.3 s, 15.0 MB; cover frame at 31 s (example 12°). Caption reworded (first line, last line).
 - The old reel (18111736283154295) could not be deleted through the API: the account is connected with Instagram
   Login, and Instagram allows deletion by other apps only for Facebook Login. The author deletes it in the app.
+
+## V7 RU re-edit — trial reel (2026-12-31)
+File CK_WIRE_LAB_EP08_TORQUE_CHECK_RU_V7_NIKOLAY.mp4 (53.4 s, 21.0 MB): teaser cold open, forming camera from the other side, closer read views, narrower headlines.
+Published via Windsor create_video_post (trial MANUAL, thumb_offset 24000, AI label on). The call timed out after 60 s; Windsor data is cached (~5.8 h), so the post could not be confirmed through the API. Not repeated. To be confirmed by the author in the app.
+Insights at that moment: EN V4 trial 4 231 views; RU V6 trial 0 views / reach 1.
+Caption:
+> Сколько градусов торка в вашей дуге на самом деле? … Сохраните, чтобы проверить на следующем изгибе. #ортодонтия #ортодонт #торк #брекеты #ортодонтическаядуга #стоматология #wirelab
