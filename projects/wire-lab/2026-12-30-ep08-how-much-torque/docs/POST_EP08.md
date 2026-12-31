@@ -29,3 +29,12 @@ Do you check your torque bends, or do you bend by feel? 👇
 CK BIOMECHANICS · WIRE LAB EP08
 
 #orthodontics #torque #archwire #wirebending #tweedplier #orthodontist #biomechanics #ortho #dentistry #orthodontictips
+
+# EP08 V6 RU (Nikolay) — Instagram trial reel
+
+- Published 2026-12-31 09:06 UTC as a Trial Reel (non-followers only; graduation MANUAL). File:
+  CK_WIRE_LAB_EP08_TORQUE_CHECK_RU_V6_NIKOLAY.mp4 (53.4 s, 21.1 MB). Cover: frame at 3.5 s. AI info label on.
+  media_id 18111736283154295 · https://www.instagram.com/reel/Dhm3WiPA5oO/
+- The publish call timed out; get_data showed exactly one new post, so it was not repeated.
+- Caption: the Russian version of the V4 caption (same structure, points 1–4, readings ≈7/12/20°, the
+  "approximate, not recommended values" warning, AI voice-over note, RU hashtags).
