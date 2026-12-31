@@ -38,3 +38,12 @@ CK BIOMECHANICS · WIRE LAB EP08
 - The publish call timed out; get_data showed exactly one new post, so it was not repeated.
 - Caption: the Russian version of the V4 caption (same structure, points 1–4, readings ≈7/12/20°, the
   "approximate, not recommended values" warning, AI voice-over note, RU hashtags).
+
+# EP08 V6b RU — trial reel re-uploaded (author: the first one had 0 views after ~3 h)
+
+- Published 2026-12-31 11:05 UTC, Trial Reel, graduation MANUAL, AI label on. media_id 17989541438901520 ·
+  https://www.instagram.com/reel/DhnE9XCA6Z5/
+- File CK_WIRE_LAB_EP08_TORQUE_CHECK_RU_V6B_NIKOLAY.mp4: V6 with the first 0.1 s cut (before the voice), re-encoded
+  (libx264 crf 15), 53.3 s, 15.0 MB; cover frame at 31 s (example 12°). Caption reworded (first line, last line).
+- The old reel (18111736283154295) could not be deleted through the API: the account is connected with Instagram
+  Login, and Instagram allows deletion by other apps only for Facebook Login. The author deletes it in the app.
