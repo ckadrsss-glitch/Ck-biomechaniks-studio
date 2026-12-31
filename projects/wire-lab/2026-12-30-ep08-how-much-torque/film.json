@@ -6,7 +6,7 @@
  "scene_manifests": [],
  "geometry_reports": ["docs/qa/qa_geometry.json"],
  "teeth": [44],
- "duration_s": 49.6,
+ "duration_s": 53.4,
  "evidence_level": "ILLUSTRATIVE",
- "voice": "Maximus (ElevenLabs GCJjzoSdli4nhmBTHdxv, eleven_multilingual_v2), EN (V4; RU V3 kept)"
+ "voice": "Alex – Modern Confident (ElevenLabs pt59eUh1t64I0oYRF5j2, eleven_multilingual_v2), RU (V5; EN V4 Maximus kept)"
 }

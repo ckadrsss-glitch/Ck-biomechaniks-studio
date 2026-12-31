@@ -15,12 +15,12 @@ from scipy.signal import butter, sosfilt
 
 ROOT = Path(__file__).resolve().parents[4]
 FILM = Path(__file__).resolve().parents[1]
-V = ROOT / "outputs" / "wire-lab" / "ep08" / "voice_en_max"   # Maximus EN (author brief 2026-12-31); RU takes kept in voice_ru_max/, voice_ru/
-O = ROOT / "outputs" / "wire-lab" / "ep08" / "audio"; O.mkdir(parents=True, exist_ok=True)
 TL = (FILM / "src" / "timeline.js").read_text()
+O = ROOT / "outputs" / "wire-lab" / "ep08" / "audio"; O.mkdir(parents=True, exist_ok=True)
+V = ROOT / "outputs" / "wire-lab" / "ep08" / re.search(r"VOICE_DIR = '(\w+)'", TL).group(1)   # voice dir from the timeline (RU Alex V5; EN Maximus voice_en_max; RU Maximus voice_ru_max)
 DUR = float(re.search(r"DURATION = ([\d.]+)", TL).group(1)); OUT = float(re.search(r"OUTRO_T0 = ([\d.]+)", TL).group(1))
 VO = [(m.group(1), float(m.group(2)), [float(v) for v in m.group(3).split(",")] if m.group(3) else None)
-      for m in re.finditer(r"\{ f: '([RE]\d)', at: ([\d.]+)(?:, cut: \[([\d., ]+)\])? \}", TL)]
+      for m in re.finditer(r"\{ f: '([REA]\d)', at: ([\d.]+)(?:, cut: \[([\d., ]+)\])? \}", TL)]
 SR = 48000; N = int(DUR * SR); rng = np.random.default_rng(8)
 t_ = lambda d: np.arange(int(d * SR)) / SR
 

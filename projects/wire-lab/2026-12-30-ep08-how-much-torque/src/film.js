@@ -22,10 +22,11 @@ import { Film as Film7, TEETH_SIGMA } from '/projects/wire-lab/2026-12-24-ep07-m
 import { WIRE, SLOT } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/arch7.js';
 import { frameAtS, measuredTorque } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/wire7.js';
 import { BLOCK as B7 } from '/projects/wire-lab/2026-12-24-ep07-mandibular-archwire/src/timeline.js';
-import { FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, OVER, CK8, EX, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
+import { LANG, FPS, DURATION, OUTRO_T0, SC, WT, HK, HOOK_DEG, OVER, CK8, EX, SL, FIN, win, ph, clamp01, smooth, lerp } from './timeline.js';
 
 const W = BRAND.width, H = BRAND.height, F = 'Montserrat, sans-serif', D2R = Math.PI / 180;
 const CY = '#3FD8F2', INK = { blue: '#4AA3FF', amber: '#FF9A3C', red: '#E56B52', sub: 'rgba(235,242,255,0.82)' };
+const TX = (LANG === 'ru' ? {"released": "ОТПУЩЕНЫ", "holding": "ДЕРЖАТ НА МЕСТЕ", "axis": "ОСЬ ЩИПЦОВ", "wire": "ДУГА", "inner": "КАСАЕТСЯ ВНУТРЕННЕГО КОНТУРА", "outer": "ЗА НАРУЖНЫМ КОНТУРОМ", "line7": "НА ЛИНИИ 7°", "s1": "ДУГА В ПАЗУ", "s2": "ЗАЗОР В ПАЗУ", "s3": "КОНТАКТ СО СТЕНКАМИ ПАЗА", "s4": "ПАРА СИЛ → МОМЕНТ ТОРКА", "s5": "НАКЛОН ЗУБА · ИЛЛЮСТРАЦИЯ", "dims": "ПАЗ 0,022″ · ДУГА 0,019 × 0,025″", "ghost": "- - СКРУЧЕННАЯ ДУГА ВНЕ ПАЗА", "schem": "СХЕМА · ПЕРЕМЕЩЕНИЕ НЕ В МАСШТАБЕ", "ling": "← ЯЗЫК", "lab": "ГУБА →", "t1": "ВЫ ДОБАВИЛИ ТОРК.", "t2": "НО СКОЛЬКО ГРАДУСОВ?", "c1": "СТАЛЬ 0,019 × 0,025″ · ИЗГИБ ТРЕТЬЕГО ПОРЯДКА", "t3": "ПРОСТОЙ СПОСОБ ПРОВЕРИТЬ", "t4": "ОТПУСТИТЕ ОДНИ ЩИПЦЫ", "t5": "ДРУГИЕ ОСТАВЬТЕ НА МЕСТЕ", "c2": "СВОБОДНЫЙ УЧАСТОК РАЗГРУЖАЕТСЯ", "t6": "РУЧКА ЩИПЦОВ", "t7": "ВАШ ОРИЕНТИР", "c3": "ВИД ВДОЛЬ ДУГИ · БЕЗ ПЕРСПЕКТИВЫ", "t8": "СРАВНИТЕ ДУГУ", "t9": "С ОПОРНЫМИ УГЛАМИ", "c4": "12° — МЕЖДУ ЛИНИЯМИ 10° И 15°", "c5": "ПРИМЕРНЫЙ ИЗГИБ · НЕ РЕКОМЕНДАЦИЯ", "t10": "СКРУЧИВАНИЕ ДУГИ", "t11": "≠ ПЕРЕМЕЩЕНИЕ ЗУБА", "c6": "ЭКСПРЕССИЯ ТОРКА = ДУГА + ПАЗ БРЕКЕТА", "t12": "НЕ УГАДЫВАЙТЕ ТОРК.", "t13": "ПРОВЕРЯЙТЕ.", "ex": "ПРИМЕР", "abc": "АБВ"} : {"released": "RELEASED", "holding": "HOLDING · STAYS IN POSITION", "axis": "PLIER AXIS", "wire": "ARCHWIRE", "inner": "MEETS THE INNER CONTOUR", "outer": "JUST OUTSIDE THE OUTER CONTOUR", "line7": "ON THE 7° LINE", "s1": "WIRE IN THE SLOT", "s2": "PLAY IN THE SLOT", "s3": "CONTACT WITH THE SLOT WALLS", "s4": "COUPLE → TORQUE MOMENT", "s5": "TOOTH INCLINATION · ILLUSTRATIVE", "dims": "SLOT 0.022″ · WIRE 0.019 × 0.025″", "ghost": "- - TWISTED WIRE, FREE SHAPE", "schem": "SCHEMATIC · MOVEMENT NOT TO SCALE", "ling": "← LINGUAL", "lab": "LABIAL →", "t1": "YOU ADDED TORQUE.", "t2": "BUT HOW MANY DEGREES?", "c1": "0.019 × 0.025″ STAINLESS STEEL · THIRD-ORDER TWIST", "t3": "A SIMPLE WAY TO CHECK", "t4": "RELEASE ONE PLIER", "t5": "KEEP THE OTHER IN POSITION", "c2": "THE FREE WIRE SETTLES AFTER RELEASE", "t6": "THE HANDLE", "t7": "IS YOUR REFERENCE", "c3": "VIEW ALONG THE WIRE · NO PERSPECTIVE", "t8": "COMPARE THE WIRE", "t9": "WITH THE REFERENCE ANGLES", "c4": "12° LIES BETWEEN THE 10° AND 15° LINES", "c5": "APPROXIMATE BEND · NOT A PRESCRIPTION", "t10": "WIRE TWIST", "t11": "≠ TOOTH MOVEMENT", "c6": "TORQUE EXPRESSION = WIRE–SLOT INTERACTION", "t12": "DON'T GUESS YOUR TORQUE.", "t13": "CHECK IT.", "ex": "EXAMPLE", "abc": "ABC"});   // on-screen text by language
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const sm = (x) => smooth(clamp01(x));
 const ZA = 13.15, ZB = 14.65, KG = 41, SGRIP = ZA;   // incisor torque; the holding plier of op 2 (incisor side of the left transition) reads it
@@ -104,11 +105,11 @@ export class Film extends Film7 {
     if (twA > 0.01 && t < SC.hook[1]) this.ov.push((x, c) => this.twistArrow(x, c, ft, -h, twA, sm(ph(u, twP.twist))));
     // tags in the check: which plier is released, which one stays
     const aRel = win(t, WT.release, CK8.retreat[1] + 0.3, 0.2, 0.3), aKeep = win(t, WT.keep - 0.1, SC.check[1] + 0.2, 0.3, 0.2);
-    if (aRel > 0.01) this.ov.push((x, c) => this.tag(x, c, ft.p.clone().addScaledVector(ft.en, 12), 'RELEASED', INK.amber, aRel));
-    if (aKeep > 0.01) this.ov.push((x, c) => this.tag(x, c, fh.p.clone().addScaledVector(fh.en, -16), 'HOLDING · STAYS IN POSITION', CY, aKeep));
+    if (aRel > 0.01) this.ov.push((x, c) => this.tag(x, c, ft.p.clone().addScaledVector(ft.en, 12), TX.released, INK.amber, aRel));
+    if (aKeep > 0.01) this.ov.push((x, c) => this.tag(x, c, fh.p.clone().addScaledVector(fh.en, -16), TX.holding, CY, aKeep));
     // camera: above the arch, from lingual; pans from the right transition to the left one, then moves in on the check
     // camera: from occlusal (top-down), labial up on screen: the two plier bodies point in opposite directions
-    const mR = frameAtS(S, -(ZA + ZB) / 2).p, mL = frameAtS(S, (ZA + ZB) / 2).p, k = sm((t - 1.95) / 0.7), gH = frameAtS(S, ZA).p;
+    const mR = frameAtS(S, -(ZA + ZB) / 2).p, mL = frameAtS(S, (ZA + ZB) / 2).p, k = sm((t - HK.ops[0][1] + 0.3) / 0.7), gH = frameAtS(S, ZA).p;
     const zoom = sm(ph(t, [SC.check[0], WT.keep])), mid = mR.clone().lerp(mL, k).lerp(gH, 0.6 * zoom);
     const tg = mid.clone().addScaledVector(lab, -6 - 8 * zoom), up = lab.clone().add(v3(0, 0.0, 0)).normalize();
     const pos = tg.clone().addScaledVector(v3(0, 1, 0), 175 - 45 * zoom).addScaledVector(lab, -18);
@@ -205,17 +206,17 @@ export class Film extends Film7 {
       const on = Math.abs(val - k) < 0.5 && aArc > 0.01, d2 = R.axis + sgL * k;
       line(d2, 5, RS, on ? CY : k ? 'rgba(255,255,255,0.75)' : '#ffffff', on ? 3.5 : k ? 1.6 : 2.6, k ? [] : [10, 7], aScale * (on ? Math.max(0.6, aArc) : 1), on ? 14 : 0);
       txt(`${k}°`, P(d2, RS + (k === 5 || k === 10 ? 13 : 5)), on ? CY : 'rgba(255,255,255,0.9)', k ? 24 : 26, aScale, 0, 0); }
-    if (names && aScale > 0.01) txt('PLIER AXIS', P(R.axis, RS - 4), '#ffffff', 22, aScale, sx * 22, 0, sx > 0 ? 'left' : 'right');
+    if (names && aScale > 0.01) txt(TX.axis, P(R.axis, RS - 4), '#ffffff', 22, aScale, sx * 22, 0, sx > 0 ? 'left' : 'right');
     // the wire: its free part, seen along the wire, and its direction continued to the scale
     line(R.legs, 0, R.Lleg, CY, 6, [], aLeg * 0.95); line(R.legs, R.Lleg, RS, CY, 3.5, [], aLeg * 0.95);
-    if (names) txt('ARCHWIRE', P(R.legs, 44), CY, 26, aLeg, sx * -95, 0);
+    if (names) txt(TX.wire, P(R.legs, 44), CY, 26, aLeg, sx * -95, 0);
     // measured angle: arc from 0 to the wire, value
     if (aArc > 0.01) { const n = 32, Ra = 26; x.save(); x.globalAlpha *= aArc; x.strokeStyle = CY; x.lineWidth = 6; x.shadowColor = CY; x.shadowBlur = 18; x.beginPath(); for (let i = 0; i <= n; i++) { const q = P(R.axis - R.read * i / n, Ra); i ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y); } x.stroke(); x.restore(); }
     if (label) txt(label, P(R.legs, 26), CY, px, aLab, sx * -px * 2.3, 0);
     // calibration on the STL contour
-    if (focus === 'inner' && G) { const r = this.innerAt(val); if (r) { const q = P(R.legs, r); x.save(); x.globalAlpha *= aFocus; x.fillStyle = '#ffffff'; x.strokeStyle = INK.amber; x.lineWidth = 4; x.beginPath(); x.arc(q.x, q.y, 11, 0, 7); x.fill(); x.stroke(); x.restore(); txt('MEETS THE INNER CONTOUR', q, '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left'); } }
-    if (focus === 'outer' && G) { const k = G.outer.indexOf(Math.max(...G.outer)), q = P(R.axis + sgL * G.outer[k], G.r[k]); txt('JUST OUTSIDE THE OUTER CONTOUR', q, '#ffffff', 24, aFocus, sx * -60, 40, sx > 0 ? 'right' : 'left'); }
-    if (focus === 'line') txt('ON THE 7° LINE', P(R.legs, RS - 6), '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left');
+    if (focus === 'inner' && G) { const r = this.innerAt(val); if (r) { const q = P(R.legs, r); x.save(); x.globalAlpha *= aFocus; x.fillStyle = '#ffffff'; x.strokeStyle = INK.amber; x.lineWidth = 4; x.beginPath(); x.arc(q.x, q.y, 11, 0, 7); x.fill(); x.stroke(); x.restore(); txt(TX.inner, q, '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left'); } }
+    if (focus === 'outer' && G) { const k = G.outer.indexOf(Math.max(...G.outer)), q = P(R.axis + sgL * G.outer[k], G.r[k]); txt(TX.outer, q, '#ffffff', 24, aFocus, sx * -60, 40, sx > 0 ? 'right' : 'left'); }
+    if (focus === 'line') txt(TX.line7, P(R.legs, RS - 6), '#ffffff', 24, aFocus, sx * -40, 0, sx > 0 ? 'right' : 'left');
     x.save(); x.fillStyle = CY; x.globalAlpha *= Math.max(aScale, aLeg, aCont); x.beginPath(); x.arc(O.x, O.y, 7, 0, 7); x.fill(); x.restore();
   }
   /** distance from the grip where the inner contour of the handle reaches `a` deg (rising part), or null */
@@ -286,12 +287,12 @@ export class Film extends Film7 {
     if (pMom > 0.01) { x.globalAlpha = a * pMom; const Rm = 120, a0 = -0.4, a1 = a0 - 4.2, mx = cx + 20, my = cy - 40; x.strokeStyle = INK.amber; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(mx, my, Rm, a0, a1, true); x.stroke();
       const ex = mx + Rm * Math.cos(a1), ey = my + Rm * Math.sin(a1), tg = a1 - Math.PI / 2; x.fillStyle = INK.amber; x.beginPath(); x.moveTo(ex + 12 * Math.cos(tg), ey + 12 * Math.sin(tg)); x.lineTo(ex - 26 * Math.cos(tg - 0.5), ey - 26 * Math.sin(tg - 0.5)); x.lineTo(ex - 26 * Math.cos(tg + 0.5), ey - 26 * Math.sin(tg + 0.5)); x.fill(); x.globalAlpha = a; }
     const T2 = (s, X, Yy, col, px = 22, w = 800) => { x.font = `${w} ${px}px ${F}`; x.fillStyle = col; x.textAlign = 'center'; if ('letterSpacing' in x) x.letterSpacing = '2px'; x.fillText(s, X, Yy); };
-    const step = t < SL.play[0] ? ['WIRE IN THE SLOT', '#ffffff'] : t < SL.contact[0] ? ['PLAY IN THE SLOT', CY] : t < SL.moment[0] ? ['CONTACT WITH THE SLOT WALLS', INK.amber] : t < SL.tooth[0] ? ['COUPLE → TORQUE MOMENT', INK.amber] : ['TOOTH INCLINATION · ILLUSTRATIVE', '#ffffff'];
+    const step = t < SL.play[0] ? [TX.s1, '#ffffff'] : t < SL.contact[0] ? [TX.s2, CY] : t < SL.moment[0] ? [TX.s3, INK.amber] : t < SL.tooth[0] ? [TX.s4, INK.amber] : [TX.s5, '#ffffff'];
     T2(step[0], W / 2, 640, step[1], 28);
-    T2('SLOT 0.022″ · WIRE 0.019 × 0.025″', dx, dy + dr + 44, 'rgba(235,242,255,0.75)', 19, 700);
-    x.globalAlpha = a * ghostA; T2('- - TWISTED WIRE, FREE SHAPE', dx, dy + dr + 76, CY, 18, 700); x.globalAlpha = a;
-    T2('SCHEMATIC · MOVEMENT NOT TO SCALE', W / 2, 1430, 'rgba(235,242,255,0.55)', 18, 700);
-    x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = `700 18px ${F}`; x.textAlign = 'left'; x.fillText('← LINGUAL', 90, 1395); x.textAlign = 'right'; x.fillText('LABIAL →', W - 90, 1395);
+    T2(TX.dims, dx, dy + dr + 44, 'rgba(235,242,255,0.75)', 19, 700);
+    x.globalAlpha = a * ghostA; T2(TX.ghost, dx, dy + dr + 76, CY, 18, 700); x.globalAlpha = a;
+    T2(TX.schem, W / 2, 1430, 'rgba(235,242,255,0.55)', 18, 700);
+    x.fillStyle = 'rgba(255,255,255,0.6)'; x.font = `700 18px ${F}`; x.textAlign = 'left'; x.fillText(TX.ling, 90, 1395); x.textAlign = 'right'; x.fillText(TX.lab, W - 90, 1395);
     x.restore();
   }
 
@@ -301,22 +302,22 @@ export class Film extends Film7 {
   typo(t) {
     const T = (s, px, y, o = {}) => this.text(s, px, y, o);
     if (t >= OUTRO_T0) return;
-    if (t < SC.hook[1]) { T('YOU ADDED TORQUE.', 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T('BUT HOW MANY DEGREES?', 58, 420, { a: win(t, WT.but, SC.hook[1], 0.25, 0.25), sp: 3, color: CY });
-      this.chipAt(t, 0.6, SC.hook[1], '0.019 × 0.025″ STAINLESS STEEL · THIRD-ORDER TWIST', 1640); return; }
-    if (t < SC.check[1]) { T('A SIMPLE WAY TO CHECK', 56, 340, { a: win(t, WT.check, WT.release - 0.1, 0.25, 0.25), sp: 3 });
-      T('RELEASE ONE PLIER', 56, 340, { a: win(t, WT.release - 0.05, SC.check[1], 0.25, 0.25), sp: 3 }); T('KEEP THE OTHER IN POSITION', 40, 412, { a: win(t, WT.keep - 0.1, SC.check[1], 0.25, 0.25), sp: 3, color: CY });
-      this.chipAt(t, CK8.settle[0], CK8.settle[1] + 1.4, 'THE FREE WIRE SETTLES AFTER RELEASE', 1640); return; }
-    if (t < SC.turn[1]) { T('THE HANDLE', 60, 340, { a: win(t, WT.handle - 0.1, SC.turn[1], 0.25, 0.2), sp: 4 }); T('IS YOUR REFERENCE', 52, 418, { a: win(t, WT.handle + 0.4, SC.turn[1], 0.25, 0.2), sp: 3, color: CY });
-      this.chipAt(t, SC.turn[1] - 1.6, SC.turn[1], 'VIEW ALONG THE WIRE · NO PERSPECTIVE', 1700); return; }
-    if (t < SC.scale[1]) { T('COMPARE THE WIRE', 54, 340, { a: win(t, WT.archwire - 0.2, SC.scale[1], 0.25, 0.2), sp: 3 }); T('WITH THE REFERENCE ANGLES', 40, 412, { a: win(t, WT.angles, SC.scale[1], 0.25, 0.2), sp: 3, color: CY });
-      this.chipAt(t, SC.scale[0] + 0.2, SC.scale[1], 'VIEW ALONG THE WIRE · NO PERSPECTIVE', 1700); return; }
+    if (t < SC.hook[1]) { T(TX.t1, 66, 340, { a: win(t, WT.torque - 0.2, SC.hook[1], 0.25, 0.25), sp: 4 }); T(TX.t2, 58, 420, { a: win(t, WT.but, SC.hook[1], 0.25, 0.25), sp: 3, color: CY });
+      this.chipAt(t, 0.6, SC.hook[1], TX.c1, 1640); return; }
+    if (t < SC.check[1]) { T(TX.t3, 56, 340, { a: win(t, WT.check, WT.release - 0.1, 0.25, 0.25), sp: 3 });
+      T(TX.t4, 56, 340, { a: win(t, WT.release - 0.05, SC.check[1], 0.25, 0.25), sp: 3 }); T(TX.t5, 40, 412, { a: win(t, WT.keep - 0.1, SC.check[1], 0.25, 0.25), sp: 3, color: CY });
+      this.chipAt(t, CK8.settle[0], CK8.settle[1] + 1.4, TX.c2, 1640); return; }
+    if (t < SC.turn[1]) { T(TX.t6, 60, 340, { a: win(t, WT.handle - 0.1, SC.turn[1], 0.25, 0.2), sp: 4 }); T(TX.t7, 52, 418, { a: win(t, WT.handle + 0.4, SC.turn[1], 0.25, 0.2), sp: 3, color: CY });
+      this.chipAt(t, SC.turn[1] - 1.6, SC.turn[1], TX.c3, 1700); return; }
+    if (t < SC.scale[1]) { T(TX.t8, 54, 340, { a: win(t, WT.archwire - 0.2, SC.scale[1], 0.25, 0.2), sp: 3 }); T(TX.t9, 40, 412, { a: win(t, WT.angles, SC.scale[1], 0.25, 0.2), sp: 3, color: CY });
+      this.chipAt(t, SC.scale[0] + 0.2, SC.scale[1], TX.c3, 1700); return; }
     if (t < SC.ex[1]) { const i = Math.max(0, EX.findIndex((q) => t < q[1])), e = EX[i];
-      T(`EXAMPLE ${'ABC'[i]}`, 40, 330, { a: win(t, e[0] + 0.1, e[1], 0.2, 0.2), sp: 6, color: INK.sub }); T(`≈ ${e[2]}°`, 72, 412, { a: win(t, e[3] - 0.05, e[1], 0.2, 0.2), sp: 3, color: CY });
-      if (i === 1) this.chipAt(t, e[3] + 0.4, e[1], '12° LIES BETWEEN THE 10° AND 15° LINES', 1700);
-      this.chipAt(t, e[0] + 0.3, e[1], 'APPROXIMATE BEND · NOT A PRESCRIPTION', i === 1 ? 1760 : 1700); return; }
-    if (t < SC.slot[1]) { T('WIRE TWIST', 60, 330, { a: win(t, WT.twist - 0.1, SC.slot[1], 0.25, 0.2), sp: 4 }); T('≠ TOOTH MOVEMENT', 60, 410, { a: win(t, WT.tooth - 0.1, SC.slot[1], 0.25, 0.2), sp: 4, color: INK.red });
-      this.chipAt(t, WT.inter - 0.1, SC.slot[1], 'TORQUE EXPRESSION = WIRE–SLOT INTERACTION', 1500); return; }
-    T("DON'T GUESS YOUR TORQUE.", 58, 340, { a: win(t, FIN.a, OUTRO_T0 + 0.2, 0.25, 0.3), sp: 3 }); T('CHECK IT.', 86, 440, { a: win(t, FIN.b, OUTRO_T0 + 0.2, 0.2, 0.3), sp: 5, color: CY });
+      T(`${TX.ex} ${TX.abc[i]}`, 40, 330, { a: win(t, e[0] + 0.1, e[1], 0.2, 0.2), sp: 6, color: INK.sub }); T(`≈ ${e[2]}°`, 72, 412, { a: win(t, e[3] - 0.05, e[1], 0.2, 0.2), sp: 3, color: CY });
+      if (i === 1) this.chipAt(t, e[3] + 0.4, e[1], TX.c4, 1700);
+      this.chipAt(t, e[0] + 0.3, e[1], TX.c5, i === 1 ? 1760 : 1700); return; }
+    if (t < SC.slot[1]) { T(TX.t10, 60, 330, { a: win(t, WT.twist - 0.1, SC.slot[1], 0.25, 0.2), sp: 4 }); T(TX.t11, 60, 410, { a: win(t, WT.tooth - 0.1, SC.slot[1], 0.25, 0.2), sp: 4, color: INK.red });
+      this.chipAt(t, WT.inter - 0.1, SC.slot[1], TX.c6, 1500); return; }
+    T(TX.t12, 58, 340, { a: win(t, FIN.a, OUTRO_T0 + 0.2, 0.25, 0.3), sp: 3 }); T(TX.t13, 86, 440, { a: win(t, FIN.b, OUTRO_T0 + 0.2, 0.2, 0.3), sp: 5, color: CY });
   }
   chipAt(t, a, b, s, y) { const al = win(t, a, b, 0.3, 0.2); if (al > 0.01) this.chip(s, y, al); }
 

@@ -39,3 +39,10 @@ bracket slot. · E8 Don't guess your torque. Check it.
 On screen: YOU ADDED TORQUE. / BUT HOW MANY DEGREES? · RELEASE ONE PLIER / KEEP THE OTHER IN POSITION · THE HANDLE IS YOUR
 REFERENCE · EXAMPLE A/B/C ≈ 7/12/20° · APPROXIMATE BEND · NOT A PRESCRIPTION · WIRE TWIST ≠ TOOTH MOVEMENT · DON'T GUESS YOUR
 TORQUE. / CHECK IT. Springback after release is schematic (no number).
+
+## V5 — Russian (translation of the V4 text), Alex – Modern Confident (pt59eUh1t64I0oYRF5j2), one take per line (252 credits)
+A1 Вы добавили торк в дугу. Но сколько градусов вы добавили на самом деле? · A2 Вот простой способ проверить. ·
+A3 После изгиба третьего порядка отпустите одни щипцы, а другие оставьте на месте. · A4 Ручка щипцов Твида — ваш
+визуальный ориентир. · A5 Сравните положение дуги с опорными углами — и вы оцените величину скручивания. · A6 Семь...
+двенадцать... или двадцать градусов. (cut at pauses) · A7 Помните: скручивание дуги — это не перемещение зуба. Экспрессия
+торка зависит ещё и от взаимодействия дуги с пазом брекета. · A8 Не угадывайте торк. Проверяйте.
